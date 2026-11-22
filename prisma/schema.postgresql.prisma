@@ -1,0 +1,325 @@
+// CampusConnect Prisma Schema (PostgreSQL Production Target)
+// Copy this file over prisma/schema.prisma and set DATABASE_URL="postgresql://..." to run against PostgreSQL.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  STUDENT
+  ORGANIZER
+  ADMIN
+}
+
+enum EventType {
+  WORKSHOP
+  SEMINAR
+  HACKATHON
+  CULTURAL
+  SPORTS
+  CAREER
+  OTHER
+}
+
+enum ApprovalStatus {
+  DRAFT
+  PENDING_APPROVAL
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+}
+
+enum EventStatus {
+  DRAFT
+  PUBLISHED
+  COMPLETED
+  CANCELLED
+}
+
+enum RegistrationStatus {
+  CONFIRMED
+  CANCELLED
+}
+
+enum TicketStatus {
+  VALID
+  USED
+  CANCELLED
+}
+
+enum AttendanceMethod {
+  QR_SCAN
+  MANUAL
+}
+
+enum NotificationType {
+  REGISTRATION_CONFIRMED
+  EVENT_UPDATE
+  EVENT_CANCELLED
+  EVENT_REMINDER
+  ANNOUNCEMENT
+  EVENT_APPROVAL
+  CERTIFICATE_AVAILABLE
+}
+
+enum ApprovalDecision {
+  APPROVED
+  REJECTED
+  CHANGES_REQUESTED
+}
+
+model User {
+  id                  String    @id @default(cuid())
+  email               String    @unique
+  passwordHash        String
+  fullName            String
+  role                UserRole  @default(STUDENT)
+  isActive            Boolean   @default(true)
+  avatarUrl           String?
+  notifyEmail         Boolean   @default(true)
+  notifyInApp         Boolean   @default(true)
+  resetTokenHash      String?
+  resetTokenExpiresAt DateTime?
+  createdAt           DateTime  @default(now())
+  updatedAt           DateTime  @updatedAt
+
+  studentProfile    StudentProfile?
+  organizerProfile  OrganizerProfile?
+  organizedEvents   Event[]           @relation("EventOrganizer")
+  registrations     Registration[]
+  tickets           Ticket[]
+  attendances       Attendance[]      @relation("StudentAttendance")
+  markedAttendances Attendance[]      @relation("MarkedByOrganizer")
+  certificates      Certificate[]
+  notifications     Notification[]
+  announcements     Announcement[]
+  approvalsReviewed EventApproval[]
+  activityLogs      ActivityLog[]
+
+  @@index([role])
+  @@index([isActive])
+}
+
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  universityId String?  @unique
+  department   String?
+  academicYear String?
+  phone        String?
+  bio          String?
+  interests    String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model OrganizerProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  organizationName String
+  department       String?
+  designation      String?
+  phone            String?
+  bio              String?
+  website          String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model EventCategory {
+  id          String   @id @default(cuid())
+  name        String   @unique
+  slug        String   @unique
+  description String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  events Event[]
+}
+
+model Event {
+  id                   String         @id @default(cuid())
+  title                String
+  slug                 String         @unique
+  description          String
+  posterUrl            String?
+  venue                String
+  eventType            EventType      @default(WORKSHOP)
+  eligibility          String         @default("Open to all enrolled students")
+  startTime            DateTime
+  endTime              DateTime
+  registrationDeadline DateTime
+  capacity             Int
+  approvalStatus       ApprovalStatus @default(DRAFT)
+  eventStatus          EventStatus    @default(DRAFT)
+  rejectionReason      String?
+  categoryId           String
+  organizerId          String
+  createdAt            DateTime       @default(now())
+  updatedAt            DateTime       @updatedAt
+
+  category      EventCategory   @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  organizer     User            @relation("EventOrganizer", fields: [organizerId], references: [id], onDelete: Cascade)
+  registrations Registration[]
+  tickets       Ticket[]
+  attendances   Attendance[]
+  certificates  Certificate[]
+  announcements Announcement[]
+  approvals     EventApproval[]
+
+  @@index([approvalStatus, eventStatus])
+  @@index([categoryId])
+  @@index([organizerId])
+  @@index([startTime])
+}
+
+model Registration {
+  id           String             @id @default(cuid())
+  eventId      String
+  studentId    String
+  status       RegistrationStatus @default(CONFIRMED)
+  notes        String?
+  registeredAt DateTime           @default(now())
+  cancelledAt  DateTime?
+
+  event   Event   @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  student User    @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  ticket  Ticket?
+
+  @@unique([eventId, studentId])
+  @@index([eventId, status])
+  @@index([studentId, status])
+}
+
+model Ticket {
+  id             String       @id @default(cuid())
+  ticketCode     String       @unique
+  qrToken        String       @unique
+  registrationId String       @unique
+  eventId        String
+  studentId      String
+  status         TicketStatus @default(VALID)
+  issuedAt       DateTime     @default(now())
+  usedAt         DateTime?
+
+  registration Registration @relation(fields: [registrationId], references: [id], onDelete: Cascade)
+  event        Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  student      User         @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attendance   Attendance?
+
+  @@index([eventId])
+  @@index([studentId])
+}
+
+model Attendance {
+  id          String           @id @default(cuid())
+  eventId     String
+  studentId   String
+  ticketId    String           @unique
+  markedById  String
+  method      AttendanceMethod @default(QR_SCAN)
+  checkedInAt DateTime         @default(now())
+
+  event       Event        @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  student     User         @relation("StudentAttendance", fields: [studentId], references: [id], onDelete: Cascade)
+  ticket      Ticket       @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+  markedBy    User         @relation("MarkedByOrganizer", fields: [markedById], references: [id], onDelete: Restrict)
+  certificate Certificate?
+
+  @@unique([eventId, studentId])
+  @@index([eventId])
+  @@index([studentId])
+}
+
+model Certificate {
+  id              String   @id @default(cuid())
+  certificateCode String   @unique
+  eventId         String
+  studentId       String
+  attendanceId    String   @unique
+  issuedAt        DateTime @default(now())
+  downloadedCount Int      @default(0)
+
+  event      Event      @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  student    User       @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  attendance Attendance @relation(fields: [attendanceId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, studentId])
+  @@index([studentId])
+}
+
+model Notification {
+  id        String           @id @default(cuid())
+  userId    String
+  type      NotificationType
+  title     String
+  message   String
+  linkUrl   String?
+  isRead    Boolean          @default(false)
+  createdAt DateTime         @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead])
+  @@index([createdAt])
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  eventId   String
+  authorId  String
+  title     String
+  message   String
+  createdAt DateTime @default(now())
+
+  event  Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  author User  @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  @@index([eventId, createdAt])
+}
+
+model EventApproval {
+  id         String           @id @default(cuid())
+  eventId    String
+  reviewerId String
+  decision   ApprovalDecision
+  reason     String?
+  reviewedAt DateTime         @default(now())
+
+  event    Event @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  reviewer User  @relation(fields: [reviewerId], references: [id], onDelete: Restrict)
+
+  @@index([eventId])
+}
+
+model ActivityLog {
+  id         String   @id @default(cuid())
+  actorId    String
+  action     String
+  targetType String
+  targetId   String?
+  details    String?
+  createdAt  DateTime @default(now())
+
+  actor User @relation(fields: [actorId], references: [id], onDelete: Cascade)
+
+  @@index([createdAt])
+  @@index([actorId])
+}
+
+model PlatformSetting {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  value       String
+  description String?
+  updatedAt   DateTime @updatedAt
+}

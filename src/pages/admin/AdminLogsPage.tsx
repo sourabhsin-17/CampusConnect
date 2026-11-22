@@ -1,0 +1,100 @@
+import { useEffect, useState } from 'react';
+import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { apiRequest } from '../../lib/api';
+import { formatDateTime } from '../../lib/format';
+
+interface ActivityLogRow {
+  id: string;
+  action: string;
+  targetType: string;
+  targetId?: string | null;
+  details?: string | null;
+  createdAt: string;
+  actor: { id: string; fullName: string; email: string; role: string };
+}
+
+export default function AdminLogsPage() {
+  const [logs, setLogs] = useState<ActivityLogRow[]>([]);
+  const [page, setPage] = useState(1);
+  const [totalPages, setTotalPages] = useState(1);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    setLoading(true);
+    apiRequest<{
+      logs: ActivityLogRow[];
+      pagination: { page: number; totalPages: number };
+    }>(`/api/admin/logs?page=${page}&limit=25`)
+      .then((res) => {
+        setLogs(res.logs);
+        setTotalPages(res.pagination.totalPages);
+      })
+      .finally(() => setLoading(false));
+  }, [page]);
+
+  return (
+    <DashboardLayout title="Activity Audit Logs" breadcrumb="Administration / Activity Logs">
+      <div className="space-y-4">
+        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          {loading ? (
+            <div className="h-64 animate-pulse" />
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th className="py-3 px-4">Timestamp</th>
+                    <th className="py-3 px-4">Actor</th>
+                    <th className="py-3 px-4">Action</th>
+                    <th className="py-3 px-4">Details</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {logs.map((log) => (
+                    <tr key={log.id} className="hover:bg-slate-50/50">
+                      <td className="py-3 px-4 text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                        {formatDateTime(log.createdAt)}
+                      </td>
+                      <td className="py-3 px-4">
+                        <p className="font-medium text-slate-900">{log.actor.fullName}</p>
+                        <p className="text-xs text-slate-500">
+                          {log.actor.role} · {log.actor.email}
+                        </p>
+                      </td>
+                      <td className="py-3 px-4 font-mono text-xs text-indigo-700">{log.action}</td>
+                      <td className="py-3 px-4 text-xs text-slate-700">{log.details || '—'}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+
+        {totalPages > 1 ? (
+          <div className="flex items-center justify-center gap-3">
+            <button
+              type="button"
+              disabled={page <= 1}
+              onClick={() => setPage((p) => p - 1)}
+              className="px-3.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg disabled:opacity-40"
+            >
+              Previous
+            </button>
+            <span className="text-xs text-slate-600 tabular-nums">
+              Page {page} of {totalPages}
+            </span>
+            <button
+              type="button"
+              disabled={page >= totalPages}
+              onClick={() => setPage((p) => p + 1)}
+              className="px-3.5 py-1.5 text-sm bg-white border border-slate-300 rounded-lg disabled:opacity-40"
+            >
+              Next
+            </button>
+          </div>
+        ) : null}
+      </div>
+    </DashboardLayout>
+  );
+}

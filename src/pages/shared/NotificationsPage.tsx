@@ -1,0 +1,123 @@
+import { Bell, CheckCheck } from 'lucide-react';
+import { useCallback, useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { DashboardLayout } from '../../components/layout/DashboardLayout';
+import { EmptyState } from '../../components/ui/EmptyState';
+import { useAuth } from '../../context/AuthContext';
+import { apiRequest } from '../../lib/api';
+import { formatDateTime } from '../../lib/format';
+import type { NotificationItem } from '../../types';
+
+export default function NotificationsPage() {
+  const { refreshNotificationsCount } = useAuth();
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const [loading, setLoading] = useState(true);
+
+  const loadNotifications = useCallback(async () => {
+    setLoading(true);
+    try {
+      const res = await apiRequest<{ notifications: NotificationItem[]; unreadCount: number }>(
+        '/api/notifications'
+      );
+      setNotifications(res.notifications);
+      setUnreadCount(res.unreadCount);
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    loadNotifications();
+  }, [loadNotifications]);
+
+  const markRead = async (id: string) => {
+    await apiRequest(`/api/notifications/${id}/read`, { method: 'PATCH' });
+    await loadNotifications();
+    await refreshNotificationsCount();
+  };
+
+  const markAllRead = async () => {
+    await apiRequest('/api/notifications/read-all', { method: 'PATCH' });
+    await loadNotifications();
+    await refreshNotificationsCount();
+  };
+
+  return (
+    <DashboardLayout
+      title="Notifications"
+      breadcrumb="Account / Notifications"
+      actions={
+        unreadCount > 0 ? (
+          <button
+            type="button"
+            onClick={markAllRead}
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-indigo-700 bg-indigo-50 hover:bg-indigo-100 rounded-lg transition-colors whitespace-nowrap"
+          >
+            <CheckCheck className="w-4 h-4" />
+            <span>Mark All Read</span>
+          </button>
+        ) : null
+      }
+    >
+      <div className="max-w-3xl">
+        {loading ? (
+          <div className="bg-white border border-slate-200 rounded-xl h-64 animate-pulse" />
+        ) : notifications.length === 0 ? (
+          <EmptyState
+            icon={Bell}
+            title="You are all caught up"
+            description="Registration confirmations, event announcements, approval decisions, and certificate alerts appear here."
+          />
+        ) : (
+          <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
+            {notifications.map((n) => (
+              <div
+                key={n.id}
+                className={`p-5 flex flex-col sm:flex-row sm:items-start justify-between gap-3 ${
+                  n.isRead ? 'bg-white' : 'bg-indigo-50/30'
+                }`}
+              >
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-medium text-indigo-700">
+                      {n.type.replace(/_/g, ' ')}
+                    </span>
+                    <span aria-hidden="true" className="text-slate-300">
+                      ·
+                    </span>
+                    <span className="text-xs text-slate-500 tabular-nums">
+                      {formatDateTime(n.createdAt)}
+                    </span>
+                  </div>
+                  <h3 className="text-sm font-semibold text-slate-900">{n.title}</h3>
+                  <p className="text-sm text-slate-600">{n.message}</p>
+                </div>
+
+                <div className="flex items-center gap-3 shrink-0">
+                  {n.linkUrl ? (
+                    <Link
+                      to={n.linkUrl}
+                      className="text-xs font-semibold text-indigo-700 hover:text-indigo-900 whitespace-nowrap"
+                    >
+                      Open →
+                    </Link>
+                  ) : null}
+                  {!n.isRead ? (
+                    <button
+                      type="button"
+                      onClick={() => markRead(n.id)}
+                      className="text-xs font-medium text-slate-600 hover:text-slate-900 whitespace-nowrap"
+                    >
+                      Mark read
+                    </button>
+                  ) : null}
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </DashboardLayout>
+  );
+}
