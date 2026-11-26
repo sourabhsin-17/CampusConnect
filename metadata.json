@@ -1,6 +1,1 @@
-{
-  "name": "CampusConnect",
-  "description": "Centralized college event management platform for students, organizers, and university administrators.",
-  "requestFramePermissions": ["camera"],
-  "majorCapabilities": []
-}
+{"name":"CampusConnect","description":"Centralized college event management platform for students, organizers, and university administrators.","requestFramePermissions":["camera"],"majorCapabilities":[]}
