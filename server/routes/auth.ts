@@ -3,7 +3,7 @@ import bcrypt from 'bcryptjs';
 import { Router, type Request, type Response } from 'express';
 import { prisma } from '../config/prisma.ts';
 import { env } from '../config/env.ts';
-import { authenticate, signAuthToken } from '../middleware/auth.ts';
+import { authenticate, optionalAuth, signAuthToken } from '../middleware/auth.ts';
 import { authRateLimiter, passwordResetRateLimiter } from '../middleware/rateLimiter.ts';
 import { AppError } from '../utils/errors.ts';
 import { hashResetToken } from '../utils/crypto.ts';
@@ -183,6 +183,45 @@ router.post('/login', authRateLimiter, async (req, res, next) => {
 router.post('/logout', (req, res) => {
   clearSessionCookie(req, res);
   res.json({ success: true, data: { message: 'Signed out successfully' } });
+});
+
+router.get('/session', optionalAuth, async (req, res, next) => {
+  try {
+    if (!req.user) {
+      res.json({ success: true, data: { user: null, token: null } });
+      return;
+    }
+
+    const userRecord = await prisma.user.findUnique({
+      where: { id: req.user.id },
+      select: {
+        id: true,
+        email: true,
+        fullName: true,
+        role: true,
+        isActive: true,
+        avatarUrl: true,
+        notifyEmail: true,
+        notifyInApp: true,
+        createdAt: true,
+        studentProfile: true,
+        organizerProfile: true,
+      },
+    });
+
+    if (!userRecord || !userRecord.isActive) {
+      res.json({ success: true, data: { user: null, token: null } });
+      return;
+    }
+
+    const token = signAuthToken({ id: userRecord.id, role: userRecord.role });
+    res.json({
+      success: true,
+      data: { user: userRecord, token },
+    });
+  } catch (err) {
+    next(err);
+  }
 });
 
 router.get('/me', authenticate, async (req, res, next) => {

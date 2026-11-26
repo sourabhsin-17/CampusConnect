@@ -176,6 +176,17 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
     expect(healthRes.status).toBe(200);
     expect(healthRes.body.data.status).toBe('ok');
 
+    const unauthSessionRes = await request(app).get('/api/auth/session');
+    expect(unauthSessionRes.status).toBe(200);
+    expect(unauthSessionRes.body.data.user).toBeNull();
+    expect(unauthSessionRes.body.data.token).toBeNull();
+
+    const authSessionRes = await request(app)
+      .get('/api/auth/session')
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(authSessionRes.status).toBe(200);
+    expect(authSessionRes.body.data.user.role).toBe('STUDENT');
+
     const featuredRes = await request(app)
       .get('/api/events/featured')
       .set('Origin', 'http://localhost:3000');

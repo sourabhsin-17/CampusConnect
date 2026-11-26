@@ -31,7 +31,13 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const hydrateSession = useCallback(async () => {
     try {
-      const data = await apiRequest<{ user: User; token: string }>('/api/auth/me');
+      const data = await apiRequest<{ user: User | null; token: string | null }>('/api/auth/session');
+      if (!data.user || !data.token) {
+        setInMemoryToken(null);
+        setUser(null);
+        setUnreadNotifications(0);
+        return;
+      }
       setInMemoryToken(data.token);
       setUser(data.user);
       const notif = await apiRequest<{ unreadCount: number }>('/api/notifications').catch(() => ({
