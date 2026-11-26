@@ -1,6 +1,6 @@
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { EventCard } from '../components/events/EventCard';
 import { Navbar } from '../components/layout/Navbar';
 import { PosterImage } from '../components/ui/PosterImage';
@@ -59,6 +59,7 @@ const SAMPLE_TESTIMONIALS = [
 ];
 
 export default function LandingPage() {
+  const location = useLocation();
   const [data, setData] = useState<FeaturedResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -85,6 +86,18 @@ export default function LandingPage() {
   useEffect(() => {
     loadFeatured();
   }, [loadFeatured]);
+
+  useEffect(() => {
+    if (!location.hash) return;
+    const targetId = location.hash.slice(1);
+    const frame = requestAnimationFrame(() => {
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [location.hash, loading]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -219,7 +232,7 @@ export default function LandingPage() {
         </section>
 
         {/* Browse by Categories */}
-        <section id="categories" className="py-16 bg-white border-y border-slate-200">
+        <section id="categories" className="scroll-mt-16 py-16 bg-white border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-2xl mb-10">
               <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
@@ -274,7 +287,7 @@ export default function LandingPage() {
         </section>
 
         {/* How CampusConnect Works */}
-        <section id="how-it-works" className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+        <section id="how-it-works" className="scroll-mt-16 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl mb-10">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
               How CampusConnect Works
@@ -412,7 +425,7 @@ export default function LandingPage() {
         </section>
 
         {/* FAQ */}
-        <section id="faq" className="py-16 bg-white border-t border-slate-200">
+        <section id="faq" className="scroll-mt-16 py-16 bg-white border-t border-slate-200">
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-center">
               Frequently Asked Questions

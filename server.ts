@@ -1,12 +1,42 @@
+import { execSync } from 'child_process';
 import express from 'express';
 import fs from 'fs';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { createApp } from './server/app.ts';
 import { env, validateProductionEnv } from './server/config/env.ts';
+import { prisma } from './server/config/prisma.ts';
+
+async function ensureLocalDevDatabase() {
+  if (env.NODE_ENV !== 'development' || !env.DATABASE_URL.startsWith('file:')) {
+    return;
+  }
+
+  let needsMigration = false;
+  try {
+    const userCount = await prisma.user.count();
+    if (userCount === 0) {
+      console.log('Local SQLite database has no users; seeding sample campus data...');
+      execSync('npx tsx prisma/seed.ts', { stdio: 'inherit' });
+    }
+    return;
+  } catch {
+    needsMigration = true;
+  }
+
+  if (needsMigration) {
+    console.log('Initializing local SQLite database schema and seed data...');
+    execSync('npx prisma migrate deploy', { stdio: 'inherit' });
+    const userCount = await prisma.user.count();
+    if (userCount === 0) {
+      execSync('npx tsx prisma/seed.ts', { stdio: 'inherit' });
+    }
+  }
+}
 
 async function startServer() {
   validateProductionEnv();
+  await ensureLocalDevDatabase();
   const app = createApp();
   const isProduction = env.NODE_ENV === 'production';
 
