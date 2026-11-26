@@ -1,14 +1,15 @@
 import { Router } from 'express';
 import { prisma } from '../config/prisma.ts';
-import { authenticate, requireRole } from '../middleware/auth.ts';
+import { authenticate, optionalAuth, requireRole } from '../middleware/auth.ts';
 import { slugify } from '../utils/crypto.ts';
 import { AppError } from '../utils/errors.ts';
 import { categorySchema } from '../validation/schemas.ts';
 
 const router = Router();
 
-router.get('/', async (_req, res, next) => {
+router.get('/', optionalAuth, async (req, res, next) => {
   try {
+    const isAdmin = req.user?.role === 'ADMIN';
     const categories = await prisma.eventCategory.findMany({
       orderBy: { name: 'asc' },
       include: {
@@ -25,11 +26,14 @@ router.get('/', async (_req, res, next) => {
       },
     });
 
-    const allCounts = await prisma.event.groupBy({
-      by: ['categoryId'],
-      _count: { _all: true },
-    });
-    const totalCountMap = new Map(allCounts.map((c) => [c.categoryId, c._count._all]));
+    let totalCountMap = new Map<string, number>();
+    if (isAdmin) {
+      const allCounts = await prisma.event.groupBy({
+        by: ['categoryId'],
+        _count: { _all: true },
+      });
+      totalCountMap = new Map(allCounts.map((c) => [c.categoryId, c._count._all]));
+    }
 
     res.json({
       success: true,
@@ -39,7 +43,7 @@ router.get('/', async (_req, res, next) => {
         slug: cat.slug,
         description: cat.description,
         publishedEventCount: cat._count.events,
-        totalEventCount: totalCountMap.get(cat.id) || 0,
+        ...(isAdmin ? { totalEventCount: totalCountMap.get(cat.id) || 0 } : {}),
         createdAt: cat.createdAt,
       })),
     });
@@ -84,10 +88,27 @@ router.put('/:id', authenticate, requireRole('ADMIN'), async (req, res, next) =>
   try {
     const id = String(req.params.id);
     const parsed = categorySchema.parse(req.body);
+
+    const existing = await prisma.eventCategory.findUnique({ where: { id } });
+    if (!existing) {
+      throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Category not found.');
+    }
+
+    const duplicate = await prisma.eventCategory.findFirst({
+      where: {
+        name: parsed.name,
+        NOT: { id },
+      },
+    });
+    if (duplicate) {
+      throw new AppError(409, 'CATEGORY_EXISTS', 'A category with this name already exists.');
+    }
+
     const category = await prisma.eventCategory.update({
       where: { id },
       data: {
         name: parsed.name,
+        ...(parsed.name !== existing.name ? { slug: slugify(parsed.name) } : {}),
         description: parsed.description || null,
       },
     });

@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { apiRequest } from '../../lib/api';
 import { formatDateTime } from '../../lib/format';
@@ -18,58 +18,84 @@ export default function AdminLogsPage() {
   const [page, setPage] = useState(1);
   const [totalPages, setTotalPages] = useState(1);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
+
+  const loadLogs = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest<{
+        logs: ActivityLogRow[];
+        pagination: { page: number; totalPages: number };
+      }>(`/api/admin/logs?page=${page}&limit=25`);
+      setLogs(res.logs);
+      setTotalPages(res.pagination.totalPages);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load activity logs.');
+    } finally {
+      setLoading(false);
+    }
+  }, [page]);
 
   useEffect(() => {
-    setLoading(true);
-    apiRequest<{
-      logs: ActivityLogRow[];
-      pagination: { page: number; totalPages: number };
-    }>(`/api/admin/logs?page=${page}&limit=25`)
-      .then((res) => {
-        setLogs(res.logs);
-        setTotalPages(res.pagination.totalPages);
-      })
-      .finally(() => setLoading(false));
-  }, [page]);
+    loadLogs();
+  }, [loadLogs]);
 
   return (
     <DashboardLayout title="Activity Audit Logs" breadcrumb="Administration / Activity Logs">
       <div className="space-y-4">
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-          {loading ? (
-            <div className="h-64 animate-pulse" />
-          ) : (
-            <div className="overflow-x-auto">
-              <table className="w-full text-left border-collapse">
-                <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                    <th className="py-3 px-4">Timestamp</th>
-                    <th className="py-3 px-4">Actor</th>
-                    <th className="py-3 px-4">Action</th>
-                    <th className="py-3 px-4">Details</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
-                  {logs.map((log) => (
-                    <tr key={log.id} className="hover:bg-slate-50/50">
-                      <td className="py-3 px-4 text-xs text-slate-500 tabular-nums whitespace-nowrap">
-                        {formatDateTime(log.createdAt)}
-                      </td>
-                      <td className="py-3 px-4">
-                        <p className="font-medium text-slate-900">{log.actor.fullName}</p>
-                        <p className="text-xs text-slate-500">
-                          {log.actor.role} · {log.actor.email}
-                        </p>
-                      </td>
-                      <td className="py-3 px-4 font-mono text-xs text-indigo-700">{log.action}</td>
-                      <td className="py-3 px-4 text-xs text-slate-700">{log.details || '—'}</td>
+        {error ? (
+          <div className="bg-red-50 border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={loadLogs}
+              className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+            >
+              Retry
+            </button>
+          </div>
+        ) : (
+          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+            {loading ? (
+              <div className="h-64 animate-pulse" />
+            ) : logs.length === 0 ? (
+              <div className="p-8 text-center text-sm text-slate-500">
+                No administrative or event audit logs recorded yet.
+              </div>
+            ) : (
+              <div className="overflow-x-auto">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                      <th className="py-3 px-4">Timestamp</th>
+                      <th className="py-3 px-4">Actor</th>
+                      <th className="py-3 px-4">Action</th>
+                      <th className="py-3 px-4">Details</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          )}
-        </div>
+                  </thead>
+                  <tbody className="divide-y divide-slate-100 text-sm">
+                    {logs.map((log) => (
+                      <tr key={log.id} className="hover:bg-slate-50/50">
+                        <td className="py-3 px-4 text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                          {formatDateTime(log.createdAt)}
+                        </td>
+                        <td className="py-3 px-4">
+                          <p className="font-medium text-slate-900">{log.actor.fullName}</p>
+                          <p className="text-xs text-slate-500">
+                            {log.actor.role} · {log.actor.email}
+                          </p>
+                        </td>
+                        <td className="py-3 px-4 font-mono text-xs text-indigo-700">{log.action}</td>
+                        <td className="py-3 px-4 text-xs text-slate-700">{log.details || '—'}</td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+        )}
 
         {totalPages > 1 ? (
           <div className="flex items-center justify-center gap-3">

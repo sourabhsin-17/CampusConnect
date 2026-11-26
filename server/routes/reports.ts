@@ -66,7 +66,12 @@ router.get('/export/:type', async (req, res, next) => {
         include: {
           category: true,
           organizer: { select: { fullName: true, email: true } },
-          _count: { select: { registrations: true, attendances: true } },
+          _count: {
+            select: {
+              registrations: { where: { status: 'CONFIRMED' } },
+              attendances: true,
+            },
+          },
         },
       });
       const csv = buildCsv(

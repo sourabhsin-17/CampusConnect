@@ -32,6 +32,7 @@ export function QrScannerModal({
   const streamRef = useRef<MediaStream | null>(null);
   const rafRef = useRef<number | null>(null);
   const lastScannedRef = useRef<string>('');
+  const submittingRef = useRef<boolean>(false);
 
   const stopCamera = () => {
     if (rafRef.current) {
@@ -56,7 +57,8 @@ export function QrScannerModal({
   }, [open]);
 
   const verifyTicketPayload = async (qrToken: string) => {
-    if (!qrToken.trim() || submitting) return;
+    if (!qrToken.trim() || submittingRef.current) return;
+    submittingRef.current = true;
     setSubmitting(true);
     setResult(null);
 
@@ -84,6 +86,7 @@ export function QrScannerModal({
         message: err instanceof Error ? err.message : 'Ticket verification failed.',
       });
     } finally {
+      submittingRef.current = false;
       setSubmitting(false);
     }
   };
@@ -135,13 +138,17 @@ export function QrScannerModal({
     if (!file) return;
     setResult(null);
 
+    const objectUrl = URL.createObjectURL(file);
     const img = new Image();
     img.onload = () => {
       const canvas = document.createElement('canvas');
       canvas.width = img.width;
       canvas.height = img.height;
       const ctx = canvas.getContext('2d');
-      if (!ctx) return;
+      if (!ctx) {
+        URL.revokeObjectURL(objectUrl);
+        return;
+      }
       ctx.drawImage(img, 0, 0);
       const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
       const decoded = jsQR(imageData.data, imageData.width, imageData.height);
@@ -153,9 +160,16 @@ export function QrScannerModal({
           message: 'No valid QR code was detected in the uploaded image.',
         });
       }
-      URL.revokeObjectURL(img.src);
+      URL.revokeObjectURL(objectUrl);
     };
-    img.src = URL.createObjectURL(file);
+    img.onerror = () => {
+      URL.revokeObjectURL(objectUrl);
+      setResult({
+        ok: false,
+        message: 'Could not read the selected image file.',
+      });
+    };
+    img.src = objectUrl;
   };
 
   return (

@@ -19,43 +19,70 @@ import studentRoutes from './routes/student.ts';
 import ticketRoutes from './routes/tickets.ts';
 import userRoutes from './routes/users.ts';
 
+function isAllowedOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    if (parsed.hostname === 'localhost' || parsed.hostname === '127.0.0.1') {
+      return true;
+    }
+    if (parsed.hostname.endsWith('.run.app')) {
+      return true;
+    }
+
+    const configuredOrigins = [env.APP_URL, ...env.CORS_ORIGINS].filter(Boolean);
+    for (const candidate of configuredOrigins) {
+      try {
+        const candidateUrl = new URL(candidate);
+        if (parsed.origin === candidateUrl.origin || parsed.host === candidateUrl.host) {
+          return true;
+        }
+      } catch {
+        // Ignore malformed configured origin entries instead of crashing CORS
+      }
+    }
+  } catch {
+    return false;
+  }
+  return false;
+}
+
 export function createApp() {
   const app = express();
   app.set('trust proxy', 1);
+
+  app.use((_req, res, next) => {
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+    next();
+  });
 
   app.use(
     cors({
       origin: (origin, callback) => {
         if (!origin) return callback(null, true);
-        try {
-          const parsed = new URL(origin);
-          const appHost = new URL(env.APP_URL).host;
-          if (
-            parsed.host === appHost ||
-            parsed.hostname === 'localhost' ||
-            parsed.hostname === '127.0.0.1' ||
-            parsed.hostname.endsWith('.run.app')
-          ) {
-            return callback(null, true);
-          }
-        } catch {
-          // Reject malformed origins
+        if (isAllowedOrigin(origin)) {
+          return callback(null, true);
         }
         return callback(null, false);
       },
       credentials: true,
+      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+      allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
     })
   );
 
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ extended: true }));
 
-  // Serve uploaded event posters with safe cache headers
+  // Serve uploaded event posters with safe cache & nosniff headers
   app.use(
     '/uploads/posters',
     express.static(path.resolve(UPLOADS_ROOT, 'posters'), {
       maxAge: '1d',
       index: false,
+      setHeaders: (res) => {
+        res.setHeader('X-Content-Type-Options', 'nosniff');
+      },
     })
   );
 

@@ -9,6 +9,12 @@ import {
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === 'production' && process.env.ALLOW_PROD_SEED !== 'true') {
+    throw new Error(
+      'Refusing to wipe and seed demo accounts in NODE_ENV=production. Set ALLOW_PROD_SEED=true to override intentionally.'
+    );
+  }
+
   console.log('Seeding CampusConnect database...');
 
   // Clean existing records in dependency order for idempotent local seeding

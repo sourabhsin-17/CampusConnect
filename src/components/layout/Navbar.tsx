@@ -107,6 +107,13 @@ export function Navbar() {
           >
             Verify Certificate
           </Link>
+          <a
+            href={isLanding ? '#faq' : '/#faq'}
+            onClick={() => setMobileOpen(false)}
+            className="block py-2 text-sm font-medium text-slate-700"
+          >
+            FAQ
+          </a>
           <Link
             to={primaryHref}
             onClick={() => setMobileOpen(false)}

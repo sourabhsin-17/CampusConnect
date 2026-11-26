@@ -3,9 +3,10 @@ import fs from 'fs';
 import path from 'path';
 import { createServer as createViteServer } from 'vite';
 import { createApp } from './server/app.ts';
-import { env } from './server/config/env.ts';
+import { env, validateProductionEnv } from './server/config/env.ts';
 
 async function startServer() {
+  validateProductionEnv();
   const app = createApp();
   const isProduction = env.NODE_ENV === 'production';
 

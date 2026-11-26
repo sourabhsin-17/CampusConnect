@@ -1,5 +1,5 @@
 import { Calendar, Search, SlidersHorizontal } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { EventCard } from '../components/events/EventCard';
 import { Navbar } from '../components/layout/Navbar';
@@ -37,7 +37,7 @@ export default function EventsPage() {
       .catch(() => setCategories([]));
   }, []);
 
-  useEffect(() => {
+  const loadEvents = useCallback(async () => {
     const params = new URLSearchParams();
     if (q.trim()) params.set('q', q.trim());
     if (categoryId) params.set('categoryId', categoryId);
@@ -53,14 +53,20 @@ export default function EventsPage() {
     setLoading(true);
     setError('');
 
-    apiRequest<EventsResponse>(`/api/events?${params.toString()}`)
-      .then((res) => {
-        setEvents(res.events);
-        setPagination(res.pagination);
-      })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load events.'))
-      .finally(() => setLoading(false));
+    try {
+      const res = await apiRequest<EventsResponse>(`/api/events?${params.toString()}`);
+      setEvents(res.events);
+      setPagination(res.pagination);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load events.');
+    } finally {
+      setLoading(false);
+    }
   }, [q, categoryId, eventType, availability, dateFrom, dateTo, sort, page, setSearchParams]);
+
+  useEffect(() => {
+    loadEvents();
+  }, [loadEvents]);
 
   const resetFilters = () => {
     setQ('');
@@ -234,8 +240,15 @@ export default function EventsPage() {
         </div>
 
         {error ? (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-5 text-sm text-red-800">
-            {error}
+          <div className="bg-red-50 border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={loadEvents}
+              className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+            >
+              Retry
+            </button>
           </div>
         ) : loading ? (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

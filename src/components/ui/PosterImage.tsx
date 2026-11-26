@@ -1,5 +1,6 @@
 import { Calendar } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { resolveAssetUrl } from '../../lib/api';
 
 interface PosterImageProps {
   src?: string | null;
@@ -14,9 +15,14 @@ export function PosterImage({
   className = '',
   aspectClassName = 'aspect-[4/3]',
 }: PosterImageProps) {
+  const resolvedSrc = resolveAssetUrl(src);
   const [failed, setFailed] = useState(false);
 
-  if (!src || failed) {
+  useEffect(() => {
+    setFailed(false);
+  }, [resolvedSrc]);
+
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`${aspectClassName} ${className} flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-indigo-50/70 to-slate-200 text-slate-500 p-4 text-center`}
@@ -30,7 +36,7 @@ export function PosterImage({
   return (
     <div className={`${aspectClassName} overflow-hidden bg-slate-100 ${className}`}>
       <img
-        src={src}
+        src={resolvedSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
@@ -39,3 +45,4 @@ export function PosterImage({
     </div>
   );
 }
+

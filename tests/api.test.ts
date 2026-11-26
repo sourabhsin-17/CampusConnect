@@ -1,7 +1,10 @@
 import bcrypt from 'bcryptjs';
+import fs from 'fs';
+import path from 'path';
 import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../server/app.ts';
+import { UPLOADS_ROOT } from '../server/middleware/upload.ts';
 import { prisma } from '../server/config/prisma.ts';
 
 process.env.NODE_ENV = 'test';
@@ -16,6 +19,9 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
   let adminToken = '';
   let categoryId = '';
   let createdEventId = '';
+  let secondEventId = '';
+  let createdEventStartDate = '';
+  let createdRegistrationId = '';
   let createdTicketQr = '';
   let createdCertificateId = '';
   let createdCertificateCode = '';
@@ -29,7 +35,17 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       'test.organizer2@campus.edu',
       'test.admin@campus.edu',
     ];
-    await prisma.user.deleteMany({ where: { email: { in: testEmails } } });
+    const existingUsers = await prisma.user.findMany({
+      where: { email: { in: testEmails } },
+      select: { id: true },
+    });
+    const existingIds = existingUsers.map((u) => u.id);
+    if (existingIds.length > 0) {
+      await prisma.eventApproval.deleteMany({ where: { reviewerId: { in: existingIds } } });
+      await prisma.attendance.deleteMany({ where: { markedById: { in: existingIds } } });
+      await prisma.event.deleteMany({ where: { organizerId: { in: existingIds } } });
+      await prisma.user.deleteMany({ where: { id: { in: existingIds } } });
+    }
 
     const adminHash = await bcrypt.hash('AdminTest@123', 10);
     await prisma.user.create({
@@ -155,8 +171,39 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
     expect(orgInAdmin.status).toBe(403);
   });
 
-  it('creates an event with capacity 1, submits for approval, and requires admin approval', async () => {
+  it('serves public discovery endpoints without authentication and hides private/unpublished metadata', async () => {
+    const healthRes = await request(app).get('/api/health');
+    expect(healthRes.status).toBe(200);
+    expect(healthRes.body.data.status).toBe('ok');
+
+    const featuredRes = await request(app)
+      .get('/api/events/featured')
+      .set('Origin', 'http://localhost:3000');
+    expect(featuredRes.status).toBe(200);
+    expect(featuredRes.headers['access-control-allow-origin']).toBe('http://localhost:3000');
+    expect(Array.isArray(featuredRes.body.data.events)).toBe(true);
+    expect(Array.isArray(featuredRes.body.data.categories)).toBe(true);
+
+    const publicCatsRes = await request(app).get('/api/categories');
+    expect(publicCatsRes.status).toBe(200);
+    expect(publicCatsRes.body.data[0].publishedEventCount).toBeTypeOf('number');
+    expect(publicCatsRes.body.data[0].totalEventCount).toBeUndefined();
+
+    const adminCatsRes = await request(app)
+      .get('/api/categories')
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(adminCatsRes.status).toBe(200);
+    expect(adminCatsRes.body.data[0].totalEventCount).toBeTypeOf('number');
+
+    const eventsRes = await request(app).get('/api/events');
+    expect(eventsRes.status).toBe(200);
+    expect(Array.isArray(eventsRes.body.data.events)).toBe(true);
+  });
+
+  it('creates an event with capacity 1, keeps drafts hidden publicly, and requires admin approval', async () => {
     const start = new Date(Date.now() + 7 * 86400000);
+    start.setUTCHours(18, 30, 0, 0);
+    createdEventStartDate = start.toISOString().slice(0, 10);
     const end = new Date(start.getTime() + 2 * 3600000);
     const deadline = new Date(start.getTime() - 3600000);
 
@@ -181,6 +228,36 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
     createdEventId = createRes.body.data.id;
     expect(createRes.body.data.approvalStatus).toBe('PENDING_APPROVAL');
 
+    // Pending event and its announcements are not accessible publicly before approval
+    const pendingPublicRes = await request(app).get(`/api/events/${createdEventId}`);
+    expect(pendingPublicRes.status).toBe(404);
+    const pendingAnnRes = await request(app).get(`/api/announcements/event/${createdEventId}`);
+    expect(pendingAnnRes.status).toBe(404);
+
+    // Create a second approved event for cross-event QR ticket testing
+    const secondCreate = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({
+        title: 'Second Test Seminar',
+        description: 'Second event used to validate wrong-event QR rejection and slug updates.',
+        categoryId,
+        venue: 'Auditorium B',
+        eventType: 'SEMINAR',
+        eligibility: 'All Students',
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+        registrationDeadline: deadline.toISOString(),
+        capacity: 10,
+        submitForApproval: true,
+      });
+    expect(secondCreate.status).toBe(201);
+    secondEventId = secondCreate.body.data.id;
+    await request(app)
+      .post(`/api/admin/events/${secondEventId}/review`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ decision: 'APPROVED' });
+
     // Another organizer cannot edit this event
     const hijackEdit = await request(app)
       .put(`/api/events/${createdEventId}`)
@@ -199,6 +276,25 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       });
     expect(hijackEdit.status).toBe(403);
 
+    // Owner edit updates title and regenerates slug
+    const ownerEdit = await request(app)
+      .put(`/api/events/${createdEventId}`)
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({
+        title: 'Integration Test Robotics Workshop Updated',
+        description: 'Automated test event verifying full event lifecycle, capacity, and QR tickets.',
+        categoryId,
+        venue: 'Engineering Lab 101',
+        eventType: 'WORKSHOP',
+        eligibility: 'All Students',
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+        registrationDeadline: deadline.toISOString(),
+        capacity: 1,
+      });
+    expect(ownerEdit.status).toBe(200);
+    expect(ownerEdit.body.data.slug).toContain('integration-test-robotics-workshop-updated');
+
     // Admin approves & publishes the event
     const approveRes = await request(app)
       .post(`/api/admin/events/${createdEventId}/review`)
@@ -207,16 +303,29 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
     expect(approveRes.status).toBe(200);
     expect(approveRes.body.data.approvalStatus).toBe('APPROVED');
     expect(approveRes.body.data.eventStatus).toBe('PUBLISHED');
+
+    // Public event details omit organizer email & inclusive dateTo matches same-day afternoon UTC event
+    const publicDetail = await request(app).get(`/api/events/${createdEventId}`);
+    expect(publicDetail.status).toBe(200);
+    expect(publicDetail.body.data.organizer.email).toBeUndefined();
+
+    const dateFilterRes = await request(app).get(
+      `/api/events?dateFrom=${createdEventStartDate}&dateTo=${createdEventStartDate}&limit=50`
+    );
+    expect(dateFilterRes.status).toBe(200);
+    expect(dateFilterRes.body.data.events.some((e: { id: string }) => e.id === createdEventId)).toBe(
+      true
+    );
   });
 
-  it('registers student, prevents duplicate registration, and enforces capacity limits', async () => {
+  it('registers student, prevents duplicate/overflow, and releases seat upon cancellation', async () => {
     const reg1 = await request(app)
       .post('/api/registrations')
       .set('Authorization', `Bearer ${studentToken}`)
       .send({ eventId: createdEventId });
     expect(reg1.status).toBe(201);
     expect(reg1.body.data.ticket.qrToken).toMatch(/^CC1:/);
-    createdTicketQr = reg1.body.data.ticket.qrToken;
+    createdRegistrationId = reg1.body.data.id;
 
     // Duplicate registration blocked
     const dupReg = await request(app)
@@ -231,6 +340,29 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       .set('Authorization', `Bearer ${secondStudentToken}`)
       .send({ eventId: createdEventId });
     expect(capBlocked.status).toBe(409);
+
+    // Cancelling registration frees the seat for student 2, then student 2 cancels so student 1 re-registers cleanly
+    const cancel1 = await request(app)
+      .patch(`/api/registrations/${createdRegistrationId}/cancel`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(cancel1.status).toBe(200);
+
+    const reg2 = await request(app)
+      .post('/api/registrations')
+      .set('Authorization', `Bearer ${secondStudentToken}`)
+      .send({ eventId: createdEventId });
+    expect(reg2.status).toBe(201);
+
+    await request(app)
+      .patch(`/api/registrations/${reg2.body.data.id}/cancel`)
+      .set('Authorization', `Bearer ${secondStudentToken}`);
+
+    const reReg1 = await request(app)
+      .post('/api/registrations')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ eventId: createdEventId });
+    expect(reReg1.status).toBe(201);
+    createdTicketQr = reReg1.body.data.ticket.qrToken;
   });
 
   it('verifies QR ticket once, prevents duplicate attendance, and generates downloadable PDF certificate', async () => {
@@ -247,6 +379,14 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       .set('Authorization', `Bearer ${organizerToken}`)
       .send({ eventId: createdEventId, qrToken: `${createdTicketQr}tampered` });
     expect(tamperedScan.status).toBe(400);
+
+    // Ticket for event 1 rejected when scanned for event 2
+    const wrongEventScan = await request(app)
+      .post('/api/attendance/scan')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({ eventId: secondEventId, qrToken: createdTicketQr });
+    expect(wrongEventScan.status).toBe(400);
+    expect(wrongEventScan.body.error.code).toBe('WRONG_EVENT_TICKET');
 
     // Valid QR scan succeeds & issues certificate
     const scanOk = await request(app)
@@ -278,5 +418,68 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
     );
     expect(verifyRes.status).toBe(200);
     expect(verifyRes.body.data.certificateCode).toBe(createdCertificateCode);
+  });
+
+  it('validates image magic bytes on poster upload and updates category slug safely', async () => {
+    const spoofedRes = await request(app)
+      .post('/api/events/upload-poster')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .attach('poster', Buffer.from('not-actually-an-image'), {
+        filename: 'fake.png',
+        contentType: 'image/png',
+      });
+    expect(spoofedRes.status).toBe(400);
+    expect(spoofedRes.body.error.code).toBe('INVALID_IMAGE_CONTENT');
+
+    // Minimal valid 1x1 PNG magic bytes + header
+    const validPng = Buffer.from(
+      '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000a49444154789c63000100000500010d0a2db40000000049454e44ae426082',
+      'hex'
+    );
+    const uploadOk = await request(app)
+      .post('/api/events/upload-poster')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .attach('poster', validPng, { filename: 'valid.png', contentType: 'image/png' });
+    expect(uploadOk.status).toBe(201);
+    expect(uploadOk.body.data.posterUrl).toMatch(/^\/uploads\/posters\/.+\.png$/);
+
+    // Clean up temporary test upload
+    const uploadedName = path.basename(uploadOk.body.data.posterUrl as string);
+    const uploadedPath = path.resolve(UPLOADS_ROOT, 'posters', uploadedName);
+    if (fs.existsSync(uploadedPath)) {
+      fs.unlinkSync(uploadedPath);
+    }
+
+    const uniqueCatName = `Test Cat ${Date.now()}`;
+    const catCreate = await request(app)
+      .post('/api/categories')
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: uniqueCatName, description: 'Temporary test category' });
+    expect(catCreate.status).toBe(201);
+    const catId = catCreate.body.data.id;
+
+    const renamedName = `${uniqueCatName} Renamed`;
+    const catUpdate = await request(app)
+      .put(`/api/categories/${catId}`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ name: renamedName, description: 'Updated description' });
+    expect(catUpdate.status).toBe(200);
+    expect(catUpdate.body.data.slug).toContain('renamed');
+
+    // Duplicate category name on edit returns 409
+    const existingCatRes = await request(app).get('/api/categories');
+    const existingName = existingCatRes.body.data.find((c: { id: string }) => c.id !== catId)?.name;
+    if (existingName) {
+      const dupEdit = await request(app)
+        .put(`/api/categories/${catId}`)
+        .set('Authorization', `Bearer ${adminToken}`)
+        .send({ name: existingName });
+      expect(dupEdit.status).toBe(409);
+    }
+
+    const catDel = await request(app)
+      .delete(`/api/categories/${catId}`)
+      .set('Authorization', `Bearer ${adminToken}`);
+    expect(catDel.status).toBe(200);
   });
 });

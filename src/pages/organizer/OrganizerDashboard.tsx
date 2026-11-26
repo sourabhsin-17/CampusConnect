@@ -1,5 +1,5 @@
 import { PlusCircle } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
   Area,
@@ -44,12 +44,22 @@ export default function OrganizerDashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
 
-  useEffect(() => {
-    apiRequest<OrganizerDashboardData>('/api/organizer/dashboard')
-      .then(setData)
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load dashboard.'))
-      .finally(() => setLoading(false));
+  const loadDashboard = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest<OrganizerDashboardData>('/api/organizer/dashboard');
+      setData(res);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load dashboard.');
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadDashboard();
+  }, [loadDashboard]);
 
   return (
     <DashboardLayout
@@ -66,8 +76,15 @@ export default function OrganizerDashboard() {
       }
     >
       {error ? (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-5 text-sm text-red-800">
-          {error}
+        <div className="bg-red-50 border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+          <span>{error}</span>
+          <button
+            type="button"
+            onClick={loadDashboard}
+            className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+          >
+            Retry
+          </button>
         </div>
       ) : loading || !data ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">

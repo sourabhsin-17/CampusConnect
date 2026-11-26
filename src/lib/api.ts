@@ -1,3 +1,6 @@
+const RAW_API_BASE = (import.meta.env.VITE_API_URL || '').trim();
+export const API_BASE_URL = RAW_API_BASE.replace(/\/+$/, '');
+
 let accessToken: string | null = null;
 
 export function setInMemoryToken(token: string | null) {
@@ -6,6 +9,21 @@ export function setInMemoryToken(token: string | null) {
 
 export function getInMemoryToken(): string | null {
   return accessToken;
+}
+
+export function buildApiUrl(path: string): string {
+  if (/^https?:\/\//i.test(path)) return path;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return API_BASE_URL ? `${API_BASE_URL}${normalizedPath}` : normalizedPath;
+}
+
+export function resolveAssetUrl(url?: string | null): string | null | undefined {
+  if (!url) return url;
+  if (/^https?:\/\//i.test(url) || url.startsWith('data:')) return url;
+  if (url.startsWith('/uploads/') && API_BASE_URL) {
+    return `${API_BASE_URL}${url}`;
+  }
+  return url;
 }
 
 export class ApiClientError extends Error {
@@ -36,7 +54,7 @@ export async function apiRequest<T>(
     headers.set('Content-Type', 'application/json');
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(buildApiUrl(path), {
     ...options,
     headers,
     credentials: 'include',
@@ -53,6 +71,13 @@ export async function apiRequest<T>(
   return payload.data as T;
 }
 
+export async function apiUploadFile<T>(path: string, formData: FormData): Promise<T> {
+  return apiRequest<T>(path, {
+    method: 'POST',
+    body: formData,
+  });
+}
+
 export async function apiDownloadFile(path: string, fallbackFilename: string): Promise<void> {
   const headers = new Headers();
   headers.set('X-Requested-With', 'XMLHttpRequest');
@@ -60,7 +85,7 @@ export async function apiDownloadFile(path: string, fallbackFilename: string): P
     headers.set('Authorization', `Bearer ${accessToken}`);
   }
 
-  const response = await fetch(path, {
+  const response = await fetch(buildApiUrl(path), {
     headers,
     credentials: 'include',
   });
@@ -88,3 +113,4 @@ export async function apiDownloadFile(path: string, fallbackFilename: string): P
   anchor.remove();
   URL.revokeObjectURL(url);
 }
+

@@ -23,6 +23,7 @@ export default function EventDetailsPage() {
     null
   );
   const [actionLoading, setActionLoading] = useState(false);
+  const [ticketLoading, setTicketLoading] = useState(false);
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
   const [activeTicket, setActiveTicket] = useState<TicketItem | null>(null);
 
@@ -98,7 +99,8 @@ export default function EventDetailsPage() {
   };
 
   const openTicketModal = async () => {
-    if (!event?.myRegistration?.ticket?.id) return;
+    if (!event?.myRegistration?.ticket?.id || ticketLoading) return;
+    setTicketLoading(true);
     try {
       const ticket = await apiRequest<TicketItem>(
         `/api/tickets/${event.myRegistration.ticket.id}`
@@ -110,6 +112,8 @@ export default function EventDetailsPage() {
         type: 'error',
         message: err instanceof Error ? err.message : 'Unable to load digital ticket.',
       });
+    } finally {
+      setTicketLoading(false);
     }
   };
 
@@ -138,12 +142,23 @@ export default function EventDetailsPage() {
         ) : error || !event ? (
           <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
             <p className="text-base font-semibold text-slate-900">{error || 'Event not found'}</p>
-            <Link
-              to="/events"
-              className="inline-block mt-4 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg"
-            >
-              Browse All Events
-            </Link>
+            <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
+              {error ? (
+                <button
+                  type="button"
+                  onClick={loadEvent}
+                  className="px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100"
+                >
+                  Try Again
+                </button>
+              ) : null}
+              <Link
+                to="/events"
+                className="inline-block px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800"
+              >
+                Browse All Events
+              </Link>
+            </div>
           </div>
         ) : (
           <div className="space-y-6">
@@ -296,11 +311,12 @@ export default function EventDetailsPage() {
                       </div>
                       <button
                         type="button"
+                        disabled={ticketLoading}
                         onClick={openTicketModal}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors disabled:opacity-60"
                       >
                         <QrCode className="w-4 h-4" />
-                        <span>View Digital QR Ticket</span>
+                        <span>{ticketLoading ? 'Loading Ticket...' : 'View Digital QR Ticket'}</span>
                       </button>
                       {!eventStarted && event.myRegistration?.ticket?.status === 'VALID' ? (
                         <button

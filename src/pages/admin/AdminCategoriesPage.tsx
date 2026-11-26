@@ -17,6 +17,7 @@ export default function AdminCategoriesPage() {
   const [name, setName] = useState('');
   const [description, setDescription] = useState('');
   const [saving, setSaving] = useState(false);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   const loadCategories = useCallback(async () => {
     setLoading(true);
@@ -85,9 +86,11 @@ export default function AdminCategoriesPage() {
     setFeedback(null);
     try {
       await apiRequest(`/api/categories/${cat.id}`, { method: 'DELETE' });
+      setConfirmDeleteId(null);
       setFeedback({ type: 'success', message: `Deleted category "${cat.name}".` });
       await loadCategories();
     } catch (err) {
+      setConfirmDeleteId(null);
       setFeedback({
         type: 'error',
         message: err instanceof Error ? err.message : 'Unable to delete category.',
@@ -123,47 +126,70 @@ export default function AdminCategoriesPage() {
           {loading ? (
             <div className="h-48 animate-pulse" />
           ) : (
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
-                  <th className="py-3 px-4">Category</th>
-                  <th className="py-3 px-4">Description</th>
-                  <th className="py-3 px-4 text-right">Events</th>
-                  <th className="py-3 px-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-100 text-sm">
-                {categories.map((cat) => (
-                  <tr key={cat.id} className="hover:bg-slate-50/50">
-                    <td className="py-3.5 px-4 font-semibold text-slate-900">{cat.name}</td>
-                    <td className="py-3.5 px-4 text-xs text-slate-600 max-w-md">
-                      {cat.description || '—'}
-                    </td>
-                    <td className="py-3.5 px-4 text-right text-xs tabular-nums text-slate-700">
-                      {cat.totalEventCount ?? 0} total
-                    </td>
-                    <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-3">
-                      <button
-                        type="button"
-                        onClick={() => openEdit(cat)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900"
-                      >
-                        <Edit2 className="w-3.5 h-3.5" />
-                        <span>Edit</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(cat)}
-                        className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:text-red-900"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                        <span>Delete</span>
-                      </button>
-                    </td>
+            <div className="overflow-x-auto">
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                    <th className="py-3 px-4">Category</th>
+                    <th className="py-3 px-4">Description</th>
+                    <th className="py-3 px-4 text-right">Events</th>
+                    <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-100 text-sm">
+                  {categories.map((cat) => (
+                    <tr key={cat.id} className="hover:bg-slate-50/50">
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                        {cat.name}
+                      </td>
+                      <td className="py-3.5 px-4 text-xs text-slate-600 max-w-md">
+                        {cat.description || '—'}
+                      </td>
+                      <td className="py-3.5 px-4 text-right text-xs tabular-nums text-slate-700 whitespace-nowrap">
+                        {cat.totalEventCount ?? 0} total
+                      </td>
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-3">
+                        <button
+                          type="button"
+                          onClick={() => openEdit(cat)}
+                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                        >
+                          <Edit2 className="w-3.5 h-3.5" />
+                          <span>Edit</span>
+                        </button>
+                        {confirmDeleteId === cat.id ? (
+                          <span className="inline-flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => handleDelete(cat)}
+                              className="text-xs font-semibold text-red-700 hover:text-red-900"
+                            >
+                              Confirm Delete
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="text-xs text-slate-500 hover:text-slate-700"
+                            >
+                              Cancel
+                            </button>
+                          </span>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDeleteId(cat.id)}
+                            className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:text-red-900"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                            <span>Delete</span>
+                          </button>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           )}
         </div>
       </div>

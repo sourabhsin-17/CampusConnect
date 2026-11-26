@@ -13,15 +13,19 @@ export default function NotificationsPage() {
   const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [unreadCount, setUnreadCount] = useState(0);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
 
   const loadNotifications = useCallback(async () => {
     setLoading(true);
+    setError('');
     try {
       const res = await apiRequest<{ notifications: NotificationItem[]; unreadCount: number }>(
         '/api/notifications'
       );
       setNotifications(res.notifications);
       setUnreadCount(res.unreadCount);
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to load notifications.');
     } finally {
       setLoading(false);
     }
@@ -32,15 +36,25 @@ export default function NotificationsPage() {
   }, [loadNotifications]);
 
   const markRead = async (id: string) => {
-    await apiRequest(`/api/notifications/${id}/read`, { method: 'PATCH' });
-    await loadNotifications();
-    await refreshNotificationsCount();
+    setError('');
+    try {
+      await apiRequest(`/api/notifications/${id}/read`, { method: 'PATCH' });
+      await loadNotifications();
+      await refreshNotificationsCount();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to mark notification as read.');
+    }
   };
 
   const markAllRead = async () => {
-    await apiRequest('/api/notifications/read-all', { method: 'PATCH' });
-    await loadNotifications();
-    await refreshNotificationsCount();
+    setError('');
+    try {
+      await apiRequest('/api/notifications/read-all', { method: 'PATCH' });
+      await loadNotifications();
+      await refreshNotificationsCount();
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Unable to mark all notifications as read.');
+    }
   };
 
   return (
@@ -60,16 +74,29 @@ export default function NotificationsPage() {
         ) : null
       }
     >
-      <div className="max-w-3xl">
+      <div className="max-w-3xl space-y-4">
+        {error ? (
+          <div className="bg-red-50 border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+            <span>{error}</span>
+            <button
+              type="button"
+              onClick={loadNotifications}
+              className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+            >
+              Retry
+            </button>
+          </div>
+        ) : null}
+
         {loading ? (
           <div className="bg-white border border-slate-200 rounded-xl h-64 animate-pulse" />
-        ) : notifications.length === 0 ? (
+        ) : notifications.length === 0 && !error ? (
           <EmptyState
             icon={Bell}
             title="You are all caught up"
             description="Registration confirmations, event announcements, approval decisions, and certificate alerts appear here."
           />
-        ) : (
+        ) : notifications.length > 0 ? (
           <div className="bg-white border border-slate-200 rounded-xl divide-y divide-slate-100">
             {notifications.map((n) => (
               <div
@@ -116,7 +143,7 @@ export default function NotificationsPage() {
               </div>
             ))}
           </div>
-        )}
+        ) : null}
       </div>
     </DashboardLayout>
   );

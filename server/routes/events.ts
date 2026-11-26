@@ -1,14 +1,33 @@
 import { Prisma, type EventType } from '@prisma/client';
 import { Router } from 'express';
+import { env } from '../config/env.ts';
 import { prisma } from '../config/prisma.ts';
 import { authenticate, optionalAuth, requireRole } from '../middleware/auth.ts';
 import { uploadPoster } from '../middleware/upload.ts';
 import { notifyConfirmedRegistrants } from '../services/notificationService.ts';
+import { savePosterImage } from '../services/storageService.ts';
 import { slugify } from '../utils/crypto.ts';
 import { AppError } from '../utils/errors.ts';
 import { eventSchema } from '../validation/schemas.ts';
 
 const router = Router();
+
+function containsFilter(query: string): Prisma.StringFilter {
+  const isPostgres = env.DATABASE_URL.startsWith('postgresql');
+  return (isPostgres
+    ? { contains: query, mode: 'insensitive' }
+    : { contains: query }) as Prisma.StringFilter;
+}
+
+function parseDateBound(raw: string, endOfDay: boolean): Date | undefined {
+  const trimmed = raw.trim();
+  if (!trimmed) return undefined;
+  if (endOfDay && /^\d{4}-\d{2}-\d{2}$/.test(trimmed)) {
+    return new Date(`${trimmed}T23:59:59.999Z`);
+  }
+  const parsed = new Date(trimmed);
+  return Number.isNaN(parsed.getTime()) ? undefined : parsed;
+}
 
 function formatEventWithCounts(event: {
   id: string;
@@ -158,10 +177,11 @@ router.get('/', optionalAuth, async (req, res, next) => {
     };
 
     if (q) {
+      const filter = containsFilter(q);
       where.OR = [
-        { title: { contains: q } },
-        { description: { contains: q } },
-        { venue: { contains: q } },
+        { title: filter },
+        { description: filter },
+        { venue: filter },
       ];
     }
     if (categoryId) {
@@ -170,10 +190,12 @@ router.get('/', optionalAuth, async (req, res, next) => {
     if (eventType && ['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER'].includes(eventType)) {
       where.eventType = eventType as EventType;
     }
-    if (dateFrom || dateTo) {
+    const startGte = parseDateBound(dateFrom, false);
+    const startLte = parseDateBound(dateTo, true);
+    if (startGte || startLte) {
       where.startTime = {
-        ...(dateFrom ? { gte: new Date(dateFrom) } : {}),
-        ...(dateTo ? { lte: new Date(dateTo) } : {}),
+        ...(startGte ? { gte: startGte } : {}),
+        ...(startLte ? { lte: startLte } : {}),
       };
     }
 
@@ -236,15 +258,17 @@ router.post(
   authenticate,
   requireRole('ORGANIZER', 'ADMIN'),
   uploadPoster.single('poster'),
-  (req, res, next) => {
+  async (req, res, next) => {
     try {
-      if (!req.file) {
+      if (!req.file?.buffer) {
         throw new AppError(400, 'NO_FILE', 'Please select an image file to upload.');
       }
+      const saved = await savePosterImage(req.file.buffer);
       res.status(201).json({
         success: true,
         data: {
-          posterUrl: `/uploads/posters/${req.file.filename}`,
+          posterUrl: saved.posterUrl,
+          storage: saved.storage,
         },
       });
     } catch (err) {
@@ -265,8 +289,16 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
           select: {
             id: true,
             fullName: true,
-            email: true,
-            organizerProfile: true,
+            organizerProfile: {
+              select: {
+                id: true,
+                organizationName: true,
+                department: true,
+                designation: true,
+                bio: true,
+                website: true,
+              },
+            },
           },
         },
         registrations: {
@@ -410,6 +442,13 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
       throw new AppError(403, 'FORBIDDEN', 'You can only edit events you created.');
     }
 
+    const category = await prisma.eventCategory.findUnique({
+      where: { id: parsed.categoryId },
+    });
+    if (!category) {
+      throw new AppError(400, 'INVALID_CATEGORY', 'Selected category does not exist.');
+    }
+
     const confirmedCount = await prisma.registration.count({
       where: { eventId: existing.id, status: 'CONFIRMED' },
     });
@@ -431,6 +470,7 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
         where: { id: existing.id },
         data: {
           title: parsed.title,
+          ...(parsed.title !== existing.title ? { slug: slugify(parsed.title) } : {}),
           description: parsed.description,
           categoryId: parsed.categoryId,
           venue: parsed.venue,
@@ -440,7 +480,7 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
           endTime: new Date(parsed.endTime),
           registrationDeadline: new Date(parsed.registrationDeadline),
           capacity: parsed.capacity,
-          ...(parsed.posterUrl ? { posterUrl: parsed.posterUrl } : {}),
+          ...(parsed.posterUrl !== undefined ? { posterUrl: parsed.posterUrl || null } : {}),
         },
         include: {
           category: { select: { id: true, name: true, slug: true } },

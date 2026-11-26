@@ -1,5 +1,5 @@
 import { ArrowRight, ChevronDown, ChevronUp } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EventCard } from '../components/events/EventCard';
 import { Navbar } from '../components/layout/Navbar';
@@ -61,14 +61,30 @@ const SAMPLE_TESTIMONIALS = [
 export default function LandingPage() {
   const [data, setData] = useState<FeaturedResponse | null>(null);
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState('');
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
-  useEffect(() => {
-    apiRequest<FeaturedResponse>('/api/events/featured')
-      .then(setData)
-      .catch(() => setData(null))
-      .finally(() => setLoading(false));
+  const loadFeatured = useCallback(async () => {
+    setLoading(true);
+    setError('');
+    try {
+      const res = await apiRequest<FeaturedResponse>('/api/events/featured');
+      setData(res);
+    } catch (err) {
+      setData(null);
+      setError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to connect to the CampusConnect API right now.'
+      );
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  useEffect(() => {
+    loadFeatured();
+  }, [loadFeatured]);
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
@@ -178,6 +194,17 @@ export default function LandingPage() {
                 />
               ))}
             </div>
+          ) : error ? (
+            <div className="bg-red-50 border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+              <span>{error}</span>
+              <button
+                type="button"
+                onClick={loadFeatured}
+                className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+              >
+                Retry
+              </button>
+            </div>
           ) : data && data.events.length > 0 ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
               {data.events.map((event) => (
@@ -203,33 +230,46 @@ export default function LandingPage() {
               </p>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-              {(data?.categories || []).map((cat) => (
-                <Link
-                  key={cat.id}
-                  to={`/events?categoryId=${cat.id}`}
-                  className="group p-6 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50/50 hover:bg-white transition-colors flex flex-col justify-between"
+            {error ? (
+              <div className="bg-red-50 border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+                <span>Unable to load categories ({error}).</span>
+                <button
+                  type="button"
+                  onClick={loadFeatured}
+                  className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
                 >
-                  <div>
-                    <div className="flex items-center justify-between gap-2">
-                      <h3 className="text-base font-semibold text-slate-900 group-hover:text-indigo-700 transition-colors">
-                        {cat.name}
-                      </h3>
-                      <span className="font-mono text-xs tabular-nums text-slate-500">
-                        {cat.eventCount ?? 0} live
-                      </span>
+                  Retry
+                </button>
+              </div>
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+                {(data?.categories || []).map((cat) => (
+                  <Link
+                    key={cat.id}
+                    to={`/events?categoryId=${cat.id}`}
+                    className="group p-6 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50/50 hover:bg-white transition-colors flex flex-col justify-between"
+                  >
+                    <div>
+                      <div className="flex items-center justify-between gap-2">
+                        <h3 className="text-base font-semibold text-slate-900 group-hover:text-indigo-700 transition-colors">
+                          {cat.name}
+                        </h3>
+                        <span className="font-mono text-xs tabular-nums text-slate-500">
+                          {cat.eventCount ?? 0} live
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">
+                        {cat.description || 'Explore approved campus programming in this category.'}
+                      </p>
                     </div>
-                    <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                      {cat.description || 'Explore approved campus programming in this category.'}
-                    </p>
-                  </div>
-                  <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700">
-                    <span>Filter events</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </span>
-                </Link>
-              ))}
-            </div>
+                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700">
+                      <span>Filter events</span>
+                      <ArrowRight className="w-3.5 h-3.5" />
+                    </span>
+                  </Link>
+                ))}
+              </div>
+            )}
           </div>
         </section>
 

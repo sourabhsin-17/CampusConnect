@@ -8,6 +8,9 @@ import { FeedbackBanner } from '../../components/ui/FeedbackBanner';
 import { useAuth } from '../../context/AuthContext';
 import { getDashboardHomeForRole } from '../../lib/format';
 
+const SHOW_DEMO_ACCOUNTS =
+  import.meta.env.DEV || import.meta.env.VITE_ENABLE_DEMO_LOGIN === 'true';
+
 const loginSchema = z.object({
   email: z.string().email('Please enter a valid email address'),
   password: z.string().min(1, 'Password is required'),
@@ -120,38 +123,39 @@ export default function LoginPage() {
             </p>
           </div>
 
-          {/* Seeded Sample Accounts Helper */}
-          <div className="bg-white border border-slate-200 rounded-xl p-5">
-            <p className="text-xs font-semibold text-slate-700">
-              Sample Development Accounts (Click to Autofill)
-            </p>
-            <div className="mt-3 grid grid-cols-1 gap-2">
-              <button
-                type="button"
-                onClick={() => fillDemo('alex.rivera@campus.edu', 'Student@123')}
-                className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
-              >
-                <span className="font-semibold text-slate-900">Student:</span>{' '}
-                <span className="font-mono text-slate-600">alex.rivera@campus.edu</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('elena.vance@campus.edu', 'Organizer@123')}
-                className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
-              >
-                <span className="font-semibold text-slate-900">Organizer:</span>{' '}
-                <span className="font-mono text-slate-600">elena.vance@campus.edu</span>
-              </button>
-              <button
-                type="button"
-                onClick={() => fillDemo('admin@campusconnect.edu', 'Admin@123')}
-                className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
-              >
-                <span className="font-semibold text-slate-900">Administrator:</span>{' '}
-                <span className="font-mono text-slate-600">admin@campusconnect.edu</span>
-              </button>
+          {SHOW_DEMO_ACCOUNTS ? (
+            <div className="bg-white border border-slate-200 rounded-xl p-5">
+              <p className="text-xs font-semibold text-slate-700">
+                Sample Development Accounts (Click to Autofill)
+              </p>
+              <div className="mt-3 grid grid-cols-1 gap-2">
+                <button
+                  type="button"
+                  onClick={() => fillDemo('alex.rivera@campus.edu', 'Student@123')}
+                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
+                >
+                  <span className="font-semibold text-slate-900">Student:</span>{' '}
+                  <span className="font-mono text-slate-600">alex.rivera@campus.edu</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemo('elena.vance@campus.edu', 'Organizer@123')}
+                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
+                >
+                  <span className="font-semibold text-slate-900">Organizer:</span>{' '}
+                  <span className="font-mono text-slate-600">elena.vance@campus.edu</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => fillDemo('admin@campusconnect.edu', 'Admin@123')}
+                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
+                >
+                  <span className="font-semibold text-slate-900">Administrator:</span>{' '}
+                  <span className="font-mono text-slate-600">admin@campusconnect.edu</span>
+                </button>
+              </div>
             </div>
-          </div>
+          ) : null}
         </div>
       </main>
     </div>

@@ -1,5 +1,6 @@
-import type { UserRole } from '@prisma/client';
+import type { Prisma, UserRole } from '@prisma/client';
 import { Router } from 'express';
+import { env } from '../config/env.ts';
 import { prisma } from '../config/prisma.ts';
 import { authenticate, requireRole } from '../middleware/auth.ts';
 import { createNotification } from '../services/notificationService.ts';
@@ -7,6 +8,13 @@ import { AppError } from '../utils/errors.ts';
 import { approvalReviewSchema } from '../validation/schemas.ts';
 
 const router = Router();
+
+function containsFilter(query: string): Prisma.StringFilter {
+  const isPostgres = env.DATABASE_URL.startsWith('postgresql');
+  return (isPostgres
+    ? { contains: query, mode: 'insensitive' }
+    : { contains: query }) as Prisma.StringFilter;
+}
 
 router.use(authenticate, requireRole('ADMIN'));
 
@@ -114,16 +122,14 @@ router.get('/users', async (req, res, next) => {
     const page = Math.max(1, Number(req.query.page || 1));
     const limit = Math.min(50, Math.max(1, Number(req.query.limit || 20)));
 
-    const where: {
-      role?: UserRole;
-      OR?: { fullName?: { contains: string }; email?: { contains: string } }[];
-    } = {};
+    const where: Prisma.UserWhereInput = {};
 
     if (['STUDENT', 'ORGANIZER', 'ADMIN'].includes(role)) {
       where.role = role as UserRole;
     }
     if (q) {
-      where.OR = [{ fullName: { contains: q } }, { email: { contains: q } }];
+      const filter = containsFilter(q);
+      where.OR = [{ fullName: filter }, { email: filter }];
     }
 
     const [total, users] = await Promise.all([
@@ -239,7 +245,7 @@ router.get('/approvals', async (_req, res, next) => {
               organizerProfile: { select: { organizationName: true, department: true } },
             },
           },
-          _count: { select: { registrations: true } },
+          _count: { select: { registrations: { where: { status: 'CONFIRMED' } } } },
         },
       }),
       prisma.eventApproval.findMany({

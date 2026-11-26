@@ -15,6 +15,8 @@ export default function OrganizerEventsPage() {
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
   );
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+  const [deletingId, setDeletingId] = useState<string | null>(null);
 
   const loadEvents = useCallback(async () => {
     setLoading(true);
@@ -76,15 +78,20 @@ export default function OrganizerEventsPage() {
 
   const handleDelete = async (eventId: string) => {
     setFeedback(null);
+    setDeletingId(eventId);
     try {
       await apiRequest(`/api/events/${eventId}`, { method: 'DELETE' });
+      setConfirmDeleteId(null);
       setFeedback({ type: 'success', message: 'Event deleted.' });
       await loadEvents();
     } catch (err) {
+      setConfirmDeleteId(null);
       setFeedback({
         type: 'error',
         message: err instanceof Error ? err.message : 'Unable to delete event.',
       });
+    } finally {
+      setDeletingId(null);
     }
   };
 
@@ -241,14 +248,34 @@ export default function OrganizerEventsPage() {
                           ) : null}
 
                           {ev.registrationCount === 0 ? (
-                            <button
-                              type="button"
-                              onClick={() => handleDelete(ev.id)}
-                              title="Delete draft event"
-                              className="text-xs text-red-600 hover:text-red-800"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
+                            confirmDeleteId === ev.id ? (
+                              <span className="inline-flex items-center gap-2">
+                                <button
+                                  type="button"
+                                  disabled={deletingId === ev.id}
+                                  onClick={() => handleDelete(ev.id)}
+                                  className="text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
+                                >
+                                  {deletingId === ev.id ? 'Deleting...' : 'Confirm'}
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteId(null)}
+                                  className="text-xs text-slate-500 hover:text-slate-700"
+                                >
+                                  Keep
+                                </button>
+                              </span>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteId(ev.id)}
+                                title="Delete draft event"
+                                className="text-xs text-red-600 hover:text-red-800"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            )
                           ) : null}
                         </div>
                       </td>

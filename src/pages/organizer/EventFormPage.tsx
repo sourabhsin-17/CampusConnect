@@ -7,22 +7,31 @@ import { z } from 'zod';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { FeedbackBanner } from '../../components/ui/FeedbackBanner';
 import { PosterImage } from '../../components/ui/PosterImage';
-import { apiRequest, getInMemoryToken } from '../../lib/api';
+import { apiRequest, apiUploadFile } from '../../lib/api';
 import { toLocalDateTimeInput } from '../../lib/format';
 import type { EventCategory, EventItem } from '../../types';
 
-const formSchema = z.object({
-  title: z.string().trim().min(4, 'Title must be at least 4 characters').max(150),
-  description: z.string().trim().min(20, 'Description must be at least 20 characters'),
-  categoryId: z.string().min(1, 'Please choose a category'),
-  venue: z.string().trim().min(2, 'Venue is required'),
-  eventType: z.enum(['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER']),
-  eligibility: z.string().trim().min(2, 'Eligibility criteria is required'),
-  startTime: z.string().min(1, 'Start date and time required'),
-  endTime: z.string().min(1, 'End date and time required'),
-  registrationDeadline: z.string().min(1, 'Registration deadline required'),
-  capacity: z.coerce.number().int().min(1, 'Capacity must be at least 1').max(50000),
-});
+const formSchema = z
+  .object({
+    title: z.string().trim().min(4, 'Title must be at least 4 characters').max(150),
+    description: z.string().trim().min(20, 'Description must be at least 20 characters'),
+    categoryId: z.string().min(1, 'Please choose a category'),
+    venue: z.string().trim().min(2, 'Venue is required'),
+    eventType: z.enum(['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER']),
+    eligibility: z.string().trim().min(2, 'Eligibility criteria is required'),
+    startTime: z.string().min(1, 'Start date and time required'),
+    endTime: z.string().min(1, 'End date and time required'),
+    registrationDeadline: z.string().min(1, 'Registration deadline required'),
+    capacity: z.coerce.number().int().min(1, 'Capacity must be at least 1').max(50000),
+  })
+  .refine((data) => new Date(data.endTime) > new Date(data.startTime), {
+    message: 'End time must be after start time',
+    path: ['endTime'],
+  })
+  .refine((data) => new Date(data.registrationDeadline) <= new Date(data.startTime), {
+    message: 'Registration deadline cannot be after event start time',
+    path: ['registrationDeadline'],
+  });
 
 type EventFormValues = z.infer<typeof formSchema>;
 
@@ -54,6 +63,8 @@ export default function EventFormPage() {
     },
   });
 
+  const [loadError, setLoadError] = useState('');
+
   useEffect(() => {
     apiRequest<EventCategory[]>('/api/categories')
       .then(setCategories)
@@ -62,6 +73,8 @@ export default function EventFormPage() {
 
   useEffect(() => {
     if (!id) return;
+    setLoading(true);
+    setLoadError('');
     apiRequest<EventItem>(`/api/events/${id}`)
       .then((ev) => {
         reset({
@@ -78,7 +91,7 @@ export default function EventFormPage() {
         });
         if (ev.posterUrl) setPosterUrl(ev.posterUrl);
       })
-      .catch((err) => setError(err instanceof Error ? err.message : 'Unable to load event.'))
+      .catch((err) => setLoadError(err instanceof Error ? err.message : 'Unable to load event.'))
       .finally(() => setLoading(false));
   }, [id, reset]);
 
@@ -90,21 +103,11 @@ export default function EventFormPage() {
     try {
       const formData = new FormData();
       formData.append('poster', file);
-      const token = getInMemoryToken();
-      const response = await fetch('/api/events/upload-poster', {
-        method: 'POST',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-          ...(token ? { Authorization: `Bearer ${token}` } : {}),
-        },
-        credentials: 'include',
-        body: formData,
-      });
-      const json = await response.json();
-      if (!response.ok) {
-        throw new Error(json?.error?.message || 'Poster upload failed');
-      }
-      setPosterUrl(json.data.posterUrl);
+      const data = await apiUploadFile<{ posterUrl: string }>(
+        '/api/events/upload-poster',
+        formData
+      );
+      setPosterUrl(data.posterUrl);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to upload poster image.');
     } finally {
@@ -148,6 +151,16 @@ export default function EventFormPage() {
     >
       {loading ? (
         <div className="bg-white border border-slate-200 rounded-xl h-96 animate-pulse" />
+      ) : loadError ? (
+        <div className="max-w-3xl bg-white border border-red-200 rounded-xl p-6 space-y-4">
+          <FeedbackBanner type="error" message={loadError} />
+          <Link
+            to="/organizer/events"
+            className="inline-block px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
+          >
+            Back to Manage Events
+          </Link>
+        </div>
       ) : (
         <form
           onSubmit={handleSubmit(onSubmit)}
