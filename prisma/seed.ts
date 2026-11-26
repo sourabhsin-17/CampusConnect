@@ -276,7 +276,7 @@ async function main() {
       slug: 'autumn-campus-innovation-summit-keynote',
       description:
         'Our flagship fall semester summit uniting student research teams, startup founders, and faculty labs for cross-disciplinary lightning talks and prototype showcases.',
-      posterUrl: '/src/assets/images/hero_campus_auditorium_1795352457485.jpg',
+      posterUrl: '/src/assets/images/hero_campus_quad_1795674670263.jpg',
       venue: 'Hargrove Innovation Center, Central Atrium',
       eventType: 'SEMINAR',
       eligibility: 'Open to all enrolled students',

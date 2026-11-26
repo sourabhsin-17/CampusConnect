@@ -111,8 +111,8 @@ export default function LandingPage() {
               <div className="lg:col-span-6">
                 <div className="h-full min-h-[280px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
                   <PosterImage
-                    src="/src/assets/images/hero_campus_auditorium_1795352457485.jpg"
-                    alt="University students gathered at the Hargrove Innovation Center campus summit"
+                    src="/src/assets/images/hero_campus_quad_1795674670263.jpg"
+                    alt="University students walking across the sunlit student union courtyard at golden hour"
                     aspectClassName="aspect-[16/9] lg:aspect-auto lg:h-full"
                   />
                 </div>
