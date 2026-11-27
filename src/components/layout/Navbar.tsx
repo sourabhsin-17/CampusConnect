@@ -28,7 +28,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-white/85 via-indigo-50/40 to-sky-50/50 backdrop-blur-md border-b border-slate-200/70 no-print">
+    <header className="sticky top-0 z-40 bg-gradient-to-r from-white/80 via-sky-50/85 to-indigo-50/85 backdrop-blur-md border-b border-indigo-200/50 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single text element wordmark */}
         <Link

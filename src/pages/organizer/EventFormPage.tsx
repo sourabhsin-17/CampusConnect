@@ -42,7 +42,7 @@ export default function EventFormPage() {
 
   const [categories, setCategories] = useState<EventCategory[]>([]);
   const [posterUrl, setPosterUrl] = useState<string>(
-    '/src/assets/images/event_hackathon_summit_1795352458314.jpg'
+    '/src/assets/images/poster_robotics_sprint_1795816721133.jpg'
   );
   const [uploadingPoster, setUploadingPoster] = useState(false);
   const [submitForApproval, setSubmitForApproval] = useState(true);

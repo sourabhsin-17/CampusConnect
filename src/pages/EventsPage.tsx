@@ -80,7 +80,7 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/35 to-sky-50/45 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-sky-100/75 via-indigo-100/60 to-rose-100/55 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
@@ -93,13 +93,13 @@ export default function EventsPage() {
               Browse approved workshops, hackathons, and campus programs.
             </p>
           </div>
-          <p className="text-xs sm:text-sm text-slate-500 tabular-nums">
+          <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
             {pagination.total} {pagination.total === 1 ? 'event' : 'events'}
           </p>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="bg-white/80 backdrop-blur-sm border border-slate-200/70 rounded-xl p-5 mb-8 space-y-4">
+        <div className="bg-white/85 backdrop-blur-sm border border-white/80 rounded-xl p-5 mb-8 space-y-4 shadow-xs">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />

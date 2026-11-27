@@ -391,7 +391,7 @@ router.post('/', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, re
         endTime: new Date(parsed.endTime),
         registrationDeadline: new Date(parsed.registrationDeadline),
         capacity: parsed.capacity,
-        posterUrl: parsed.posterUrl || '/src/assets/images/event_hackathon_summit_1795352458314.jpg',
+        posterUrl: parsed.posterUrl || '/src/assets/images/poster_robotics_sprint_1795816721133.jpg',
         organizerId: req.user!.id,
         approvalStatus: submitForApproval ? 'PENDING_APPROVAL' : 'DRAFT',
         eventStatus: 'DRAFT',

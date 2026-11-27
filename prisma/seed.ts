@@ -198,7 +198,7 @@ async function main() {
       slug: 'annual-campus-ai-robotics-hackathon',
       description:
         'Join 120 student builders across engineering, computer science, and design for a 24-hour hardware and AI systems sprint. Mentors from university research labs and industry partners will guide teams from prototype to live demo. Hardware kits, power stations, and meals are provided for all confirmed registrants.',
-      posterUrl: '/src/assets/images/event_hackathon_summit_1795352458314.jpg',
+      posterUrl: '/src/assets/images/poster_robotics_sprint_1795816721133.jpg',
       venue: 'Hargrove Engineering Hall, Atrium & Labs 201–208',
       eventType: 'HACKATHON',
       eligibility: 'Open to all undergraduate & graduate students',
@@ -219,7 +219,7 @@ async function main() {
       slug: 'iterations-campus-arts-design-symposium',
       description:
         'An afternoon exhibition and panel exploring spatial typography, kinetic sculpture, and sustainable product architecture. Features juried student installations alongside keynote critiques from visiting design directors.',
-      posterUrl: '/src/assets/images/event_cultural_symposium_1795352458308.jpg',
+      posterUrl: '/src/assets/images/poster_design_gallery_1795816720902.jpg',
       venue: 'West Campus Fine Arts Pavilion, Main Gallery',
       eventType: 'CULTURAL',
       eligibility: 'Open to all students and faculty',
@@ -240,7 +240,7 @@ async function main() {
       slug: 'university-leadership-tech-career-forum',
       description:
         'Connect with engineering leaders, product directors, and university alumni during an interactive keynote and Q&A forum. Bring your resume for afternoon portfolio reviews and structured networking roundtables.',
-      posterUrl: '/src/assets/images/event_career_forum_1795352457907.jpg',
+      posterUrl: '/src/assets/images/poster_career_rooftop_1795816720948.jpg',
       venue: 'founders Auditorium, Tiered Lecture Hall A',
       eventType: 'CAREER',
       eligibility: 'Sophomores, Juniors, Seniors & Grad Students',
@@ -261,7 +261,7 @@ async function main() {
       slug: 'biotech-environmental-robotics-lab-workshop',
       description:
         'Hands-on instrumentation workshop combining optical microscopy, automated robotic sampling arms, and ecological telemetry analysis. Limited bench capacity ensures every participant operates lab hardware directly.',
-      posterUrl: '/src/assets/images/event_science_workshop_1795352458034.jpg',
+      posterUrl: '/src/assets/images/poster_biotech_greenhouse_1795816720897.jpg',
       venue: 'North Science Complex, Bio-Robotics Lab 3B',
       eventType: 'WORKSHOP',
       eligibility: 'STEM majors or completion of Intro Lab Safety',
@@ -282,7 +282,7 @@ async function main() {
       slug: 'autumn-campus-innovation-summit-keynote',
       description:
         'Our flagship fall semester summit uniting student research teams, startup founders, and faculty labs for cross-disciplinary lightning talks and prototype showcases.',
-      posterUrl: '/src/assets/images/hero_campus_quad_1795674670263.jpg',
+      posterUrl: '/src/assets/images/hero_campus_evening_1795816720071.jpg',
       venue: 'Hargrove Innovation Center, Central Atrium',
       eventType: 'SEMINAR',
       eligibility: 'Open to all enrolled students',
@@ -303,7 +303,7 @@ async function main() {
       slug: 'cloud-native-distributed-systems-workshop',
       description:
         'Deep-dive technical workshop covering container orchestration, service observability, and resilient database migrations for senior capstone teams.',
-      posterUrl: '/src/assets/images/event_hackathon_summit_1795352458314.jpg',
+      posterUrl: '/src/assets/images/poster_robotics_sprint_1795816721133.jpg',
       venue: 'Engineering Building, Seminar Room 104',
       eventType: 'WORKSHOP',
       eligibility: 'CS & Engineering Juniors and Seniors',
@@ -324,7 +324,7 @@ async function main() {
       slug: 'spring-product-design-portfolio-critique',
       description:
         'Small-group portfolio review session for industrial and digital product design students preparing for summer internships.',
-      posterUrl: '/src/assets/images/event_cultural_symposium_1795352458308.jpg',
+      posterUrl: '/src/assets/images/poster_design_gallery_1795816720902.jpg',
       venue: 'Design Studio 4, East Wing',
       eventType: 'WORKSHOP',
       eligibility: 'Design & Architecture students',

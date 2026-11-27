@@ -61,7 +61,7 @@ export default function CertificateVerifyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/35 to-sky-50/45 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-sky-100/75 via-indigo-100/60 to-teal-100/55 flex flex-col">
       <Navbar />
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-12 space-y-6">
         <div className="bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-8 shadow-sm">
