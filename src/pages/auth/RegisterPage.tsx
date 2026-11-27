@@ -79,14 +79,14 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-sky-50/50 flex flex-col">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-lg bg-white border border-slate-200 rounded-xl p-8">
-          <h1 className="font-display text-2xl font-bold text-slate-900">Create your account</h1>
-          <p className="text-sm text-slate-600 mt-1.5">
-            Register as a Student to attend events or as an Organizer to host campus programming.
+        <div className="w-full max-w-lg bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-8 shadow-sm">
+          <h1 className="font-display text-2xl font-bold text-slate-900">Create account</h1>
+          <p className="text-sm text-slate-500 mt-1">
+            Choose a Student or Organizer account to get started.
           </p>
 
           {/* Segmented Role Selector */}
@@ -251,7 +251,7 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50 transition-colors"
+              className="w-full py-2.5 px-4 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-xl hover:from-indigo-600/90 hover:to-sky-700/85 disabled:opacity-50 transition-all"
             >
               {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </button>

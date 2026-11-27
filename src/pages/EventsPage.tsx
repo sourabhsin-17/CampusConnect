@@ -80,26 +80,26 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/35 to-sky-50/45 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
           <div>
             <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
-              Campus Events Directory
+              Events
             </h1>
-            <p className="text-sm sm:text-base text-slate-600 mt-1.5">
-              Browse approved workshops, hackathons, cultural symposia, and career forums.
+            <p className="text-sm text-slate-600 mt-1">
+              Browse approved workshops, hackathons, and campus programs.
             </p>
           </div>
-          <p className="text-sm text-slate-600 tabular-nums">
-            {pagination.total} {pagination.total === 1 ? 'event' : 'events'} matching filters
+          <p className="text-xs sm:text-sm text-slate-500 tabular-nums">
+            {pagination.total} {pagination.total === 1 ? 'event' : 'events'}
           </p>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="bg-white border border-slate-200 rounded-xl p-5 mb-8 space-y-4">
+        <div className="bg-white/80 backdrop-blur-sm border border-slate-200/70 rounded-xl p-5 mb-8 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -232,20 +232,20 @@ export default function EventsPage() {
             <button
               type="button"
               onClick={resetFilters}
-              className="text-xs font-medium text-indigo-700 hover:text-indigo-900"
+              className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
             >
-              Reset all filters
+              Reset filters
             </button>
           </div>
         </div>
 
         {error ? (
-          <div className="bg-red-50 border border-red-200 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+          <div className="bg-rose-50/85 border border-rose-200/80 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-rose-800">
             <span>{error}</span>
             <button
               type="button"
               onClick={loadEvents}
-              className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+              className="px-4 py-2 text-xs font-semibold text-white bg-rose-600/90 rounded-lg hover:bg-rose-700 transition-colors self-start sm:self-auto whitespace-nowrap"
             >
               Retry
             </button>
@@ -255,7 +255,7 @@ export default function EventsPage() {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="bg-white border border-slate-200 rounded-xl h-80 animate-pulse"
+                className="bg-white/75 border border-slate-200/70 rounded-2xl h-80 animate-pulse"
               />
             ))}
           </div>
@@ -263,12 +263,12 @@ export default function EventsPage() {
           <EmptyState
             icon={Calendar}
             title="No events match your filters"
-            description="Try adjusting your search keywords, date range, or category selection to view more campus events."
+            description="Try adjusting your search or filter options."
             action={
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800"
+                className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600 hover:to-sky-700"
               >
                 Clear Filters
               </button>
@@ -288,7 +288,7 @@ export default function EventsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-4 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg disabled:opacity-40 hover:bg-slate-50"
+                  className="px-4 py-2 text-sm font-medium bg-white/85 border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-white"
                 >
                   Previous
                 </button>
@@ -299,7 +299,7 @@ export default function EventsPage() {
                   type="button"
                   disabled={page >= pagination.totalPages}
                   onClick={() => setPage((p) => p + 1)}
-                  className="px-4 py-2 text-sm font-medium bg-white border border-slate-300 rounded-lg disabled:opacity-40 hover:bg-slate-50"
+                  className="px-4 py-2 text-sm font-medium bg-white/85 border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-white"
                 >
                   Next
                 </button>

@@ -28,7 +28,7 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-sm border-b border-slate-200 no-print">
+    <header className="sticky top-0 z-40 bg-gradient-to-r from-white/85 via-indigo-50/40 to-sky-50/50 backdrop-blur-md border-b border-slate-200/70 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
         {/* Zone 1: Single text element wordmark */}
         <Link
@@ -39,7 +39,7 @@ export function Navbar() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
+          className="font-display text-lg font-bold tracking-tight text-slate-800 whitespace-nowrap shrink-0"
         >
           CampusConnect
         </Link>
@@ -48,8 +48,8 @@ export function Navbar() {
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
           <Link
             to="/events"
-            className={`hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 ${
-              isEventsActive ? 'text-indigo-700 font-semibold' : ''
+            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
+              isEventsActive ? 'text-indigo-600 font-semibold' : ''
             }`}
           >
             Events
@@ -57,8 +57,8 @@ export function Navbar() {
           <Link
             to="/#categories"
             onClick={() => handleSectionClick('categories')}
-            className={`hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 ${
-              isLanding && location.hash === '#categories' ? 'text-indigo-700 font-semibold' : ''
+            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
+              isLanding && location.hash === '#categories' ? 'text-indigo-600 font-semibold' : ''
             }`}
           >
             Categories
@@ -66,16 +66,16 @@ export function Navbar() {
           <Link
             to="/#how-it-works"
             onClick={() => handleSectionClick('how-it-works')}
-            className={`hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 ${
-              isLanding && location.hash === '#how-it-works' ? 'text-indigo-700 font-semibold' : ''
+            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
+              isLanding && location.hash === '#how-it-works' ? 'text-indigo-600 font-semibold' : ''
             }`}
           >
             How It Works
           </Link>
           <Link
             to="/verify-certificate"
-            className={`hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 ${
-              isVerifyActive ? 'text-indigo-700 font-semibold' : ''
+            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
+              isVerifyActive ? 'text-indigo-600 font-semibold' : ''
             }`}
           >
             Verify Certificate
@@ -83,8 +83,8 @@ export function Navbar() {
           <Link
             to="/#faq"
             onClick={() => handleSectionClick('faq')}
-            className={`hover:text-indigo-700 transition-colors whitespace-nowrap shrink-0 ${
-              isLanding && location.hash === '#faq' ? 'text-indigo-700 font-semibold' : ''
+            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
+              isLanding && location.hash === '#faq' ? 'text-indigo-600 font-semibold' : ''
             }`}
           >
             FAQ
@@ -95,7 +95,7 @@ export function Navbar() {
         <div className="flex items-center gap-3 shrink-0">
           <Link
             to={primaryHref}
-            className="hidden md:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors whitespace-nowrap shrink-0"
+            className="hidden md:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600/90 hover:to-sky-700/85 transition-all whitespace-nowrap shrink-0"
           >
             {primaryLabel}
           </Link>
@@ -103,7 +103,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100/80"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -111,12 +111,12 @@ export function Navbar() {
       </div>
 
       {mobileOpen ? (
-        <div className="md:hidden border-t border-slate-200 bg-white px-4 py-4 space-y-3">
+        <div className="md:hidden border-t border-slate-200/70 bg-white/95 backdrop-blur-md px-4 py-4 space-y-3">
           <Link
             to="/events"
             onClick={() => setMobileOpen(false)}
             className={`block py-2 text-sm font-medium ${
-              isEventsActive ? 'text-indigo-700 font-semibold' : 'text-slate-700'
+              isEventsActive ? 'text-indigo-600 font-semibold' : 'text-slate-700'
             }`}
           >
             Events
@@ -139,7 +139,7 @@ export function Navbar() {
             to="/verify-certificate"
             onClick={() => setMobileOpen(false)}
             className={`block py-2 text-sm font-medium ${
-              isVerifyActive ? 'text-indigo-700 font-semibold' : 'text-slate-700'
+              isVerifyActive ? 'text-indigo-600 font-semibold' : 'text-slate-700'
             }`}
           >
             Verify Certificate
@@ -154,7 +154,7 @@ export function Navbar() {
           <Link
             to={primaryHref}
             onClick={() => setMobileOpen(false)}
-            className="block w-full text-center px-4 py-2.5 text-sm font-medium text-white bg-indigo-700 rounded-lg"
+            className="block w-full text-center px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg"
           >
             {primaryLabel}
           </Link>

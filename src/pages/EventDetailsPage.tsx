@@ -125,7 +125,7 @@ export default function EventDetailsPage() {
   const isCancelled = event?.eventStatus === 'CANCELLED';
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/35 to-sky-50/45 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
@@ -138,25 +138,25 @@ export default function EventDetailsPage() {
         </Link>
 
         {loading ? (
-          <div className="bg-white border border-slate-200 rounded-xl h-96 animate-pulse" />
+          <div className="bg-white/75 border border-slate-200/70 rounded-2xl h-96 animate-pulse" />
         ) : error || !event ? (
-          <div className="bg-white border border-slate-200 rounded-xl p-8 text-center">
+          <div className="bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-8 text-center">
             <p className="text-base font-semibold text-slate-900">{error || 'Event not found'}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               {error ? (
                 <button
                   type="button"
                   onClick={loadEvent}
-                  className="px-4 py-2 text-sm font-medium text-indigo-700 bg-indigo-50 rounded-lg hover:bg-indigo-100"
+                  className="px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-50/80 rounded-lg hover:bg-indigo-100/70"
                 >
                   Try Again
                 </button>
               ) : null}
               <Link
                 to="/events"
-                className="inline-block px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800"
+                className="inline-block px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600 hover:to-sky-700"
               >
-                Browse All Events
+                Browse Events
               </Link>
             </div>
           </div>
@@ -173,7 +173,7 @@ export default function EventDetailsPage() {
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
               {/* Left Column: Poster + Description + Announcements */}
               <div className="lg:col-span-8 space-y-6">
-                <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                <div className="bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl overflow-hidden shadow-sm">
                   <PosterImage
                     src={event.posterUrl}
                     alt={event.title}
@@ -182,7 +182,7 @@ export default function EventDetailsPage() {
 
                   <div className="p-6 sm:p-8">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
-                      <span className="font-semibold text-indigo-700">{event.category.name}</span>
+                      <span className="font-semibold text-indigo-600">{event.category.name}</span>
                       <span aria-hidden="true">·</span>
                       <span>{formatEventTypeLabel(event.eventType)}</span>
                       <span aria-hidden="true">·</span>
@@ -237,8 +237,8 @@ export default function EventDetailsPage() {
                 </div>
 
                 {/* Announcements */}
-                <div className="bg-white border border-slate-200 rounded-xl p-6">
-                  <h2 className="text-base font-semibold text-slate-900">Event Announcements</h2>
+                <div className="bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-6">
+                  <h2 className="text-base font-semibold text-slate-900">Announcements</h2>
                   {event.announcements && event.announcements.length > 0 ? (
                     <div className="mt-4 divide-y divide-slate-100">
                       {event.announcements.map((ann) => (
@@ -254,20 +254,20 @@ export default function EventDetailsPage() {
                       ))}
                     </div>
                   ) : (
-                    <p className="mt-3 text-sm text-slate-500">
-                      No organizer announcements posted for this event yet.
+                    <p className="mt-2.5 text-sm text-slate-500">
+                      No announcements yet.
                     </p>
                   )}
                 </div>
               </div>
 
               {/* Right Column: Registration Card */}
-              <aside className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 space-y-5 lg:sticky lg:top-24">
+              <aside className="lg:col-span-4 bg-gradient-to-br from-white/90 to-indigo-50/40 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-6 space-y-5 lg:sticky lg:top-24 shadow-sm">
                 <div>
                   <h2 className="text-base font-semibold text-slate-900">Schedule & Venue</h2>
                   <div className="mt-4 space-y-3 text-sm text-slate-700">
                     <div className="flex items-start gap-3">
-                      <Calendar className="w-4 h-4 text-indigo-700 mt-0.5 shrink-0" />
+                      <Calendar className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="font-medium text-slate-900 tabular-nums">
                           {formatDateTime(event.startTime)}
@@ -278,17 +278,17 @@ export default function EventDetailsPage() {
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <MapPin className="w-4 h-4 text-indigo-700 mt-0.5 shrink-0" />
+                      <MapPin className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
                       <p>{event.venue}</p>
                     </div>
                     <div className="flex items-start gap-3">
-                      <Users className="w-4 h-4 text-indigo-700 mt-0.5 shrink-0" />
+                      <Users className="w-4 h-4 text-indigo-500 mt-0.5 shrink-0" />
                       <div>
                         <p className="font-medium tabular-nums">
-                          {event.registrationCount} / {event.capacity} seats filled
+                          {event.registrationCount} / {event.capacity} seats
                         </p>
                         <p className="text-xs text-slate-500 tabular-nums">
-                          Registration closes {formatDateTime(event.registrationDeadline)}
+                          Closes {formatDateTime(event.registrationDeadline)}
                         </p>
                       </div>
                     </div>
@@ -303,9 +303,9 @@ export default function EventDetailsPage() {
                     </div>
                   ) : isRegistered ? (
                     <>
-                      <div className="bg-emerald-50 border border-emerald-200 rounded-lg p-3.5 text-sm text-emerald-900">
-                        <p className="font-semibold">You are registered for this event</p>
-                        <p className="text-xs text-emerald-800 mt-0.5 font-mono">
+                      <div className="bg-teal-50/80 border border-teal-200/70 rounded-xl p-3.5 text-sm text-teal-900">
+                        <p className="font-semibold">Registered</p>
+                        <p className="text-xs text-teal-800 mt-0.5 font-mono">
                           Ticket: {event.myRegistration?.ticket?.ticketCode}
                         </p>
                       </div>
@@ -313,17 +313,17 @@ export default function EventDetailsPage() {
                         type="button"
                         disabled={ticketLoading}
                         onClick={openTicketModal}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors disabled:opacity-60"
+                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600 hover:to-sky-700 transition-all disabled:opacity-60"
                       >
                         <QrCode className="w-4 h-4" />
-                        <span>{ticketLoading ? 'Loading Ticket...' : 'View Digital QR Ticket'}</span>
+                        <span>{ticketLoading ? 'Loading Ticket...' : 'View QR Ticket'}</span>
                       </button>
                       {!eventStarted && event.myRegistration?.ticket?.status === 'VALID' ? (
                         <button
                           type="button"
                           disabled={actionLoading}
                           onClick={handleCancelRegistration}
-                          className="w-full px-4 py-2 text-sm font-medium text-red-700 bg-white border border-red-200 rounded-lg hover:bg-red-50 transition-colors disabled:opacity-50"
+                          className="w-full px-4 py-2 text-sm font-medium text-rose-600 bg-white/80 border border-rose-200/80 rounded-lg hover:bg-rose-50/70 transition-colors disabled:opacity-50"
                         >
                           {actionLoading ? 'Updating...' : 'Cancel Registration'}
                         </button>
@@ -336,7 +336,7 @@ export default function EventDetailsPage() {
                         actionLoading || isCancelled || deadlinePassed || isFull || event.eventStatus !== 'PUBLISHED'
                       }
                       onClick={handleRegister}
-                      className="w-full px-4 py-3 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:bg-slate-300 disabled:text-slate-600 transition-colors"
+                      className="w-full px-4 py-3 text-sm font-semibold text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600 hover:to-sky-700 disabled:from-slate-300 disabled:to-slate-300 disabled:text-slate-600 transition-all"
                     >
                       {actionLoading
                         ? 'Reserving Seat...'
@@ -345,9 +345,9 @@ export default function EventDetailsPage() {
                           : event.eventStatus !== 'PUBLISHED'
                             ? 'Registration Unavailable'
                             : deadlinePassed
-                              ? 'Registration Deadline Passed'
+                              ? 'Registration Closed'
                               : isFull
-                                ? 'Event Capacity Reached'
+                                ? 'Event Full'
                                 : user
                                   ? 'Register Now'
                                   : 'Sign In to Register'}

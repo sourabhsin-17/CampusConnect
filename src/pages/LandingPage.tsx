@@ -20,42 +20,24 @@ interface FeaturedResponse {
 
 const FAQS = [
   {
-    q: 'How do students receive their digital event ticket?',
-    a: 'As soon as you register for an approved campus event, CampusConnect generates a unique opaque QR ticket tied to your account. You can open, download, or print your pass directly from your Digital Tickets page.',
+    q: 'How do digital QR tickets work?',
+    a: 'Your unique QR pass is issued right after registration and available anytime in Digital Tickets.',
   },
   {
-    q: 'How are participation certificates issued?',
-    a: 'Certificates are generated strictly after an organizer verifies your attendance at the event via QR scan or roster check-in. Once verified, your PDF certificate with a unique verification code appears in your Certificates tab.',
+    q: 'When do I get my certificate?',
+    a: 'PDF certificates unlock automatically once an organizer scans your pass or marks attendance.',
   },
   {
-    q: 'Do organizer events require administrator approval before going live?',
-    a: 'Yes. Organizers draft events and submit them for review. Campus administrators verify venue details, scheduling, and guidelines before approving events for public student registration.',
-  },
-  {
-    q: 'Can organizers export participant lists and track attendance?',
-    a: 'Yes. Every organizer dashboard includes live registration counts, QR check-in scanning, manual attendance controls, and one-click CSV exports of registered participants.',
+    q: 'Who approves campus events?',
+    a: 'Campus administrators review and approve organizer submissions before registration opens.',
   },
 ];
 
-const SAMPLE_TESTIMONIALS = [
-  {
-    quote:
-      'Before CampusConnect, our robotics hackathon relied on three separate spreadsheets for RSVPs, check-in, and certificates. Last semester we checked in 118 students in 20 minutes using the QR scanner.',
-    name: 'Elena Vance',
-    role: 'President, ACM & Robotics Engineering Society (Sample Story)',
-  },
-  {
-    quote:
-      'Having every approved department seminar, digital pass, and downloadable participation certificate in one dashboard saved me hours when assembling my internship portfolio.',
-    name: 'Alex Rivera',
-    role: 'Junior, Computer Science Department (Sample Story)',
-  },
-  {
-    quote:
-      'The administrator approval queue and activity log give Student Affairs complete visibility into campus capacity and event compliance without email bottlenecks.',
-    name: 'Dr. Catherine Mercer',
-    role: 'Director of Student Programming (Sample Story)',
-  },
+const STEP_GRADIENTS = [
+  'from-white/85 to-indigo-50/60',
+  'from-white/85 to-sky-50/60',
+  'from-white/85 to-violet-50/55',
+  'from-white/85 to-teal-50/55',
 ];
 
 export default function LandingPage() {
@@ -100,37 +82,32 @@ export default function LandingPage() {
   }, [location.hash, loading]);
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-indigo-50/40 to-sky-50/50 text-slate-800 flex flex-col">
       <Navbar />
 
       <main className="flex-1">
         {/* Hero Section */}
-        <section className="bg-white border-b border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-20">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-stretch">
+        <section className="relative overflow-hidden border-b border-slate-200/70 bg-gradient-to-br from-white/90 via-indigo-50/50 to-sky-50/60">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12 lg:py-16">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center">
               <div className="lg:col-span-6 flex flex-col justify-center">
-                <p className="text-sm font-medium text-indigo-700">
-                  Centralized University Event Operations
-                </p>
-                <h1 className="mt-3 font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.12] [text-wrap:balance]">
-                  Discover campus events, check in with QR passes, and verify every certificate.
+                <h1 className="font-display text-4xl sm:text-5xl font-bold tracking-tight text-slate-900 leading-[1.12] [text-wrap:balance]">
+                  Discover campus events, effortlessly.
                 </h1>
-                <p className="mt-5 text-base sm:text-lg text-slate-600 leading-relaxed max-w-xl">
-                  CampusConnect brings students, club organizers, and university administrators
-                  into one structured workspace—from event approval and seat capacity control to
-                  QR attendance verification and PDF certificates.
+                <p className="mt-4 text-base sm:text-lg text-slate-600 leading-relaxed max-w-lg">
+                  Register in seconds, check in with QR passes, and download verified certificates.
                 </p>
-                <div className="mt-8 flex flex-wrap items-center gap-4">
+                <div className="mt-7 flex flex-wrap items-center gap-3.5">
                   <Link
                     to="/events"
-                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center gap-2 px-6 py-3 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 via-slate-600 to-sky-600/85 rounded-xl hover:from-indigo-600/90 hover:to-sky-700/85 shadow-sm transition-all whitespace-nowrap"
                   >
                     <span>Explore Events</span>
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
                     to="/register"
-                    className="inline-flex items-center justify-center px-6 py-3 text-sm font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap"
+                    className="inline-flex items-center justify-center px-6 py-3 text-sm font-medium text-slate-700 bg-white/80 backdrop-blur-sm border border-slate-200/80 rounded-xl hover:bg-white transition-colors whitespace-nowrap"
                   >
                     Get Started
                   </Link>
@@ -138,62 +115,49 @@ export default function LandingPage() {
               </div>
 
               <div className="lg:col-span-6">
-                <div className="h-full min-h-[280px] rounded-xl overflow-hidden border border-slate-200 bg-slate-100">
+                <div className="rounded-2xl overflow-hidden border border-white/80 shadow-sm bg-gradient-to-br from-indigo-100/40 to-sky-100/40">
                   <PosterImage
                     src="/src/assets/images/hero_campus_quad_1795674670263.jpg"
-                    alt="University students walking across the sunlit student union courtyard at golden hour"
-                    aspectClassName="aspect-[16/9] lg:aspect-auto lg:h-full"
+                    alt="University students walking across campus"
+                    aspectClassName="aspect-[16/10]"
                   />
                 </div>
               </div>
             </div>
 
-            {/* Platform Statistics Strip */}
-            <div className="mt-12 pt-8 border-t border-slate-200 grid grid-cols-2 lg:grid-cols-4 gap-6">
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
-                  {data ? data.stats.publishedEvents : '—'}
-                </p>
-                <p className="text-sm text-slate-600 mt-1">Approved Campus Events</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
-                  {data ? data.stats.activeStudents : '—'}
-                </p>
-                <p className="text-sm text-slate-600 mt-1">Enrolled Student Accounts</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
-                  {data ? data.stats.confirmedRegistrations : '—'}
-                </p>
-                <p className="text-sm text-slate-600 mt-1">Confirmed Registrations</p>
-              </div>
-              <div>
-                <p className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tabular-nums">
-                  {data ? data.stats.certificatesIssued : '—'}
-                </p>
-                <p className="text-sm text-slate-600 mt-1">Verified Certificates Issued</p>
-              </div>
+            {/* Mild Gradient Metrics Strip */}
+            <div className="mt-10 grid grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                { label: 'Live Events', value: data ? data.stats.publishedEvents : '—', bg: 'from-white/80 to-indigo-50/60' },
+                { label: 'Students', value: data ? data.stats.activeStudents : '—', bg: 'from-white/80 to-sky-50/60' },
+                { label: 'Registrations', value: data ? data.stats.confirmedRegistrations : '—', bg: 'from-white/80 to-violet-50/50' },
+                { label: 'Certificates', value: data ? data.stats.certificatesIssued : '—', bg: 'from-white/80 to-teal-50/50' },
+              ].map((stat) => (
+                <div
+                  key={stat.label}
+                  className={`rounded-xl border border-slate-200/70 bg-gradient-to-br ${stat.bg} px-5 py-4 backdrop-blur-sm`}
+                >
+                  <p className="font-display text-2xl sm:text-3xl font-bold text-slate-800 tabular-nums">
+                    {stat.value}
+                  </p>
+                  <p className="text-xs sm:text-sm text-slate-500 mt-0.5">{stat.label}</p>
+                </div>
+              ))}
             </div>
           </div>
         </section>
 
         {/* Featured Upcoming Events */}
-        <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 mb-8">
-            <div>
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                Featured Upcoming Events
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 mt-1.5">
-                Approved campus workshops, hackathons, and symposia open for registration.
-              </p>
-            </div>
+        <section className="py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <div className="flex items-center justify-between gap-4 mb-7">
+            <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight">
+              Upcoming Events
+            </h2>
             <Link
               to="/events"
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-indigo-700 hover:text-indigo-900 whitespace-nowrap"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-600 hover:text-indigo-800 whitespace-nowrap"
             >
-              <span>Browse all events</span>
+              <span>View all</span>
               <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -203,17 +167,17 @@ export default function LandingPage() {
               {[1, 2, 3, 4].map((n) => (
                 <div
                   key={n}
-                  className="bg-white border border-slate-200 rounded-xl h-80 animate-pulse"
+                  className="bg-white/70 border border-slate-200/70 rounded-xl h-80 animate-pulse"
                 />
               ))}
             </div>
           ) : error ? (
-            <div className="bg-red-50 border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+            <div className="bg-rose-50/80 border border-rose-200/80 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-rose-800">
               <span>{error}</span>
               <button
                 type="button"
                 onClick={loadFeatured}
-                className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+                className="px-4 py-2 text-xs font-medium text-white bg-rose-600/90 rounded-lg hover:bg-rose-700 transition-colors self-start sm:self-auto whitespace-nowrap"
               >
                 Retry
               </button>
@@ -225,59 +189,47 @@ export default function LandingPage() {
               ))}
             </div>
           ) : (
-            <div className="bg-white border border-slate-200 rounded-xl p-8 text-center text-sm text-slate-600">
-              No upcoming published events yet. Check back soon or sign in as an organizer to submit an event.
+            <div className="bg-white/75 border border-slate-200/70 rounded-xl p-8 text-center text-sm text-slate-500">
+              No upcoming events right now.
             </div>
           )}
         </section>
 
         {/* Browse by Categories */}
-        <section id="categories" className="scroll-mt-16 py-16 bg-white border-y border-slate-200">
+        <section
+          id="categories"
+          className="scroll-mt-16 py-14 bg-gradient-to-r from-white/70 via-indigo-50/40 to-sky-50/50 border-y border-slate-200/70"
+        >
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="max-w-2xl mb-10">
-              <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-                Browse by Event Category
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 mt-2">
-                Find opportunities tailored to your academic discipline, career goals, and campus interests.
-              </p>
-            </div>
+            <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight mb-7">
+              Categories
+            </h2>
 
             {error ? (
-              <div className="bg-red-50 border border-red-200 rounded-xl p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-red-800">
+              <div className="bg-rose-50/80 border border-rose-200/80 rounded-xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-rose-800">
                 <span>Unable to load categories ({error}).</span>
                 <button
                   type="button"
                   onClick={loadFeatured}
-                  className="px-4 py-2 text-xs font-semibold text-white bg-red-700 rounded-lg hover:bg-red-800 transition-colors self-start sm:self-auto whitespace-nowrap"
+                  className="px-4 py-2 text-xs font-medium text-white bg-rose-600/90 rounded-lg hover:bg-rose-700 transition-colors self-start sm:self-auto whitespace-nowrap"
                 >
                   Retry
                 </button>
               </div>
             ) : (
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                 {(data?.categories || []).map((cat) => (
                   <Link
                     key={cat.id}
                     to={`/events?categoryId=${cat.id}`}
-                    className="group p-6 rounded-xl border border-slate-200 hover:border-indigo-300 bg-slate-50/50 hover:bg-white transition-colors flex flex-col justify-between"
+                    className="group px-5 py-4 rounded-xl border border-slate-200/70 bg-gradient-to-br from-white/85 to-indigo-50/35 hover:to-sky-50/60 hover:border-indigo-200 transition-all flex items-center justify-between gap-3"
                   >
-                    <div>
-                      <div className="flex items-center justify-between gap-2">
-                        <h3 className="text-base font-semibold text-slate-900 group-hover:text-indigo-700 transition-colors">
-                          {cat.name}
-                        </h3>
-                        <span className="font-mono text-xs tabular-nums text-slate-500">
-                          {cat.eventCount ?? 0} live
-                        </span>
-                      </div>
-                      <p className="mt-2 text-sm text-slate-600 leading-relaxed">
-                        {cat.description || 'Explore approved campus programming in this category.'}
-                      </p>
-                    </div>
-                    <span className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-indigo-700">
-                      <span>Filter events</span>
-                      <ArrowRight className="w-3.5 h-3.5" />
+                    <span className="text-sm font-semibold text-slate-800 group-hover:text-indigo-700 transition-colors">
+                      {cat.name}
+                    </span>
+                    <span className="inline-flex items-center gap-2 text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                      <span>{cat.eventCount ?? 0} live</span>
+                      <ArrowRight className="w-3.5 h-3.5 text-indigo-500 group-hover:translate-x-0.5 transition-transform" />
                     </span>
                   </Link>
                 ))}
@@ -286,152 +238,76 @@ export default function LandingPage() {
           </div>
         </section>
 
-        {/* How CampusConnect Works */}
-        <section id="how-it-works" className="scroll-mt-16 py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              How CampusConnect Works
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
-              A complete operational lifecycle linking organizers, administrators, and students.
-            </p>
-          </div>
+        {/* How It Works */}
+        <section id="how-it-works" className="scroll-mt-16 py-14 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+          <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight mb-7">
+            How It Works
+          </h2>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {[
-              {
-                num: '01. Event Submission & Review',
-                body: 'Organizers create structured event proposals with capacity limits, deadlines, and posters, then submit them for administrator approval.',
-              },
-              {
-                num: '02. Discovery & Registration',
-                body: 'Students filter approved events by category, date, or open seats and reserve spots with transaction-safe capacity protection.',
-              },
-              {
-                num: '03. QR Pass Check-In',
-                body: 'Each registration issues an encrypted, single-use QR ticket verified on the server during check-in to prevent duplicate entry.',
-              },
-              {
-                num: '04. Verified PDF Certificates',
-                body: 'Verified attendance unlocks downloadable A4 PDF certificates stamped with a unique verification code.',
-              },
-            ].map((step) => (
+              { title: '01. Browse', body: 'Filter approved campus events by topic or date.' },
+              { title: '02. Register', body: 'Reserve your seat and get an instant QR pass.' },
+              { title: '03. Check In', body: 'Scan your QR ticket at the venue entrance.' },
+              { title: '04. Certificate', body: 'Download your verified PDF certificate.' },
+            ].map((step, index) => (
               <div
-                key={step.num}
-                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
+                key={step.title}
+                className={`rounded-xl border border-slate-200/70 bg-gradient-to-br ${STEP_GRADIENTS[index]} p-5`}
               >
-                <div>
-                  <h3 className="text-base font-semibold text-slate-900">{step.num}</h3>
-                  <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">{step.body}</p>
-                </div>
+                <h3 className="text-sm font-semibold text-slate-900">{step.title}</h3>
+                <p className="mt-1.5 text-sm text-slate-600 leading-relaxed">{step.body}</p>
               </div>
             ))}
           </div>
-        </section>
 
-        {/* Benefits for Students & Organizers */}
-        <section className="py-16 bg-white border-y border-slate-200">
-          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
-              <div className="border border-slate-200 rounded-xl p-8 bg-slate-50/40">
-                <p className="text-xs font-semibold text-indigo-700">For Students</p>
-                <h3 className="mt-2 font-display text-2xl font-bold text-slate-900">
-                  One workspace for campus discovery and credentials
-                </h3>
-                <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                  <li className="pb-3 border-b border-slate-200">
-                    Search approved workshops, career panels, and hackathons with live seat counts.
-                  </li>
-                  <li className="pb-3 border-b border-slate-200">
-                    Access printable QR passes immediately after confirming registration.
-                  </li>
-                  <li className="pb-3 border-b border-slate-200">
-                    Receive real-time announcements on schedule updates or room changes.
-                  </li>
-                  <li>
-                    Download verified PDF participation certificates after event check-in.
-                  </li>
-                </ul>
-                <div className="mt-6">
-                  <Link
-                    to="/register?role=STUDENT"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors"
-                  >
-                    <span>Create Student Account</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
+          {/* Minimal Role Split Banner */}
+          <div className="mt-8 grid grid-cols-1 md:grid-cols-2 gap-5">
+            <div className="rounded-xl border border-slate-200/70 bg-gradient-to-r from-white/85 to-indigo-50/55 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">Students</h3>
+                <p className="text-sm text-slate-600 mt-0.5">
+                  Join events, manage tickets, and save certificates.
+                </p>
               </div>
+              <Link
+                to="/register?role=STUDENT"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600/90 hover:to-sky-700/85 whitespace-nowrap self-start sm:self-auto"
+              >
+                <span>Student Sign Up</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
+            </div>
 
-              <div className="border border-slate-200 rounded-xl p-8 bg-slate-50/40">
-                <p className="text-xs font-semibold text-blue-700">For Organizers & Faculty</p>
-                <h3 className="mt-2 font-display text-2xl font-bold text-slate-900">
-                  Streamlined approvals, check-in, and reporting
-                </h3>
-                <ul className="mt-5 space-y-3 text-sm text-slate-600">
-                  <li className="pb-3 border-b border-slate-200">
-                    Publish structured event pages with custom posters, eligibility rules, and deadlines.
-                  </li>
-                  <li className="pb-3 border-b border-slate-200">
-                    Scan student QR tickets with webcam or image upload—or check in manually.
-                  </li>
-                  <li className="pb-3 border-b border-slate-200">
-                    Broadcast targeted announcements directly to confirmed registrants.
-                  </li>
-                  <li>
-                    Export participant rosters as CSV and monitor registration and attendance trends.
-                  </li>
-                </ul>
-                <div className="mt-6">
-                  <Link
-                    to="/register?role=ORGANIZER"
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-800 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition-colors"
-                  >
-                    <span>Register as Organizer</span>
-                    <ArrowRight className="w-4 h-4" />
-                  </Link>
-                </div>
+            <div className="rounded-xl border border-slate-200/70 bg-gradient-to-r from-white/85 to-sky-50/60 p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div>
+                <h3 className="text-base font-semibold text-slate-900">Organizers</h3>
+                <p className="text-sm text-slate-600 mt-0.5">
+                  Host events, scan passes, and export rosters.
+                </p>
               </div>
+              <Link
+                to="/register?role=ORGANIZER"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-slate-700 bg-white/85 border border-slate-200/90 rounded-lg hover:bg-white whitespace-nowrap self-start sm:self-auto"
+              >
+                <span>Organizer Sign Up</span>
+                <ArrowRight className="w-3.5 h-3.5" />
+              </Link>
             </div>
           </div>
         </section>
 
-        {/* Testimonials (Clearly Labeled Sample Content) */}
-        <section className="py-16 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="max-w-2xl mb-10">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">
-              Campus Feedback (Sample Stories)
-            </h2>
-            <p className="text-sm sm:text-base text-slate-600 mt-2">
-              Illustrative sample testimonials demonstrating how student leaders, attendees, and
-              administrators use CampusConnect workflows.
-            </p>
-          </div>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            {SAMPLE_TESTIMONIALS.map((item) => (
-              <blockquote
-                key={item.name}
-                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
-              >
-                <p className="text-sm text-slate-700 leading-relaxed">“{item.quote}”</p>
-                <footer className="mt-5 pt-4 border-t border-slate-100">
-                  <p className="text-sm font-semibold text-slate-900">{item.name}</p>
-                  <p className="text-xs text-slate-500 mt-0.5">{item.role}</p>
-                </footer>
-              </blockquote>
-            ))}
-          </div>
-        </section>
-
         {/* FAQ */}
-        <section id="faq" className="scroll-mt-16 py-16 bg-white border-t border-slate-200">
+        <section
+          id="faq"
+          className="scroll-mt-16 py-14 bg-gradient-to-b from-white/60 to-indigo-50/40 border-t border-slate-200/70"
+        >
           <div className="max-w-3xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 className="font-display text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight text-center">
-              Frequently Asked Questions
+            <h2 className="font-display text-2xl font-bold text-slate-900 tracking-tight text-center">
+              FAQ
             </h2>
 
-            <div className="mt-8 divide-y divide-slate-200 border border-slate-200 rounded-xl overflow-hidden bg-white">
+            <div className="mt-7 divide-y divide-slate-200/70 border border-slate-200/70 rounded-xl overflow-hidden bg-white/80 backdrop-blur-sm">
               {FAQS.map((faq, idx) => {
                 const isOpen = openFaqIndex === idx;
                 return (
@@ -439,17 +315,17 @@ export default function LandingPage() {
                     <button
                       type="button"
                       onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
-                      className="w-full px-6 py-4 text-left flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                      className="w-full px-5 py-4 text-left flex items-center justify-between gap-4 hover:bg-indigo-50/30 transition-colors"
                     >
-                      <span className="text-sm font-semibold text-slate-900">{faq.q}</span>
+                      <span className="text-sm font-medium text-slate-800">{faq.q}</span>
                       {isOpen ? (
-                        <ChevronUp className="w-4 h-4 text-slate-500 shrink-0" />
+                        <ChevronUp className="w-4 h-4 text-slate-400 shrink-0" />
                       ) : (
-                        <ChevronDown className="w-4 h-4 text-slate-500 shrink-0" />
+                        <ChevronDown className="w-4 h-4 text-slate-400 shrink-0" />
                       )}
                     </button>
                     {isOpen ? (
-                      <div className="px-6 pb-5 text-sm text-slate-600 leading-relaxed">
+                      <div className="px-5 pb-4 text-sm text-slate-600 leading-relaxed">
                         {faq.a}
                       </div>
                     ) : null}
@@ -461,60 +337,27 @@ export default function LandingPage() {
         </section>
       </main>
 
-      {/* Quiet Footer */}
-      <footer className="bg-slate-900 text-slate-300 py-12">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div className="md:col-span-2">
-            <p className="font-display text-lg font-bold text-white">CampusConnect</p>
-            <p className="mt-2 text-sm text-slate-400 max-w-md">
-              Centralized college event management for event discovery, digital QR ticketing,
-              verified attendance tracking, and PDF participation certificates.
-            </p>
+      {/* Mild Pastel Footer */}
+      <footer className="bg-gradient-to-r from-slate-100/80 via-indigo-50/55 to-sky-50/60 border-t border-slate-200/70 text-slate-600 py-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-sm">
+          <div className="flex items-center gap-3">
+            <span className="font-display font-bold text-slate-800">CampusConnect</span>
+            <span className="text-xs text-slate-400">© {new Date().getFullYear()}</span>
           </div>
-          <div>
-            <p className="text-sm font-semibold text-white">Platform</p>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <Link to="/events" className="hover:text-white transition-colors">
-                  Explore Events
-                </Link>
-              </li>
-              <li>
-                <Link to="/verify-certificate" className="hover:text-white transition-colors">
-                  Verify Certificate
-                </Link>
-              </li>
-              <li>
-                <Link to="/login" className="hover:text-white transition-colors">
-                  Sign In
-                </Link>
-              </li>
-            </ul>
+          <div className="flex flex-wrap items-center gap-6 text-xs font-medium text-slate-600">
+            <Link to="/events" className="hover:text-indigo-700 transition-colors">
+              Events
+            </Link>
+            <Link to="/verify-certificate" className="hover:text-indigo-700 transition-colors">
+              Verify Certificate
+            </Link>
+            <Link to="/login" className="hover:text-indigo-700 transition-colors">
+              Sign In
+            </Link>
+            <Link to="/register" className="hover:text-indigo-700 transition-colors">
+              Create Account
+            </Link>
           </div>
-          <div>
-            <p className="text-sm font-semibold text-white">Get Started</p>
-            <ul className="mt-3 space-y-2 text-sm">
-              <li>
-                <Link to="/register?role=STUDENT" className="hover:text-white transition-colors">
-                  Student Sign Up
-                </Link>
-              </li>
-              <li>
-                <Link to="/register?role=ORGANIZER" className="hover:text-white transition-colors">
-                  Organizer Sign Up
-                </Link>
-              </li>
-              <li>
-                <Link to="/forgot-password" className="hover:text-white transition-colors">
-                  Password Recovery
-                </Link>
-              </li>
-            </ul>
-          </div>
-        </div>
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-10 pt-6 border-t border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <span>© {new Date().getFullYear()} CampusConnect. All rights reserved.</span>
-          <span>Built for university student affairs, organizers, and students.</span>
         </div>
       </footer>
     </div>
