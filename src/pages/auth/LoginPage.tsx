@@ -50,16 +50,13 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100/75 via-indigo-100/60 to-rose-100/55 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/90 to-sky-100/80 flex flex-col">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md space-y-6">
-          <div className="bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-8 shadow-sm">
+          <div className="bg-white border border-slate-200/80 rounded-2xl p-8 shadow-xs">
             <h1 className="font-display text-2xl font-bold text-slate-900">Sign in</h1>
-            <p className="text-sm text-slate-500 mt-1">
-              Access your student, organizer, or admin workspace.
-            </p>
 
             {serverError ? (
               <div className="mt-5">
@@ -89,7 +86,7 @@ export default function LoginPage() {
                   <label className="block text-sm font-medium text-slate-700">Password</label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                    className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
                   >
                     Forgot password?
                   </Link>
@@ -109,25 +106,23 @@ export default function LoginPage() {
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-xl hover:from-indigo-600/90 hover:to-sky-700/85 disabled:opacity-50 transition-all"
+                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
               >
                 {isSubmitting ? 'Signing In...' : 'Sign In'}
               </button>
             </form>
 
             <p className="mt-6 text-center text-sm text-slate-600">
-              New to CampusConnect?{' '}
-              <Link to="/register" className="font-semibold text-indigo-700 hover:text-indigo-900">
+              New here?{' '}
+              <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-800">
                 Create an account
               </Link>
             </p>
           </div>
 
           {SHOW_DEMO_ACCOUNTS ? (
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs font-semibold text-slate-700">
-                Sample Development Accounts (Click to Autofill)
-              </p>
+            <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
+              <p className="text-xs font-semibold text-slate-700">Demo accounts</p>
               <div className="mt-3 grid grid-cols-1 gap-2">
                 <button
                   type="button"

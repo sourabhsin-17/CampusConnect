@@ -61,19 +61,18 @@ export default function CertificateVerifyPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100/75 via-indigo-100/60 to-teal-100/55 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/90 to-sky-100/80 flex flex-col">
       <Navbar />
       <main className="flex-1 max-w-2xl w-full mx-auto px-4 py-12 space-y-6">
-        <div className="bg-white/85 backdrop-blur-sm border border-slate-200/70 rounded-2xl p-8 shadow-sm">
-          <div className="flex items-center gap-2 text-indigo-600">
+        <div className="bg-white border border-slate-200/80 rounded-2xl p-8 shadow-xs">
+          <div className="flex items-center gap-2.5 text-indigo-600">
             <Award className="w-5 h-5" />
-            <span className="text-xs font-semibold">Credential Verification</span>
+            <h1 className="font-display text-2xl font-bold text-slate-900">
+              Verify Certificate
+            </h1>
           </div>
-          <h1 className="mt-2 font-display text-2xl font-bold text-slate-900">
-            Verify Certificate
-          </h1>
-          <p className="mt-1 text-sm text-slate-600">
-            Enter a Certificate ID to confirm event attendance.
+          <p className="mt-1.5 text-sm text-slate-600">
+            Enter a certificate ID to confirm attendance.
           </p>
 
           <form onSubmit={handleSubmit} className="mt-5 flex gap-2">
@@ -85,13 +84,13 @@ export default function CertificateVerifyPage() {
                 value={code}
                 onChange={(e) => setCode(e.target.value)}
                 placeholder="CERT-2026-XXXXXXXXXX"
-                className="w-full pl-10 pr-4 py-2.5 text-sm font-mono bg-white/90 border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-400"
+                className="w-full pl-10 pr-4 py-2.5 text-sm font-mono bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
               />
             </div>
             <button
               type="submit"
               disabled={loading}
-              className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600 hover:to-sky-700 disabled:opacity-50 whitespace-nowrap transition-all"
+              className="px-5 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 whitespace-nowrap transition-colors"
             >
               {loading ? 'Checking...' : 'Verify'}
             </button>
@@ -99,15 +98,15 @@ export default function CertificateVerifyPage() {
         </div>
 
         {error ? (
-          <div className="bg-rose-50/85 border border-rose-200/80 rounded-2xl p-5 flex items-start gap-3 text-sm text-rose-900">
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex items-start gap-3 text-sm text-rose-900">
             <XCircle className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
             <span>{error}</span>
           </div>
         ) : null}
 
         {cert ? (
-          <div className="bg-gradient-to-br from-white/90 to-teal-50/45 backdrop-blur-sm border border-teal-200/70 rounded-2xl p-6 space-y-4 shadow-sm">
-            <div className="flex items-center gap-2 text-teal-700 font-semibold text-sm">
+          <div className="bg-white border border-emerald-200 rounded-2xl p-6 space-y-4 shadow-xs">
+            <div className="flex items-center gap-2 text-emerald-700 font-semibold text-sm">
               <CheckCircle2 className="w-5 h-5" />
               <span>Verified Certificate</span>
             </div>

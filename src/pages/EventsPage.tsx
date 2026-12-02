@@ -80,26 +80,21 @@ export default function EventsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-100/75 via-indigo-100/60 to-rose-100/55 flex flex-col">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/90 to-sky-100/80 flex flex-col">
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-7">
-          <div>
-            <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
-              Events
-            </h1>
-            <p className="text-sm text-slate-600 mt-1">
-              Browse approved workshops, hackathons, and campus programs.
-            </p>
-          </div>
+        <div className="flex items-end justify-between gap-4 mb-6">
+          <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
+            Events
+          </h1>
           <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
             {pagination.total} {pagination.total === 1 ? 'event' : 'events'}
           </p>
         </div>
 
         {/* Search & Filter Toolbar */}
-        <div className="bg-white/85 backdrop-blur-sm border border-white/80 rounded-xl p-5 mb-8 space-y-4 shadow-xs">
+        <div className="bg-white/95 backdrop-blur-sm border border-slate-200/80 rounded-2xl p-5 mb-8 space-y-4 shadow-xs">
           <div className="grid grid-cols-1 md:grid-cols-12 gap-3">
             <div className="md:col-span-5 relative">
               <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
@@ -110,7 +105,7 @@ export default function EventsPage() {
                   setQ(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search by event name, venue, or keyword..."
+                placeholder="Search events..."
                 className="w-full pl-10 pr-4 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
               />
             </div>
@@ -165,8 +160,8 @@ export default function EventsPage() {
                 aria-label="Sort events"
                 className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
               >
-                <option value="upcoming">Sort: Upcoming</option>
-                <option value="newest">Sort: Newest</option>
+                <option value="upcoming">Upcoming</option>
+                <option value="newest">Newest</option>
               </select>
             </div>
           </div>
@@ -186,7 +181,7 @@ export default function EventsPage() {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  All Events
+                  All
                 </button>
                 <button
                   type="button"
@@ -200,7 +195,7 @@ export default function EventsPage() {
                       : 'text-slate-600 hover:text-slate-900'
                   }`}
                 >
-                  Open Seats Only
+                  Open Seats
                 </button>
               </div>
 
@@ -234,18 +229,18 @@ export default function EventsPage() {
               onClick={resetFilters}
               className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
             >
-              Reset filters
+              Reset
             </button>
           </div>
         </div>
 
         {error ? (
-          <div className="bg-rose-50/85 border border-rose-200/80 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-rose-800">
+          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4 text-sm text-rose-800">
             <span>{error}</span>
             <button
               type="button"
               onClick={loadEvents}
-              className="px-4 py-2 text-xs font-semibold text-white bg-rose-600/90 rounded-lg hover:bg-rose-700 transition-colors self-start sm:self-auto whitespace-nowrap"
+              className="px-4 py-2 text-xs font-semibold text-white bg-rose-600 rounded-lg hover:bg-rose-700 transition-colors self-start sm:self-auto whitespace-nowrap"
             >
               Retry
             </button>
@@ -255,20 +250,20 @@ export default function EventsPage() {
             {[1, 2, 3, 4, 5, 6].map((n) => (
               <div
                 key={n}
-                className="bg-white/75 border border-slate-200/70 rounded-2xl h-80 animate-pulse"
+                className="bg-white/80 border border-slate-200/70 rounded-2xl h-80 animate-pulse"
               />
             ))}
           </div>
         ) : events.length === 0 ? (
           <EmptyState
             icon={Calendar}
-            title="No events match your filters"
-            description="Try adjusting your search or filter options."
+            title="No events found"
+            description="Adjust your search or filters to see more events."
             action={
               <button
                 type="button"
                 onClick={resetFilters}
-                className="px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600 hover:to-sky-700"
+                className="px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
               >
                 Clear Filters
               </button>
@@ -288,7 +283,7 @@ export default function EventsPage() {
                   type="button"
                   disabled={page <= 1}
                   onClick={() => setPage((p) => Math.max(1, p - 1))}
-                  className="px-4 py-2 text-sm font-medium bg-white/85 border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-white"
+                  className="px-4 py-2 text-sm font-medium bg-white border border-slate-200 rounded-lg disabled:opacity-40 hover:bg-slate-50"
                 >
                   Previous
                 </button>

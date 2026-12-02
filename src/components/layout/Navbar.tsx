@@ -11,7 +11,7 @@ export function Navbar() {
   const isLanding = location.pathname === '/';
 
   const primaryHref = user ? getDashboardHomeForRole(user.role) : '/login';
-  const primaryLabel = user ? 'Open Dashboard' : 'Sign In';
+  const primaryLabel = user ? 'Dashboard' : 'Sign In';
 
   const isEventsActive =
     location.pathname === '/events' || location.pathname.startsWith('/events/');
@@ -28,9 +28,8 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 bg-gradient-to-r from-white/80 via-sky-50/85 to-indigo-50/85 backdrop-blur-md border-b border-indigo-200/50 no-print">
+    <header className="sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-slate-200/70 no-print">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-8">
-        {/* Zone 1: Single text element wordmark */}
         <Link
           to="/"
           onClick={() => {
@@ -39,12 +38,11 @@ export function Navbar() {
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }
           }}
-          className="font-display text-lg font-bold tracking-tight text-slate-800 whitespace-nowrap shrink-0"
+          className="font-display text-lg font-bold tracking-tight text-slate-900 whitespace-nowrap shrink-0"
         >
           CampusConnect
         </Link>
 
-        {/* Zone 2: Concise single-line nav links */}
         <nav className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600">
           <Link
             to="/events"
@@ -64,15 +62,6 @@ export function Navbar() {
             Categories
           </Link>
           <Link
-            to="/#how-it-works"
-            onClick={() => handleSectionClick('how-it-works')}
-            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
-              isLanding && location.hash === '#how-it-works' ? 'text-indigo-600 font-semibold' : ''
-            }`}
-          >
-            How It Works
-          </Link>
-          <Link
             to="/verify-certificate"
             className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
               isVerifyActive ? 'text-indigo-600 font-semibold' : ''
@@ -80,22 +69,12 @@ export function Navbar() {
           >
             Verify Certificate
           </Link>
-          <Link
-            to="/#faq"
-            onClick={() => handleSectionClick('faq')}
-            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
-              isLanding && location.hash === '#faq' ? 'text-indigo-600 font-semibold' : ''
-            }`}
-          >
-            FAQ
-          </Link>
         </nav>
 
-        {/* Zone 3: 1 primary action */}
         <div className="flex items-center gap-3 shrink-0">
           <Link
             to={primaryHref}
-            className="hidden md:inline-flex items-center justify-center px-4 py-2 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg hover:from-indigo-600/90 hover:to-sky-700/85 transition-all whitespace-nowrap shrink-0"
+            className="hidden md:inline-flex items-center justify-center px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors whitespace-nowrap shrink-0"
           >
             {primaryLabel}
           </Link>
@@ -103,7 +82,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100/80"
+            className="md:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -129,13 +108,6 @@ export function Navbar() {
             Categories
           </Link>
           <Link
-            to="/#how-it-works"
-            onClick={() => handleSectionClick('how-it-works')}
-            className="block py-2 text-sm font-medium text-slate-700"
-          >
-            How It Works
-          </Link>
-          <Link
             to="/verify-certificate"
             onClick={() => setMobileOpen(false)}
             className={`block py-2 text-sm font-medium ${
@@ -145,16 +117,9 @@ export function Navbar() {
             Verify Certificate
           </Link>
           <Link
-            to="/#faq"
-            onClick={() => handleSectionClick('faq')}
-            className="block py-2 text-sm font-medium text-slate-700"
-          >
-            FAQ
-          </Link>
-          <Link
             to={primaryHref}
             onClick={() => setMobileOpen(false)}
-            className="block w-full text-center px-4 py-2.5 text-sm font-medium text-white bg-gradient-to-r from-indigo-500/90 to-sky-600/85 rounded-lg"
+            className="block w-full text-center px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg"
           >
             {primaryLabel}
           </Link>

@@ -114,9 +114,9 @@ export function DashboardLayout({
     });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-sky-50/90 via-indigo-50/65 to-teal-50/55 flex">
+    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/70 to-sky-50/80 flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-gradient-to-b from-white/95 via-white/90 to-indigo-50/45 border-r border-indigo-200/50 no-print">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white/95 border-r border-slate-200/80 no-print">
         <div className="h-16 px-6 flex items-center border-b border-slate-200">
           <Link to="/" className="font-display text-lg font-bold tracking-tight text-slate-900">
             CampusConnect
