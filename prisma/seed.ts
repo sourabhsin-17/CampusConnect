@@ -85,6 +85,24 @@ async function main() {
     },
   });
 
+  const organizerBosscoder = await prisma.user.create({
+    data: {
+      email: 'events@bosscoder.edu',
+      passwordHash: organizerHash,
+      fullName: 'Bosscoder',
+      role: 'ORGANIZER',
+      organizerProfile: {
+        create: {
+          organizationName: 'Bosscoder',
+          department: 'Computer Science & Industry Programs',
+          designation: 'Program Partner',
+          phone: '555-0194',
+          bio: 'Hosting campus engineering sprints, coding challenges, and Tech Fest.',
+        },
+      },
+    },
+  });
+
   const student1 = await prisma.user.create({
     data: {
       email: 'alex.rivera@campus.edu',
@@ -276,6 +294,27 @@ async function main() {
     },
   });
 
+  const eventTechFest = await prisma.event.create({
+    data: {
+      title: 'Tech Fest',
+      slug: 'tech-fest-bosscoder',
+      description:
+        'Full-day campus Tech Fest presented by Bosscoder featuring competitive coding rounds, system design challenges, live project demos, and mentor sessions.',
+      posterUrl: '/src/assets/images/poster_robotics_sprint_1795816721133.jpg',
+      venue: 'Main Auditorium & Tech Plaza',
+      eventType: 'HACKATHON',
+      eligibility: 'Open to all enrolled students',
+      startTime: new Date(2026, 11, 18, 10, 0, 0, 0),
+      endTime: new Date(2026, 11, 18, 18, 0, 0, 0),
+      registrationDeadline: new Date(2026, 11, 17, 23, 59, 0, 0),
+      capacity: 300,
+      approvalStatus: 'APPROVED',
+      eventStatus: 'PUBLISHED',
+      categoryId: catTech.id,
+      organizerId: organizerBosscoder.id,
+    },
+  });
+
   const eventPastSummit = await prisma.event.create({
     data: {
       title: 'Autumn Campus Innovation Summit Keynote',
@@ -340,7 +379,7 @@ async function main() {
   });
 
   // Event approval history for approved events
-  for (const ev of [eventHackathon, eventDesign, eventCareer, eventScience, eventPastSummit]) {
+  for (const ev of [eventHackathon, eventDesign, eventCareer, eventScience, eventTechFest, eventPastSummit]) {
     await prisma.eventApproval.create({
       data: {
         eventId: ev.id,

@@ -1,7 +1,8 @@
-import { Calendar, Search, SlidersHorizontal } from 'lucide-react';
+import { Calendar, LayoutGrid, Search, SlidersHorizontal } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { EventCard } from '../components/events/EventCard';
+import { EventsCalendar } from '../components/events/EventsCalendar';
 import { Navbar } from '../components/layout/Navbar';
 import { EmptyState } from '../components/ui/EmptyState';
 import { apiRequest } from '../lib/api';
@@ -30,6 +31,7 @@ export default function EventsPage() {
     searchParams.get('sort') === 'newest' ? 'newest' : 'upcoming'
   );
   const [page, setPage] = useState(Number(searchParams.get('page') || 1));
+  const isCalendarView = searchParams.get('view') === 'calendar';
 
   useEffect(() => {
     apiRequest<EventCategory[]>('/api/categories')
@@ -46,8 +48,9 @@ export default function EventsPage() {
     if (dateFrom) params.set('dateFrom', dateFrom);
     if (dateTo) params.set('dateTo', dateTo);
     params.set('sort', sort);
-    params.set('page', String(page));
-    params.set('limit', '12');
+    params.set('page', isCalendarView ? '1' : String(page));
+    params.set('limit', isCalendarView ? '50' : '12');
+    if (isCalendarView) params.set('view', 'calendar');
 
     setSearchParams(params, { replace: true });
     setLoading(true);
@@ -62,11 +65,22 @@ export default function EventsPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, categoryId, eventType, availability, dateFrom, dateTo, sort, page, setSearchParams]);
+  }, [q, categoryId, eventType, availability, dateFrom, dateTo, sort, page, isCalendarView, setSearchParams]);
 
   useEffect(() => {
     loadEvents();
   }, [loadEvents]);
+
+  const setViewMode = (mode: 'grid' | 'calendar') => {
+    const next = new URLSearchParams(searchParams);
+    if (mode === 'calendar') {
+      next.set('view', 'calendar');
+      next.set('page', '1');
+    } else {
+      next.delete('view');
+    }
+    setSearchParams(next, { replace: true });
+  };
 
   const resetFilters = () => {
     setQ('');
@@ -84,13 +98,42 @@ export default function EventsPage() {
       <Navbar />
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-10">
-        <div className="flex items-end justify-between gap-4 mb-6">
-          <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
-            Events
-          </h1>
-          <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
-            {pagination.total} {pagination.total === 1 ? 'event' : 'events'}
-          </p>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <div className="flex items-baseline gap-3">
+            <h1 className="font-display text-3xl font-bold text-slate-900 tracking-tight">
+              Events
+            </h1>
+            <p className="text-xs sm:text-sm text-slate-600 tabular-nums">
+              {pagination.total} {pagination.total === 1 ? 'event' : 'events'}
+            </p>
+          </div>
+
+          <div className="flex items-center gap-1 p-1 bg-white/90 border border-slate-200/80 rounded-xl shadow-xs">
+            <button
+              type="button"
+              onClick={() => setViewMode('grid')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                !isCalendarView
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <LayoutGrid className="w-3.5 h-3.5" />
+              <span>Grid</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setViewMode('calendar')}
+              className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium rounded-lg transition-colors whitespace-nowrap ${
+                isCalendarView
+                  ? 'bg-indigo-600 text-white'
+                  : 'text-slate-600 hover:text-slate-900'
+              }`}
+            >
+              <Calendar className="w-3.5 h-3.5" />
+              <span>Calendar</span>
+            </button>
+          </div>
         </div>
 
         {/* Search & Filter Toolbar */}
@@ -254,6 +297,8 @@ export default function EventsPage() {
               />
             ))}
           </div>
+        ) : isCalendarView ? (
+          <EventsCalendar events={events} />
         ) : events.length === 0 ? (
           <EmptyState
             icon={Calendar}

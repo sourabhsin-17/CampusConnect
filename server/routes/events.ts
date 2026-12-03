@@ -182,6 +182,7 @@ router.get('/', optionalAuth, async (req, res, next) => {
         { title: filter },
         { description: filter },
         { venue: filter },
+        { organizer: { organizerProfile: { organizationName: filter } } },
       ];
     }
     if (categoryId) {

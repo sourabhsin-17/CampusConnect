@@ -13,8 +13,12 @@ export function Navbar() {
   const primaryHref = user ? getDashboardHomeForRole(user.role) : '/login';
   const primaryLabel = user ? 'Dashboard' : 'Sign In';
 
+  const isCalendarActive =
+    location.pathname === '/events' &&
+    new URLSearchParams(location.search).get('view') === 'calendar';
   const isEventsActive =
-    location.pathname === '/events' || location.pathname.startsWith('/events/');
+    (location.pathname === '/events' || location.pathname.startsWith('/events/')) &&
+    !isCalendarActive;
   const isVerifyActive = location.pathname === '/verify-certificate';
 
   const handleSectionClick = (sectionId: string) => {
@@ -51,6 +55,14 @@ export function Navbar() {
             }`}
           >
             Events
+          </Link>
+          <Link
+            to="/events?view=calendar"
+            className={`hover:text-indigo-600 transition-colors whitespace-nowrap shrink-0 ${
+              isCalendarActive ? 'text-indigo-600 font-semibold' : ''
+            }`}
+          >
+            Calendar
           </Link>
           <Link
             to="/#categories"
@@ -99,6 +111,15 @@ export function Navbar() {
             }`}
           >
             Events
+          </Link>
+          <Link
+            to="/events?view=calendar"
+            onClick={() => setMobileOpen(false)}
+            className={`block py-2 text-sm font-medium ${
+              isCalendarActive ? 'text-indigo-600 font-semibold' : 'text-slate-700'
+            }`}
+          >
+            Calendar
           </Link>
           <Link
             to="/#categories"
