@@ -15,26 +15,26 @@ export function FeedbackBanner({
   return (
     <div
       role="status"
-      className={`flex items-start justify-between gap-3 rounded-lg border px-4 py-3 text-sm ${
+      className={`flex items-start justify-between gap-3 border px-4 py-3 text-sm ${
         isSuccess
-          ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-          : 'bg-red-50 border-red-200 text-red-900'
+          ? 'bg-[#e9ff32] border-[#101010] text-[#101010]'
+          : 'bg-[#fff0ec] border-[#ff3d00] text-[#101010]'
       }`}
     >
       <div className="flex items-start gap-2.5">
         {isSuccess ? (
-          <CheckCircle2 className="w-4 h-4 text-emerald-600 mt-0.5 shrink-0" />
+          <CheckCircle2 className="w-4 h-4 text-[#008253] mt-0.5 shrink-0" />
         ) : (
-          <AlertCircle className="w-4 h-4 text-red-600 mt-0.5 shrink-0" />
+          <AlertCircle className="w-4 h-4 text-[#ff3d00] mt-0.5 shrink-0" />
         )}
-        <span>{message}</span>
+        <span className="font-medium">{message}</span>
       </div>
       {onDismiss ? (
         <button
           type="button"
           onClick={onDismiss}
           aria-label="Dismiss message"
-          className="text-slate-500 hover:text-slate-800 shrink-0"
+          className="text-[#101010] hover:opacity-70 shrink-0"
         >
           <X className="w-4 h-4" />
         </button>

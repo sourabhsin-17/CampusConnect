@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { z } from 'zod';
 import { Navbar } from '../../components/layout/Navbar';
+import { BitmapGlyphText } from '../../components/raster/BitmapGlyphText';
 import { FeedbackBanner } from '../../components/ui/FeedbackBanner';
 import { useAuth } from '../../context/AuthContext';
 import { getDashboardHomeForRole } from '../../lib/format';
@@ -50,13 +51,16 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/90 to-sky-100/80 flex flex-col">
+    <div data-surface="paper" className="surface-section min-h-screen flex flex-col">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
         <div className="w-full max-w-md space-y-6">
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-8 shadow-xs">
-            <h1 className="font-display text-2xl font-bold text-slate-900">Sign in</h1>
+          <div className="surface-card p-8">
+            <div className="flex items-center justify-between gap-4">
+              <h1 className="font-display text-2xl font-extrabold tracking-tight">Sign in</h1>
+              <BitmapGlyphText text="IN" pixelSize={3} gap={1} />
+            </div>
 
             {serverError ? (
               <div className="mt-5">
@@ -66,27 +70,25 @@ export default function LoginPage() {
 
             <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  University Email
-                </label>
+                <label className="block text-sm font-medium mb-1.5">University Email</label>
                 <input
                   type="email"
                   autoComplete="email"
                   {...register('email')}
                   placeholder="name@campus.edu"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 />
                 {errors.email ? (
-                  <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>
+                  <p className="text-xs text-[#ff3d00] mt-1">{errors.email.message}</p>
                 ) : null}
               </div>
 
               <div>
                 <div className="flex items-center justify-between mb-1.5">
-                  <label className="block text-sm font-medium text-slate-700">Password</label>
+                  <label className="block text-sm font-medium">Password</label>
                   <Link
                     to="/forgot-password"
-                    className="text-xs font-medium text-indigo-600 hover:text-indigo-800"
+                    className="text-xs font-semibold underline underline-offset-4"
                   >
                     Forgot password?
                   </Link>
@@ -96,57 +98,57 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   {...register('password')}
                   placeholder="Enter your password"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 />
                 {errors.password ? (
-                  <p className="text-xs text-red-600 mt-1">{errors.password.message}</p>
+                  <p className="text-xs text-[#ff3d00] mt-1">{errors.password.message}</p>
                 ) : null}
               </div>
 
               <button
                 type="submit"
                 disabled={isSubmitting}
-                className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+                className="w-full raster-btn-primary py-2.5 px-4 text-sm disabled:opacity-50"
               >
                 {isSubmitting ? 'Signing In...' : 'Sign In'}
               </button>
             </form>
 
-            <p className="mt-6 text-center text-sm text-slate-600">
+            <p className="mt-6 text-center text-sm surface-muted">
               New here?{' '}
-              <Link to="/register" className="font-semibold text-indigo-600 hover:text-indigo-800">
+              <Link to="/register" className="font-semibold text-[var(--surface-fg)] underline underline-offset-4">
                 Create an account
               </Link>
             </p>
           </div>
 
           {SHOW_DEMO_ACCOUNTS ? (
-            <div className="bg-white border border-slate-200/80 rounded-2xl p-5 shadow-xs">
-              <p className="text-xs font-semibold text-slate-700">Demo accounts</p>
+            <div className="surface-card p-5">
+              <p className="font-mono text-xs font-semibold">Demo accounts</p>
               <div className="mt-3 grid grid-cols-1 gap-2">
                 <button
                   type="button"
                   onClick={() => fillDemo('alex.rivera@campus.edu', 'Student@123')}
-                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
+                  className="text-left px-3 py-2 border border-[var(--surface-rule-soft)] hover:border-[#101010] hover:bg-[#e9ff32]/40 step-transition text-xs"
                 >
-                  <span className="font-semibold text-slate-900">Student:</span>{' '}
-                  <span className="font-mono text-slate-600">alex.rivera@campus.edu</span>
+                  <span className="font-semibold">Student:</span>{' '}
+                  <span className="font-mono surface-muted">alex.rivera@campus.edu</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemo('elena.vance@campus.edu', 'Organizer@123')}
-                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
+                  className="text-left px-3 py-2 border border-[var(--surface-rule-soft)] hover:border-[#101010] hover:bg-[#e9ff32]/40 step-transition text-xs"
                 >
-                  <span className="font-semibold text-slate-900">Organizer:</span>{' '}
-                  <span className="font-mono text-slate-600">elena.vance@campus.edu</span>
+                  <span className="font-semibold">Organizer:</span>{' '}
+                  <span className="font-mono surface-muted">elena.vance@campus.edu</span>
                 </button>
                 <button
                   type="button"
                   onClick={() => fillDemo('admin@campusconnect.edu', 'Admin@123')}
-                  className="text-left px-3 py-2 rounded-lg border border-slate-200 hover:border-indigo-300 hover:bg-indigo-50/40 transition-colors text-xs"
+                  className="text-left px-3 py-2 border border-[var(--surface-rule-soft)] hover:border-[#101010] hover:bg-[#e9ff32]/40 step-transition text-xs"
                 >
-                  <span className="font-semibold text-slate-900">Administrator:</span>{' '}
-                  <span className="font-mono text-slate-600">admin@campusconnect.edu</span>
+                  <span className="font-semibold">Administrator:</span>{' '}
+                  <span className="font-mono surface-muted">admin@campusconnect.edu</span>
                 </button>
               </div>
             </div>

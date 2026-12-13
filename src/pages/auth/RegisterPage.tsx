@@ -4,6 +4,7 @@ import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { z } from 'zod';
 import { Navbar } from '../../components/layout/Navbar';
+import { BitmapGlyphText } from '../../components/raster/BitmapGlyphText';
 import { FeedbackBanner } from '../../components/ui/FeedbackBanner';
 import { useAuth } from '../../context/AuthContext';
 import { getDashboardHomeForRole } from '../../lib/format';
@@ -79,22 +80,25 @@ export default function RegisterPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/90 to-sky-100/80 flex flex-col">
+    <div data-surface="paper" className="surface-section min-h-screen flex flex-col">
       <Navbar />
 
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-lg bg-white border border-slate-200/80 rounded-2xl p-8 shadow-xs">
-          <h1 className="font-display text-2xl font-bold text-slate-900">Create account</h1>
+        <div className="w-full max-w-lg surface-card p-8">
+          <div className="flex items-center justify-between gap-4">
+            <h1 className="font-display text-2xl font-extrabold tracking-tight">Create account</h1>
+            <BitmapGlyphText text="NEW" pixelSize={3} gap={1} />
+          </div>
 
           {/* Segmented Role Selector */}
-          <div className="mt-5 grid grid-cols-2 gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="mt-5 grid grid-cols-2 border border-[var(--surface-rule)] bg-[#f3f2ed]">
             <button
               type="button"
               onClick={() => setValue('role', 'STUDENT')}
-              className={`py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`py-2 text-sm font-semibold step-transition ${
                 activeRole === 'STUDENT'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#101010] text-[#e9ff32]'
+                  : 'text-[#101010] hover:bg-white'
               }`}
             >
               Student
@@ -102,10 +106,10 @@ export default function RegisterPage() {
             <button
               type="button"
               onClick={() => setValue('role', 'ORGANIZER')}
-              className={`py-2 text-sm font-medium rounded-md transition-colors ${
+              className={`py-2 text-sm font-semibold border-l border-[var(--surface-rule)] step-transition ${
                 activeRole === 'ORGANIZER'
-                  ? 'bg-white text-slate-900 shadow-sm'
-                  : 'text-slate-600 hover:text-slate-900'
+                  ? 'bg-[#101010] text-[#e9ff32]'
+                  : 'text-[#101010] hover:bg-white'
               }`}
             >
               Organizer
@@ -120,53 +124,49 @@ export default function RegisterPage() {
 
           <form onSubmit={handleSubmit(onSubmit)} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Full Name</label>
+              <label className="block text-sm font-medium mb-1.5">Full Name</label>
               <input
                 type="text"
                 {...register('fullName')}
                 placeholder="Jordan Taylor"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
               />
               {errors.fullName ? (
-                <p className="text-xs text-red-600 mt-1">{errors.fullName.message}</p>
+                <p className="text-xs text-[#ff3d00] mt-1">{errors.fullName.message}</p>
               ) : null}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                University Email
-              </label>
+              <label className="block text-sm font-medium mb-1.5">University Email</label>
               <input
                 type="email"
                 {...register('email')}
                 placeholder="jordan@campus.edu"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
               />
               {errors.email ? (
-                <p className="text-xs text-red-600 mt-1">{errors.email.message}</p>
+                <p className="text-xs text-[#ff3d00] mt-1">{errors.email.message}</p>
               ) : null}
             </div>
 
             {activeRole === 'STUDENT' ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium mb-1.5">
                     University ID (Optional)
                   </label>
                   <input
                     type="text"
                     {...register('universityId')}
                     placeholder="STU-2026-2041"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className="raster-input w-full px-3.5 py-2.5 text-sm"
                   />
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Academic Year
-                  </label>
+                  <label className="block text-sm font-medium mb-1.5">Academic Year</label>
                   <select
                     {...register('academicYear')}
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className="raster-input w-full px-3.5 py-2.5 text-sm"
                   >
                     <option value="Freshman (Year 1)">Freshman (Year 1)</option>
                     <option value="Sophomore (Year 2)">Sophomore (Year 2)</option>
@@ -179,68 +179,68 @@ export default function RegisterPage() {
             ) : (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
+                  <label className="block text-sm font-medium mb-1.5">
                     Club / Organization Name
                   </label>
                   <input
                     type="text"
                     {...register('organizationName')}
                     placeholder="Robotics & AI Society"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className="raster-input w-full px-3.5 py-2.5 text-sm"
                   />
                   {errors.organizationName ? (
-                    <p className="text-xs text-red-600 mt-1">{errors.organizationName.message}</p>
+                    <p className="text-xs text-[#ff3d00] mt-1">
+                      {errors.organizationName.message}
+                    </p>
                   ) : null}
                 </div>
                 <div>
-                  <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                    Your Role / Title
-                  </label>
+                  <label className="block text-sm font-medium mb-1.5">Your Role / Title</label>
                   <input
                     type="text"
                     {...register('designation')}
                     placeholder="Event Coordinator"
-                    className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                    className="raster-input w-full px-3.5 py-2.5 text-sm"
                   />
                 </div>
               </div>
             )}
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Department</label>
+              <label className="block text-sm font-medium mb-1.5">Department</label>
               <input
                 type="text"
                 {...register('department')}
                 placeholder="Computer Science & Engineering"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Password</label>
+                <label className="block text-sm font-medium mb-1.5">Password</label>
                 <input
                   type="password"
                   {...register('password')}
                   placeholder="Min. 8 characters"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 />
                 {errors.password ? (
-                  <p className="text-xs text-red-600 mt-1">{errors.password.message}</p>
+                  <p className="text-xs text-[#ff3d00] mt-1">{errors.password.message}</p>
                 ) : null}
               </div>
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">
-                  Confirm Password
-                </label>
+                <label className="block text-sm font-medium mb-1.5">Confirm Password</label>
                 <input
                   type="password"
                   {...register('confirmPassword')}
                   placeholder="Re-enter password"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 />
                 {errors.confirmPassword ? (
-                  <p className="text-xs text-red-600 mt-1">{errors.confirmPassword.message}</p>
+                  <p className="text-xs text-[#ff3d00] mt-1">
+                    {errors.confirmPassword.message}
+                  </p>
                 ) : null}
               </div>
             </div>
@@ -248,15 +248,15 @@ export default function RegisterPage() {
             <button
               type="submit"
               disabled={isSubmitting}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:opacity-50 transition-colors"
+              className="w-full raster-btn-primary py-2.5 px-4 text-sm disabled:opacity-50"
             >
               {isSubmitting ? 'Creating Account...' : 'Create Account'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
+          <p className="mt-6 text-center text-sm surface-muted">
             Already registered?{' '}
-            <Link to="/login" className="font-semibold text-indigo-600 hover:text-indigo-800">
+            <Link to="/login" className="font-semibold text-[var(--surface-fg)] underline underline-offset-4">
               Sign in
             </Link>
           </p>

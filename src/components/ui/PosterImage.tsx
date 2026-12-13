@@ -1,10 +1,11 @@
-import { Calendar } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { resolveAssetUrl } from '../../lib/api';
+import { GenerativePosterSvg } from '../raster/GenerativePosterSvg';
 
 interface PosterImageProps {
   src?: string | null;
   alt: string;
+  category?: string;
   className?: string;
   aspectClassName?: string;
 }
@@ -12,37 +13,40 @@ interface PosterImageProps {
 export function PosterImage({
   src,
   alt,
+  category,
   className = '',
-  aspectClassName = 'aspect-[4/3]',
+  aspectClassName = 'aspect-[16/10]',
 }: PosterImageProps) {
-  const resolvedSrc = resolveAssetUrl(src);
+  const isBundledPlaceholder = !src || src.startsWith('/src/assets/images/');
+  const resolvedSrc = !isBundledPlaceholder ? resolveAssetUrl(src) : '';
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     setFailed(false);
   }, [resolvedSrc]);
 
-  if (!resolvedSrc || failed) {
+  if (isBundledPlaceholder || !resolvedSrc || failed) {
     return (
-      <div
-        className={`${aspectClassName} ${className} flex flex-col items-center justify-center bg-gradient-to-br from-slate-100 via-indigo-50/70 to-slate-200 text-slate-500 p-4 text-center`}
-      >
-        <Calendar className="w-7 h-7 text-indigo-600/70 mb-2" />
-        <span className="text-xs font-medium text-slate-600 line-clamp-2 max-w-[200px]">{alt}</span>
-      </div>
+      <GenerativePosterSvg
+        title={alt}
+        category={category}
+        aspectClassName={aspectClassName}
+        className={className}
+      />
     );
   }
 
   return (
-    <div className={`${aspectClassName} overflow-hidden bg-slate-100 ${className}`}>
+    <div
+      className={`${aspectClassName} overflow-hidden border-b border-[var(--surface-rule)] bg-[#101010] ${className}`}
+    >
       <img
         src={resolvedSrc}
         alt={alt}
         referrerPolicy="no-referrer"
         onError={() => setFailed(true)}
-        className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        className="w-full h-full object-cover step-transition group-hover:scale-[1.03]"
       />
     </div>
   );
 }
-

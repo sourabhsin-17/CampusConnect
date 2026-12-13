@@ -1,5 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { ProtectedRoute } from './components/auth/ProtectedRoute';
+import { CursorTrailCanvas } from './components/raster/CursorTrailCanvas';
+import { RouteWipeCanvas } from './components/raster/RouteWipeCanvas';
 import { AuthProvider } from './context/AuthContext';
 import EventDetailsPage from './pages/EventDetailsPage';
 import EventsPage from './pages/EventsPage';
@@ -32,6 +34,8 @@ export default function App() {
   return (
     <AuthProvider>
       <BrowserRouter>
+        <CursorTrailCanvas />
+        <RouteWipeCanvas />
         <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />

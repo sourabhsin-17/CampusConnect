@@ -29,23 +29,23 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/50 backdrop-blur-[1px]"
+      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#101010]/60"
       role="dialog"
       aria-modal="true"
     >
       <div
-        className={`w-full ${maxWidthClass} bg-white border border-slate-200 rounded-xl shadow-xl overflow-hidden max-h-[90vh] flex flex-col`}
+        className={`w-full ${maxWidthClass} bg-white border-2 border-[#101010] shadow-[6px_6px_0_#101010] overflow-hidden max-h-[90vh] flex flex-col`}
       >
-        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-slate-200">
+        <div className="flex items-start justify-between gap-4 px-6 py-4 border-b border-[#101010] bg-[#f3f2ed]">
           <div>
-            <h2 className="text-lg font-semibold text-slate-900">{title}</h2>
-            {subtitle ? <p className="text-sm text-slate-500 mt-0.5">{subtitle}</p> : null}
+            <h2 className="font-display text-lg font-bold text-[#101010]">{title}</h2>
+            {subtitle ? <p className="text-xs text-[#52514b] mt-0.5">{subtitle}</p> : null}
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Close modal"
-            className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 transition-colors"
+            className="p-1.5 border border-[#101010] bg-white text-[#101010] hover:bg-[#e9ff32] step-transition"
           >
             <X className="w-5 h-5" />
           </button>

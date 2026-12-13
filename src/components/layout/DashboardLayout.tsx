@@ -93,10 +93,10 @@ export function DashboardLayout({
           end={item.end}
           onClick={() => setSidebarOpen(false)}
           className={({ isActive }) =>
-            `flex items-center justify-between gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors whitespace-nowrap ${
+            `flex items-center justify-between gap-3 px-3 py-2.5 text-sm font-medium step-transition whitespace-nowrap border ${
               isActive
-                ? 'bg-indigo-50 text-indigo-700'
-                : 'text-slate-600 hover:text-slate-900 hover:bg-slate-100'
+                ? 'bg-[#e9ff32] border-[#101010] text-[#101010] font-semibold'
+                : 'border-transparent text-[#52514b] hover:text-[#101010] hover:bg-[#f3f2ed]'
             }`
           }
         >
@@ -105,7 +105,7 @@ export function DashboardLayout({
             <span className="truncate">{item.label}</span>
           </span>
           {item.to === '/notifications' && unreadNotifications > 0 ? (
-            <span className="font-mono tabular-nums text-xs font-semibold text-indigo-700">
+            <span className="font-mono tabular-nums text-xs font-bold text-[#101010]">
               {unreadNotifications}
             </span>
           ) : null}
@@ -114,18 +114,18 @@ export function DashboardLayout({
     });
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/70 to-sky-50/80 flex">
+    <div data-surface="paper" className="surface-section min-h-screen flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white/95 border-r border-slate-200/80 no-print">
-        <div className="h-16 px-6 flex items-center border-b border-slate-200">
-          <Link to="/" className="font-display text-lg font-bold tracking-tight text-slate-900">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#101010] no-print">
+        <div className="h-16 px-6 flex items-center border-b border-[#101010]">
+          <Link to="/" className="font-display text-lg font-extrabold tracking-tight text-[#101010]">
             CampusConnect
           </Link>
         </div>
 
         <div className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
           <div>
-            <p className="px-3 mb-2 text-xs font-medium text-slate-400">
+            <p className="px-3 mb-2 font-mono text-xs text-[#52514b]">
               {user?.role === 'ADMIN'
                 ? 'Administration'
                 : user?.role === 'ORGANIZER'
@@ -135,21 +135,21 @@ export function DashboardLayout({
             <nav className="space-y-1">{renderLinks(roleNav)}</nav>
           </div>
 
-          <div className="pt-4 border-t border-slate-200">
-            <p className="px-3 mb-2 text-xs font-medium text-slate-400">Account</p>
+          <div className="pt-4 border-t border-[var(--surface-rule-soft)]">
+            <p className="px-3 mb-2 font-mono text-xs text-[#52514b]">Account</p>
             <nav className="space-y-1">{renderLinks(sharedNav)}</nav>
           </div>
         </div>
 
-        <div className="p-4 border-t border-slate-200">
+        <div className="p-4 border-t border-[#101010]">
           <div className="mb-3 px-2">
-            <p className="text-sm font-medium text-slate-900 truncate">{user?.fullName}</p>
-            <p className="text-xs text-slate-500 truncate">{user?.email}</p>
+            <p className="text-sm font-semibold text-[#101010] truncate">{user?.fullName}</p>
+            <p className="font-mono text-xs text-[#52514b] truncate">{user?.email}</p>
           </div>
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-slate-600 hover:text-red-700 hover:bg-red-50 rounded-lg transition-colors"
+            className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-semibold text-[#101010] border border-[#101010] hover:bg-[#ff3d00] hover:text-white step-transition"
           >
             <LogOut className="w-4 h-4 shrink-0" />
             <span>Sign Out</span>
@@ -161,37 +161,37 @@ export function DashboardLayout({
       {sidebarOpen ? (
         <div className="fixed inset-0 z-50 lg:hidden flex no-print">
           <div
-            className="fixed inset-0 bg-slate-900/40"
+            className="fixed inset-0 bg-[#101010]/50"
             onClick={() => setSidebarOpen(false)}
           />
-          <aside className="relative w-72 max-w-[85vw] bg-white h-full border-r border-slate-200 flex flex-col z-10">
-            <div className="h-16 px-5 flex items-center justify-between border-b border-slate-200">
+          <aside className="relative w-72 max-w-[85vw] bg-white h-full border-r border-[#101010] flex flex-col z-10">
+            <div className="h-16 px-5 flex items-center justify-between border-b border-[#101010]">
               <Link
                 to="/"
                 onClick={() => setSidebarOpen(false)}
-                className="font-display text-lg font-bold tracking-tight text-slate-900"
+                className="font-display text-lg font-extrabold tracking-tight text-[#101010]"
               >
                 CampusConnect
               </Link>
               <button
                 type="button"
                 onClick={() => setSidebarOpen(false)}
-                className="p-1.5 rounded-lg text-slate-500 hover:bg-slate-100"
+                className="p-1.5 border border-[#101010] text-[#101010] hover:bg-[#e9ff32]"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
             <div className="flex-1 overflow-y-auto px-3 py-5 space-y-6">
               <nav className="space-y-1">{renderLinks(roleNav)}</nav>
-              <div className="pt-4 border-t border-slate-200">
+              <div className="pt-4 border-t border-[var(--surface-rule-soft)]">
                 <nav className="space-y-1">{renderLinks(sharedNav)}</nav>
               </div>
             </div>
-            <div className="p-4 border-t border-slate-200">
+            <div className="p-4 border-t border-[#101010]">
               <button
                 type="button"
                 onClick={handleLogout}
-                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-medium text-red-700 hover:bg-red-50 rounded-lg"
+                className="w-full flex items-center gap-2.5 px-3 py-2 text-sm font-semibold text-[#ff3d00] border border-[#ff3d00] hover:bg-[#ff3d00] hover:text-white step-transition"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Sign Out</span>
@@ -203,21 +203,23 @@ export function DashboardLayout({
 
       {/* Main Content Viewport */}
       <div className="flex-1 lg:pl-64 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-slate-200 px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-30 h-16 bg-white border-b border-[#101010] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
               onClick={() => setSidebarOpen(true)}
               aria-label="Open navigation menu"
-              className="lg:hidden p-2 rounded-lg text-slate-600 hover:bg-slate-100"
+              className="lg:hidden p-2 border border-[#101010] text-[#101010] hover:bg-[#e9ff32]"
             >
               <Menu className="w-5 h-5" />
             </button>
             <div className="min-w-0">
               {breadcrumb ? (
-                <p className="text-xs text-slate-500 truncate">{breadcrumb}</p>
+                <p className="font-mono text-xs text-[#52514b] truncate">{breadcrumb}</p>
               ) : null}
-              <h1 className="text-base sm:text-lg font-semibold text-slate-900 truncate">{title}</h1>
+              <h1 className="font-display text-base sm:text-lg font-bold text-[#101010] truncate">
+                {title}
+              </h1>
             </div>
           </div>
 
@@ -225,11 +227,11 @@ export function DashboardLayout({
             <Link
               to="/notifications"
               aria-label="Notifications"
-              className="relative p-2 rounded-lg text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+              className="relative p-2 border border-[#101010] text-[#101010] hover:bg-[#e9ff32] step-transition"
             >
               <Bell className="w-5 h-5" />
               {unreadNotifications > 0 ? (
-                <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-indigo-700 text-white text-[10px] font-mono tabular-nums flex items-center justify-center">
+                <span className="absolute -top-1.5 -right-1.5 min-w-[18px] h-[18px] px-1 bg-[#101010] text-[#e9ff32] text-[10px] font-mono tabular-nums flex items-center justify-center">
                   {unreadNotifications > 99 ? '99+' : unreadNotifications}
                 </span>
               ) : null}

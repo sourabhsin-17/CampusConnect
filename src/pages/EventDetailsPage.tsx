@@ -7,6 +7,7 @@ import { FeedbackBanner } from '../components/ui/FeedbackBanner';
 import { PosterImage } from '../components/ui/PosterImage';
 import { StatusText } from '../components/ui/StatusText';
 import { useAuth } from '../context/AuthContext';
+import { getTrackAccent } from '../data/siteData';
 import { apiRequest } from '../lib/api';
 import { formatDateTime, formatEventTypeLabel } from '../lib/format';
 import type { EventItem, TicketItem } from '../types';
@@ -62,7 +63,7 @@ export default function EventDetailsPage() {
       await refreshNotificationsCount();
       setFeedback({
         type: 'success',
-        message: 'Registration confirmed! Your digital QR ticket is now ready.',
+        message: 'Registration confirmed. Your digital QR ticket is ready.',
       });
     } catch (err) {
       setFeedback({
@@ -125,37 +126,34 @@ export default function EventDetailsPage() {
   const isCancelled = event?.eventStatus === 'CANCELLED';
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-100 via-indigo-50/90 to-sky-100/80 flex flex-col">
+    <div data-surface="paper" className="surface-section min-h-screen flex flex-col">
       <Navbar />
 
-      <main className="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <main className="flex-1 raster-container py-8">
         <Link
           to="/events"
-          className="inline-flex items-center gap-2 text-sm font-medium text-slate-600 hover:text-slate-900 mb-6"
+          className="inline-flex items-center gap-2 text-sm font-semibold surface-muted hover:text-[var(--surface-fg)] mb-6"
         >
           <ArrowLeft className="w-4 h-4" />
           <span>Back to Events</span>
         </Link>
 
         {loading ? (
-          <div className="bg-white/80 border border-slate-200/70 rounded-2xl h-96 animate-pulse" />
+          <div className="surface-card h-96 animate-pulse" />
         ) : error || !event ? (
-          <div className="bg-white border border-slate-200/80 rounded-2xl p-8 text-center shadow-xs">
-            <p className="text-base font-semibold text-slate-900">{error || 'Event not found'}</p>
+          <div className="surface-card p-8 text-center">
+            <p className="text-base font-semibold">{error || 'Event not found'}</p>
             <div className="mt-4 flex flex-wrap items-center justify-center gap-3">
               {error ? (
                 <button
                   type="button"
                   onClick={loadEvent}
-                  className="px-4 py-2 text-sm font-medium text-indigo-600 bg-indigo-50 rounded-lg hover:bg-indigo-100"
+                  className="raster-btn-secondary px-4 py-2 text-sm"
                 >
                   Try Again
                 </button>
               ) : null}
-              <Link
-                to="/events"
-                className="inline-block px-4 py-2 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
-              >
+              <Link to="/events" className="raster-btn-primary px-4 py-2 text-sm">
                 Browse Events
               </Link>
             </div>
@@ -170,22 +168,32 @@ export default function EventDetailsPage() {
               />
             ) : null}
 
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+            <div className="raster-grid items-start">
               {/* Left Column: Poster + Description + Announcements */}
-              <div className="lg:col-span-8 space-y-6">
-                <div className="bg-white border border-slate-200/80 rounded-2xl overflow-hidden shadow-xs">
+              <div className="col-span-4 sm:col-span-8 lg:col-span-8 space-y-6">
+                <div className="surface-card overflow-hidden">
                   <PosterImage
                     src={event.posterUrl}
                     alt={event.title}
+                    category={event.category.name}
                     aspectClassName="aspect-[16/9]"
                   />
 
                   <div className="p-6 sm:p-8">
-                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs text-slate-500">
-                      <span className="font-semibold text-indigo-600">{event.category.name}</span>
-                      <span aria-hidden="true">·</span>
-                      <span>{formatEventTypeLabel(event.eventType)}</span>
-                      <span aria-hidden="true">·</span>
+                    <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
+                      <span
+                        className="font-semibold"
+                        style={{ color: getTrackAccent(event.category.name) }}
+                      >
+                        {event.category.name}
+                      </span>
+                      <span className="surface-muted" aria-hidden="true">
+                        /
+                      </span>
+                      <span className="surface-muted">{formatEventTypeLabel(event.eventType)}</span>
+                      <span className="surface-muted" aria-hidden="true">
+                        /
+                      </span>
                       <StatusText
                         variant={
                           isCancelled
@@ -204,30 +212,30 @@ export default function EventDetailsPage() {
                       />
                     </div>
 
-                    <h1 className="mt-3 font-display text-2xl sm:text-3xl font-bold text-slate-900">
+                    <h1 className="mt-3 font-display text-2xl sm:text-4xl font-extrabold tracking-tight">
                       {event.title}
                     </h1>
 
-                    <div className="mt-6 pt-6 border-t border-slate-100 space-y-3">
-                      <h2 className="text-sm font-semibold text-slate-900">About</h2>
-                      <p className="text-sm sm:text-base text-slate-700 leading-relaxed whitespace-pre-line">
+                    <div className="mt-6 pt-6 border-t border-[var(--surface-rule-soft)] space-y-3">
+                      <h2 className="font-mono text-xs font-semibold surface-muted">About</h2>
+                      <p className="text-sm sm:text-base leading-relaxed whitespace-pre-line">
                         {event.description}
                       </p>
                     </div>
 
-                    <div className="mt-6 pt-6 border-t border-slate-200 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div className="mt-6 pt-6 border-t border-[var(--surface-rule)] grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div>
-                        <p className="text-xs font-medium text-slate-500">Eligibility</p>
-                        <p className="text-slate-900 mt-1">{event.eligibility}</p>
+                        <p className="font-mono text-xs surface-muted">Eligibility</p>
+                        <p className="mt-1 font-medium">{event.eligibility}</p>
                       </div>
                       <div>
-                        <p className="text-xs font-medium text-slate-500">Organizer</p>
-                        <p className="text-slate-900 mt-1 font-medium">
+                        <p className="font-mono text-xs surface-muted">Organizer</p>
+                        <p className="mt-1 font-semibold">
                           {event.organizer.organizerProfile?.organizationName ||
                             event.organizer.fullName}
                         </p>
                         {event.organizer.organizerProfile?.department ? (
-                          <p className="text-xs text-slate-500">
+                          <p className="text-xs surface-muted">
                             {event.organizer.organizerProfile.department}
                           </p>
                         ) : null}
@@ -237,18 +245,18 @@ export default function EventDetailsPage() {
                 </div>
 
                 {event.announcements && event.announcements.length > 0 ? (
-                  <div className="bg-white border border-slate-200/80 rounded-2xl p-6 shadow-xs">
-                    <h2 className="text-sm font-semibold text-slate-900">Announcements</h2>
-                    <div className="mt-4 divide-y divide-slate-100">
+                  <div className="surface-card p-6">
+                    <h2 className="font-mono text-xs font-semibold surface-muted">Announcements</h2>
+                    <div className="mt-4 divide-y divide-[var(--surface-rule-soft)]">
                       {event.announcements.map((ann) => (
                         <div key={ann.id} className="py-4 first:pt-0 last:pb-0">
                           <div className="flex items-center justify-between gap-2">
-                            <h3 className="text-sm font-semibold text-slate-900">{ann.title}</h3>
-                            <span className="text-xs text-slate-500 tabular-nums">
+                            <h3 className="text-sm font-bold">{ann.title}</h3>
+                            <span className="font-mono text-xs surface-muted tabular-nums">
                               {formatDateTime(ann.createdAt)}
                             </span>
                           </div>
-                          <p className="mt-1.5 text-sm text-slate-600">{ann.message}</p>
+                          <p className="mt-1.5 text-sm surface-muted">{ann.message}</p>
                         </div>
                       ))}
                     </div>
@@ -257,32 +265,32 @@ export default function EventDetailsPage() {
               </div>
 
               {/* Right Column: Registration Card */}
-              <aside className="lg:col-span-4 bg-white border border-slate-200/80 rounded-2xl p-6 space-y-5 lg:sticky lg:top-24 shadow-xs">
+              <aside className="col-span-4 sm:col-span-8 lg:col-span-4 surface-card p-6 space-y-5 lg:sticky lg:top-24">
                 <div>
-                  <h2 className="text-sm font-semibold text-slate-900">Details</h2>
-                  <div className="mt-4 space-y-3 text-sm text-slate-700">
+                  <h2 className="font-mono text-xs font-semibold surface-muted">Schedule & Venue</h2>
+                  <div className="mt-4 space-y-3 text-sm">
                     <div className="flex items-start gap-3">
-                      <Calendar className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                      <Calendar className="w-4 h-4 mt-0.5 shrink-0" />
                       <div>
-                        <p className="font-medium text-slate-900 tabular-nums">
+                        <p className="font-semibold font-mono tabular-nums">
                           {formatDateTime(event.startTime)}
                         </p>
-                        <p className="text-xs text-slate-500 tabular-nums">
+                        <p className="font-mono text-xs surface-muted tabular-nums">
                           Ends {formatDateTime(event.endTime)}
                         </p>
                       </div>
                     </div>
                     <div className="flex items-start gap-3">
-                      <MapPin className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                      <MapPin className="w-4 h-4 mt-0.5 shrink-0" />
                       <p>{event.venue}</p>
                     </div>
                     <div className="flex items-start gap-3">
-                      <Users className="w-4 h-4 text-indigo-600 mt-0.5 shrink-0" />
+                      <Users className="w-4 h-4 mt-0.5 shrink-0" />
                       <div>
-                        <p className="font-medium tabular-nums">
+                        <p className="font-semibold font-mono tabular-nums">
                           {event.registrationCount} / {event.capacity} seats
                         </p>
-                        <p className="text-xs text-slate-500 tabular-nums">
+                        <p className="font-mono text-xs surface-muted tabular-nums">
                           Closes {formatDateTime(event.registrationDeadline)}
                         </p>
                       </div>
@@ -290,17 +298,17 @@ export default function EventDetailsPage() {
                   </div>
                 </div>
 
-                <div className="pt-4 border-t border-slate-200 space-y-3">
+                <div className="pt-4 border-t border-[var(--surface-rule)] space-y-3">
                   {user && user.role !== 'STUDENT' ? (
-                    <div className="text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3">
-                      Signed in as <strong>{user.role}</strong>. Event registration is available for
+                    <div className="text-xs surface-muted bg-[#f3f2ed] border border-[var(--surface-rule-soft)] p-3">
+                      Signed in as <strong>{user.role}</strong>. Registration is enabled for
                       Student accounts.
                     </div>
                   ) : isRegistered ? (
                     <>
-                      <div className="bg-teal-50/80 border border-teal-200/70 rounded-xl p-3.5 text-sm text-teal-900">
-                        <p className="font-semibold">Registered</p>
-                        <p className="text-xs text-teal-800 mt-0.5 font-mono">
+                      <div className="bg-[#e9ff32] border border-[#101010] p-3.5 text-sm text-[#101010]">
+                        <p className="font-bold">Registered</p>
+                        <p className="text-xs mt-0.5 font-mono">
                           Ticket: {event.myRegistration?.ticket?.ticketCode}
                         </p>
                       </div>
@@ -308,7 +316,7 @@ export default function EventDetailsPage() {
                         type="button"
                         disabled={ticketLoading}
                         onClick={openTicketModal}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 transition-colors disabled:opacity-60"
+                        className="w-full raster-btn-primary px-4 py-2.5 text-sm disabled:opacity-60"
                       >
                         <QrCode className="w-4 h-4" />
                         <span>{ticketLoading ? 'Loading Ticket...' : 'View QR Ticket'}</span>
@@ -318,7 +326,7 @@ export default function EventDetailsPage() {
                           type="button"
                           disabled={actionLoading}
                           onClick={handleCancelRegistration}
-                          className="w-full px-4 py-2 text-sm font-medium text-rose-600 bg-white border border-rose-200 rounded-lg hover:bg-rose-50 transition-colors disabled:opacity-50"
+                          className="w-full raster-btn-secondary px-4 py-2 text-sm text-[#ff3d00] disabled:opacity-50"
                         >
                           {actionLoading ? 'Updating...' : 'Cancel Registration'}
                         </button>
@@ -328,10 +336,14 @@ export default function EventDetailsPage() {
                     <button
                       type="button"
                       disabled={
-                        actionLoading || isCancelled || deadlinePassed || isFull || event.eventStatus !== 'PUBLISHED'
+                        actionLoading ||
+                        isCancelled ||
+                        deadlinePassed ||
+                        isFull ||
+                        event.eventStatus !== 'PUBLISHED'
                       }
                       onClick={handleRegister}
-                      className="w-full px-4 py-3 text-sm font-semibold text-white bg-indigo-600 rounded-lg hover:bg-indigo-700 disabled:bg-slate-200 disabled:text-slate-500 transition-colors"
+                      className="w-full raster-btn-primary px-4 py-3 text-sm disabled:opacity-45"
                     >
                       {actionLoading
                         ? 'Reserving Seat...'
