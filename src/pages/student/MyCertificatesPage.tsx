@@ -42,10 +42,10 @@ export default function MyCertificatesPage() {
       breadcrumb="Student Workspace / Certificates"
       actions={
         <Link
-          to="/verify-certificate"
+          to="/usn"
           className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:text-indigo-900"
         >
-          <span>Verify a Certificate ID</span>
+          <span>Verify by USN</span>
           <ExternalLink className="w-4 h-4" />
         </Link>
       }
@@ -107,10 +107,10 @@ export default function MyCertificatesPage() {
 
                 <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
                   <Link
-                    to={`/verify-certificate?code=${cert.certificateCode}`}
+                    to={`/usn?code=${cert.certificateCode}`}
                     className="text-xs font-medium text-slate-600 hover:text-slate-900"
                   >
-                    Public Verification Link
+                    Public USN Verification
                   </Link>
                   <button
                     type="button"

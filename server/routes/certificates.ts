@@ -150,4 +150,106 @@ router.get('/verify/:certificateCode', async (req, res, next) => {
   }
 });
 
+// Public verification lookup by Certificate ID or Student USN (Roll No.)
+router.get('/lookup/:query', async (req, res, next) => {
+  try {
+    const rawQuery = String(req.params.query).trim();
+    if (!rawQuery) {
+      throw new AppError(400, 'QUERY_REQUIRED', 'Please enter a USN or certificate ID.');
+    }
+    const normalized = rawQuery.toUpperCase();
+
+    const includeShape = {
+      student: {
+        select: {
+          fullName: true,
+          studentProfile: { select: { universityId: true, department: true } },
+        },
+      },
+      event: {
+        select: {
+          id: true,
+          title: true,
+          startTime: true,
+          venue: true,
+          organizer: {
+            select: {
+              fullName: true,
+              organizerProfile: { select: { organizationName: true } },
+            },
+          },
+        },
+      },
+      attendance: { select: { checkedInAt: true } },
+    };
+
+    const byCode = await prisma.certificate.findUnique({
+      where: { certificateCode: normalized },
+      include: includeShape,
+    });
+
+    if (byCode) {
+      res.json({
+        success: true,
+        data: {
+          matchedBy: 'certificate',
+          query: rawQuery,
+          student: {
+            fullName: byCode.student.fullName,
+            universityId: byCode.student.studentProfile?.universityId || null,
+            department: byCode.student.studentProfile?.department || null,
+          },
+          certificates: [byCode],
+        },
+      });
+      return;
+    }
+
+    // Match Student USN (universityId) case-insensitively across SQLite/Postgres
+    const allStudentProfiles = await prisma.studentProfile.findMany({
+      where: { universityId: { not: null } },
+      select: {
+        userId: true,
+        universityId: true,
+        department: true,
+        user: { select: { fullName: true } },
+      },
+    });
+
+    const profile = allStudentProfiles.find(
+      (p) => p.universityId?.trim().toUpperCase() === normalized
+    );
+
+    if (!profile) {
+      throw new AppError(
+        404,
+        'USN_OR_CERTIFICATE_NOT_FOUND',
+        'No student USN (roll no.) or certificate matches this query.'
+      );
+    }
+
+    const certificates = await prisma.certificate.findMany({
+      where: { studentId: profile.userId },
+      orderBy: { issuedAt: 'desc' },
+      include: includeShape,
+    });
+
+    res.json({
+      success: true,
+      data: {
+        matchedBy: 'usn',
+        query: rawQuery,
+        student: {
+          fullName: profile.user.fullName,
+          universityId: profile.universityId,
+          department: profile.department,
+        },
+        certificates,
+      },
+    });
+  } catch (err) {
+    next(err);
+  }
+});
+
 export default router;

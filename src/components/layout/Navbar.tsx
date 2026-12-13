@@ -20,7 +20,8 @@ export function Navbar() {
   const isEventsActive =
     (location.pathname === '/events' || location.pathname.startsWith('/events/')) &&
     !isCalendarActive;
-  const isVerifyActive = location.pathname === '/verify-certificate';
+  const isVerifyActive =
+    location.pathname === '/usn' || location.pathname === '/verify-certificate';
 
   const handleSectionClick = (sectionId: string) => {
     setMobileOpen(false);
@@ -36,7 +37,7 @@ export function Navbar() {
     if (to === '/events') return isEventsActive;
     if (to === '/events?view=calendar') return isCalendarActive;
     if (to === '/#categories') return isLanding && location.hash === '#categories';
-    if (to === '/verify-certificate') return isVerifyActive;
+    if (to === '/usn' || to === '/verify-certificate') return isVerifyActive;
     return false;
   };
 

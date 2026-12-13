@@ -286,10 +286,10 @@ export default function LandingPage() {
                     <ArrowRight className="w-4 h-4" />
                   </Link>
                   <Link
-                    to="/verify-certificate"
+                    to="/usn"
                     className="raster-btn-secondary px-4 py-2.5 text-sm"
                   >
-                    Verify Certificate
+                    USN
                   </Link>
                 </div>
               </div>
@@ -321,8 +321,8 @@ export default function LandingPage() {
             <Link to="/events?view=calendar" className="hover:text-[#e9ff32] step-transition">
               Calendar
             </Link>
-            <Link to="/verify-certificate" className="hover:text-[#e9ff32] step-transition">
-              Verify Certificate
+            <Link to="/usn" className="hover:text-[#e9ff32] step-transition">
+              USN
             </Link>
             <Link to="/login" className="hover:text-[#e9ff32] step-transition">
               Sign In

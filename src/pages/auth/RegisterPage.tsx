@@ -153,12 +153,12 @@ export default function RegisterPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                   <label className="block text-sm font-medium mb-1.5">
-                    University ID (Optional)
+                    USN / Roll No. (Optional)
                   </label>
                   <input
                     type="text"
                     {...register('universityId')}
-                    placeholder="STU-2026-2041"
+                    placeholder="1BM22CS042"
                     className="raster-input w-full px-3.5 py-2.5 text-sm"
                   />
                 </div>

@@ -12,7 +12,7 @@ export const SITE_DATA = {
     { label: 'Events', to: '/events' },
     { label: 'Calendar', to: '/events?view=calendar' },
     { label: 'Categories', to: '/#categories' },
-    { label: 'Verify Certificate', to: '/verify-certificate' },
+    { label: 'USN', to: '/usn' },
   ],
   tracks: [
     { code: 'TRK-01', label: 'Technology & Hackathons', accent: '#0047ff' },

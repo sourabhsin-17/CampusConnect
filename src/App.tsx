@@ -41,6 +41,7 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/usn" element={<CertificateVerifyPage />} />
           <Route path="/verify-certificate" element={<CertificateVerifyPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
