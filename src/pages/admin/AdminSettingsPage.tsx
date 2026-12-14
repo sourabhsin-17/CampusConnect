@@ -73,34 +73,36 @@ export default function AdminSettingsPage() {
         ) : null}
 
         {loading ? (
-          <div className="bg-white border border-slate-200 rounded-xl h-64 animate-pulse" />
+          <div className="surface-card h-64 animate-pulse" />
         ) : (
           <form
             onSubmit={handleSave}
-            className="bg-white border border-slate-200 rounded-xl p-6 space-y-5"
+            className="surface-card p-6 space-y-5"
           >
             {settings.map((setting) => (
               <div key={setting.id}>
-                <label className="block text-sm font-semibold text-slate-900">
+                <label className="block text-sm font-semibold text-slate-900 dark:text-slate-100">
                   {setting.key.replace(/_/g, ' ')}
                 </label>
                 {setting.description ? (
-                  <p className="text-xs text-slate-500 mt-0.5 mb-2">{setting.description}</p>
+                  <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 mb-2">
+                    {setting.description}
+                  </p>
                 ) : null}
                 <input
                   type="text"
                   value={setting.value}
                   onChange={(e) => updateValue(setting.key, e.target.value)}
-                  className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2 text-sm"
                 />
               </div>
             ))}
 
-            <div className="pt-4 border-t border-slate-200 flex justify-end">
+            <div className="pt-4 border-t border-[var(--surface-rule-soft)] flex justify-end">
               <button
                 type="submit"
                 disabled={saving}
-                className="px-5 py-2 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50"
+                className="raster-btn-primary px-5 py-2 text-sm disabled:opacity-50"
               >
                 {saving ? 'Saving...' : 'Save Platform Settings'}
               </button>

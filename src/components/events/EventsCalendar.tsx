@@ -92,7 +92,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
               type="button"
               onClick={goPrevMonth}
               aria-label="Previous month"
-              className="p-1.5 text-[var(--surface-fg)] hover:bg-[#e9ff32] step-transition"
+              className="p-1.5 text-[var(--surface-fg)] hover:bg-[#dff044] hover:text-[#101318] step-transition"
             >
               <ChevronLeft className="w-4 h-4" />
             </button>
@@ -100,7 +100,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
               type="button"
               onClick={goNextMonth}
               aria-label="Next month"
-              className="p-1.5 text-[var(--surface-fg)] hover:bg-[#e9ff32] border-l border-[var(--surface-rule)] step-transition"
+              className="p-1.5 text-[var(--surface-fg)] hover:bg-[#dff044] hover:text-[#101318] border-l border-[var(--surface-rule)] step-transition"
             >
               <ChevronRight className="w-4 h-4" />
             </button>
@@ -110,11 +110,11 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
 
       {/* Desktop Monthly Calendar Grid */}
       <div className="hidden md:block">
-        <div className="grid grid-cols-7 border-b border-[var(--surface-rule)] bg-[#dce2ec]">
+        <div className="grid grid-cols-7 border-b border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d]">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="px-3 py-2 text-xs font-mono font-semibold text-[#101318] text-center border-r last:border-r-0 border-[var(--surface-rule-soft)]"
+              className="px-3 py-2 text-xs font-mono font-semibold text-[#101318] dark:text-[#ebeef4] text-center border-r last:border-r-0 border-[var(--surface-rule-soft)]"
             >
               {day}
             </div>
@@ -131,7 +131,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
               return (
                 <div
                   key={`empty-${idx}`}
-                  className={`min-h-[118px] bg-[#cfd7e3] border-b border-[var(--surface-rule-soft)] ${
+                  className={`min-h-[118px] bg-[#cfd7e3] dark:bg-[#11141a] border-b border-[var(--surface-rule-soft)] ${
                     !isLastCol ? 'border-r' : ''
                   }`}
                 />
@@ -147,12 +147,18 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                 key={key}
                 className={`min-h-[118px] p-2 flex flex-col gap-1.5 border-b border-[var(--surface-rule-soft)] ${
                   !isLastCol ? 'border-r' : ''
-                } ${isToday ? 'bg-[#dff044]/40' : 'bg-[#eef2f8]'}`}
+                } ${
+                  isToday
+                    ? 'bg-[#dff044]/40 dark:bg-[#dff044]/15'
+                    : 'bg-[#eef2f8] dark:bg-[#1b2029]'
+                }`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`inline-flex items-center justify-center w-6 h-6 text-xs font-mono font-bold tabular-nums ${
-                      isToday ? 'bg-[#14171d] text-[#dff044]' : 'text-[#101318]'
+                      isToday
+                        ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318]'
+                        : 'text-[#101318] dark:text-[#ebeef4]'
                     }`}
                   >
                     {String(dayNumber).padStart(2, '0')}
@@ -168,7 +174,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                       <Link
                         key={ev.id}
                         to={`/events/${ev.id}`}
-                        className="block border border-[#1d222b] bg-[#dde3ec] hover:bg-[#dff044] px-2 py-1.5 step-transition"
+                        className="block border border-[#1d222b] dark:border-white/25 bg-[#dde3ec] dark:bg-[#232936] hover:bg-[#dff044] hover:text-[#101318] dark:hover:bg-[#dff044] dark:hover:text-[#101318] px-2 py-1.5 step-transition group"
                       >
                         <div className="flex items-center gap-1.5">
                           <span
@@ -176,9 +182,11 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                             style={{ backgroundColor: trackColor }}
                             aria-hidden="true"
                           />
-                          <p className="text-[11px] font-bold text-[#101318] truncate">{ev.title}</p>
+                          <p className="text-[11px] font-bold text-[#101318] dark:text-[#ebeef4] group-hover:text-[#101318] truncate">
+                            {ev.title}
+                          </p>
                         </div>
-                        <p className="text-[10px] font-mono text-[#424a57] truncate tabular-nums mt-0.5">
+                        <p className="text-[10px] font-mono text-[#424a57] dark:text-[#a4acb9] group-hover:text-[#101318] truncate tabular-nums mt-0.5">
                           {formatShortTime(ev.startTime)} · {orgName}
                         </p>
                       </Link>
@@ -206,25 +214,25 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
               <Link
                 key={ev.id}
                 to={`/events/${ev.id}`}
-                className="flex items-center justify-between gap-4 p-4 hover:bg-[#e9ff32]/40 step-transition"
+                className="flex items-center justify-between gap-4 p-4 hover:bg-[#dff044]/25 step-transition"
               >
                 <div className="flex items-center gap-3 min-w-0">
-                  <div className="w-11 h-11 border border-[#101010] bg-[#e9ff32] flex flex-col items-center justify-center shrink-0">
-                    <span className="text-[10px] font-mono font-bold text-[#101010]">
+                  <div className="w-11 h-11 border border-[#101318] bg-[#dff044] flex flex-col items-center justify-center shrink-0">
+                    <span className="text-[10px] font-mono font-bold text-[#101318]">
                       {d.toLocaleDateString('en-US', { month: 'short' })}
                     </span>
-                    <span className="text-sm font-mono font-bold text-[#101010] tabular-nums leading-none">
+                    <span className="text-sm font-mono font-bold text-[#101318] tabular-nums leading-none">
                       {String(d.getDate()).padStart(2, '0')}
                     </span>
                   </div>
                   <div className="min-w-0">
-                    <p className="text-sm font-bold text-[#101010] truncate">{ev.title}</p>
-                    <p className="text-xs font-mono text-[#52514b] truncate tabular-nums">
+                    <p className="text-sm font-bold text-[var(--surface-fg)] truncate">{ev.title}</p>
+                    <p className="text-xs font-mono surface-muted truncate tabular-nums">
                       {formatShortTime(ev.startTime)} · {orgName}
                     </p>
                   </div>
                 </div>
-                <span className="text-xs font-semibold text-[#101010] underline underline-offset-4 shrink-0">
+                <span className="text-xs font-semibold text-[var(--surface-fg)] underline underline-offset-4 shrink-0">
                   View
                 </span>
               </Link>

@@ -16,8 +16,8 @@ export function ProtectedRoute({
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-slate-50 flex items-center justify-center">
-        <div className="text-sm text-slate-500">Verifying session...</div>
+      <div data-surface="paper" className="surface-section min-h-screen flex items-center justify-center">
+        <div className="font-mono text-sm surface-muted">Verifying session...</div>
       </div>
     );
   }

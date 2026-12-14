@@ -36,12 +36,12 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50 flex flex-col">
+    <div data-surface="paper" className="surface-section min-h-screen flex flex-col">
       <Navbar />
       <main className="flex-1 flex items-center justify-center px-4 py-12">
-        <div className="w-full max-w-md bg-white border border-slate-200 rounded-xl p-8">
-          <h1 className="font-display text-2xl font-bold text-slate-900">Reset your password</h1>
-          <p className="text-sm text-slate-600 mt-1.5">
+        <div className="w-full max-w-md surface-card p-8">
+          <h1 className="font-display text-2xl font-extrabold tracking-tight">Reset your password</h1>
+          <p className="text-sm surface-muted mt-1.5">
             Enter your university email address to generate a password reset link.
           </p>
 
@@ -55,12 +55,12 @@ export default function ForgotPasswordPage() {
             <div className="mt-5 space-y-3">
               <FeedbackBanner type="success" message={responseInfo.message} />
               {responseInfo.devResetPath ? (
-                <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 text-xs text-amber-900 space-y-2">
+                <div className="bg-[#dff044]/35 border border-[var(--surface-rule)] p-4 text-xs space-y-2">
                   <p className="font-semibold">Local Development Reset Workflow</p>
-                  <p>{responseInfo.devModeNotice}</p>
+                  <p className="surface-muted">{responseInfo.devModeNotice}</p>
                   <Link
                     to={responseInfo.devResetPath}
-                    className="inline-block font-semibold text-indigo-700 underline"
+                    className="inline-block font-semibold underline underline-offset-4"
                   >
                     Open Password Reset Form →
                   </Link>
@@ -71,7 +71,7 @@ export default function ForgotPasswordPage() {
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium mb-1.5">
                 Email Address
               </label>
               <input
@@ -80,21 +80,21 @@ export default function ForgotPasswordPage() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="name@campus.edu"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
               />
             </div>
 
             <button
               type="submit"
               disabled={submitting}
-              className="w-full py-2.5 px-4 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50"
+              className="w-full raster-btn-primary py-2.5 px-4 text-sm disabled:opacity-50"
             >
               {submitting ? 'Generating Reset Link...' : 'Request Password Reset'}
             </button>
           </form>
 
-          <p className="mt-6 text-center text-sm text-slate-600">
-            <Link to="/login" className="font-medium text-indigo-700 hover:text-indigo-900">
+          <p className="mt-6 text-center text-sm surface-muted">
+            <Link to="/login" className="font-semibold text-[var(--surface-fg)] underline underline-offset-4">
               Back to sign in
             </Link>
           </p>

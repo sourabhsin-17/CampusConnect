@@ -3,11 +3,11 @@ import { AlertCircle, CheckCircle2, Clock, XCircle } from 'lucide-react';
 type StatusVariant = 'success' | 'warning' | 'danger' | 'neutral' | 'info';
 
 const VARIANT_CLASSES: Record<StatusVariant, string> = {
-  success: 'text-[#008253]',
-  warning: 'text-[#9a5b00]',
-  danger: 'text-[#ff3d00]',
-  info: 'text-[#0047ff]',
-  neutral: 'text-[#52514b]',
+  success: 'text-[#007a4d] dark:text-[#4ade80]',
+  warning: 'text-[#9a5b00] dark:text-[#fbbf24]',
+  danger: 'text-[#e03a00] dark:text-[#ff7854]',
+  info: 'text-[#0047ff] dark:text-[#7aa7ff]',
+  neutral: 'text-[#424a57] dark:text-[#a4acb9]',
 };
 
 export function StatusText({

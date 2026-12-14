@@ -69,21 +69,21 @@ export default function AdminReportsPage() {
 
         {summary ? (
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-slate-500">Confirmed Registrations</p>
-              <p className="mt-1.5 font-display text-3xl font-bold text-slate-900 tabular-nums">
+            <div className="surface-card p-5">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Confirmed Registrations</p>
+              <p className="mt-1.5 font-display text-3xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {summary.totalRegistrations}
               </p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-slate-500">Verified Check-Ins</p>
-              <p className="mt-1.5 font-display text-3xl font-bold text-slate-900 tabular-nums">
+            <div className="surface-card p-5">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Verified Check-Ins</p>
+              <p className="mt-1.5 font-display text-3xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {summary.totalAttendances}
               </p>
             </div>
-            <div className="bg-white border border-slate-200 rounded-xl p-5">
-              <p className="text-xs text-slate-500">Issued Certificates</p>
-              <p className="mt-1.5 font-display text-3xl font-bold text-slate-900 tabular-nums">
+            <div className="surface-card p-5">
+              <p className="text-xs text-slate-500 dark:text-slate-400">Issued Certificates</p>
+              <p className="mt-1.5 font-display text-3xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {summary.totalCertificates}
               </p>
             </div>
@@ -94,18 +94,22 @@ export default function AdminReportsPage() {
           {reportCards.map((card) => (
             <div
               key={card.type}
-              className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
+              className="surface-card p-6 flex flex-col justify-between"
             >
               <div>
-                <h2 className="text-base font-semibold text-slate-900">{card.title}</h2>
-                <p className="mt-1.5 text-sm text-slate-600">{card.description}</p>
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                  {card.title}
+                </h2>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-slate-300">
+                  {card.description}
+                </p>
               </div>
               <div className="mt-5">
                 <button
                   type="button"
                   disabled={downloading === card.type}
                   onClick={() => exportReport(card.type)}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50 transition-colors"
+                  className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
                 >
                   <Download className="w-4 h-4" />
                   <span>{downloading === card.type ? 'Exporting...' : 'Download CSV'}</span>

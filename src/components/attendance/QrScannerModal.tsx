@@ -186,7 +186,7 @@ export function QrScannerModal({
             <button
               type="button"
               onClick={startCamera}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors"
+              className="raster-btn-primary px-4 py-2 text-sm"
             >
               <Camera className="w-4 h-4" />
               <span>Start Camera Scanner</span>
@@ -195,13 +195,13 @@ export function QrScannerModal({
             <button
               type="button"
               onClick={stopCamera}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-slate-100 rounded-lg hover:bg-slate-200 transition-colors"
+              className="raster-btn-secondary px-4 py-2 text-sm"
             >
               <span>Stop Camera</span>
             </button>
           )}
 
-          <label className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 cursor-pointer transition-colors">
+          <label className="raster-btn-secondary px-4 py-2 text-sm cursor-pointer">
             <Upload className="w-4 h-4" />
             <span>Scan QR Image</span>
             <input type="file" accept="image/*" onChange={handleImageUpload} className="hidden" />
@@ -209,7 +209,7 @@ export function QrScannerModal({
         </div>
 
         {cameraActive ? (
-          <div className="relative rounded-xl overflow-hidden border border-slate-200 bg-slate-950 aspect-video">
+          <div className="relative overflow-hidden border border-[var(--surface-rule)] bg-slate-950 aspect-video">
             <video ref={videoRef} className="w-full h-full object-cover" muted playsInline />
             <canvas ref={canvasRef} className="hidden" />
           </div>
@@ -220,9 +220,9 @@ export function QrScannerModal({
             e.preventDefault();
             verifyTicketPayload(manualInput);
           }}
-          className="space-y-2.5 pt-2 border-t border-slate-200"
+          className="space-y-2.5 pt-2 border-t border-[var(--surface-rule-soft)]"
         >
-          <label className="block text-sm font-medium text-slate-700">
+          <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
             Ticket Code or Scanned QR Payload
           </label>
           <div className="flex gap-2">
@@ -231,12 +231,12 @@ export function QrScannerModal({
               value={manualInput}
               onChange={(e) => setManualInput(e.target.value)}
               placeholder="e.g. CC-A1B2-C3D4 or CC1:..."
-              className="flex-1 px-3.5 py-2 text-sm font-mono border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input flex-1 px-3.5 py-2 text-sm font-mono"
             />
             <button
               type="submit"
               disabled={submitting || !manualInput.trim()}
-              className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50 transition-colors whitespace-nowrap"
+              className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
             >
               <QrCode className="w-4 h-4" />
               <span>{submitting ? 'Verifying...' : 'Verify'}</span>
@@ -246,21 +246,21 @@ export function QrScannerModal({
 
         {result ? (
           <div
-            className={`rounded-lg border p-4 flex items-start gap-3 ${
+            className={`border p-4 flex items-start gap-3 ${
               result.ok
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
-                : 'bg-red-50 border-red-200 text-red-900'
+                ? 'bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700/60 text-emerald-900 dark:text-emerald-200'
+                : 'bg-red-50 dark:bg-red-950/50 border-red-300 dark:border-red-700/60 text-red-900 dark:text-red-200'
             }`}
           >
             {result.ok ? (
-              <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0 mt-0.5" />
+              <CheckCircle2 className="w-5 h-5 text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5" />
             ) : (
-              <XCircle className="w-5 h-5 text-red-600 shrink-0 mt-0.5" />
+              <XCircle className="w-5 h-5 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
             )}
             <div className="text-sm">
               <p className="font-medium">{result.message}</p>
               {result.certificateCode ? (
-                <p className="text-xs mt-1 text-emerald-800 font-mono">
+                <p className="text-xs mt-1 text-emerald-800 dark:text-emerald-300 font-mono">
                   Issued Certificate: {result.certificateCode}
                 </p>
               ) : null}

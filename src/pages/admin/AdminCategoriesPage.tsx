@@ -106,7 +106,7 @@ export default function AdminCategoriesPage() {
         <button
           type="button"
           onClick={openCreate}
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors"
+          className="raster-btn-primary px-4 py-2 text-sm"
         >
           <PlusCircle className="w-4 h-4" />
           <span>Add Category</span>
@@ -122,37 +122,40 @@ export default function AdminCategoriesPage() {
           />
         ) : null}
 
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="surface-card overflow-hidden">
           {loading ? (
             <div className="h-48 animate-pulse" />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <tr className="border-b border-[var(--surface-rule)] bg-[#e1e7f0] dark:bg-[#14171d] text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <th className="py-3 px-4">Category</th>
                     <th className="py-3 px-4">Description</th>
                     <th className="py-3 px-4 text-right">Events</th>
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[var(--surface-rule-soft)] text-sm">
                   {categories.map((cat) => (
-                    <tr key={cat.id} className="hover:bg-slate-50/50">
-                      <td className="py-3.5 px-4 font-semibold text-slate-900 whitespace-nowrap">
+                    <tr
+                      key={cat.id}
+                      className="hover:bg-[#e5eaf3] dark:hover:bg-[#232936] step-transition"
+                    >
+                      <td className="py-3.5 px-4 font-semibold text-slate-900 dark:text-slate-100 whitespace-nowrap">
                         {cat.name}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600 max-w-md">
+                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 max-w-md">
                         {cat.description || '—'}
                       </td>
-                      <td className="py-3.5 px-4 text-right text-xs tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right text-xs tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {cat.totalEventCount ?? 0} total
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-3">
                         <button
                           type="button"
                           onClick={() => openEdit(cat)}
-                          className="inline-flex items-center gap-1 text-xs font-medium text-indigo-700 hover:text-indigo-900"
+                          className="inline-flex items-center gap-1 text-xs font-medium text-[#0047ff] dark:text-[#dff044] hover:underline"
                         >
                           <Edit2 className="w-3.5 h-3.5" />
                           <span>Edit</span>
@@ -162,14 +165,14 @@ export default function AdminCategoriesPage() {
                             <button
                               type="button"
                               onClick={() => handleDelete(cat)}
-                              className="text-xs font-semibold text-red-700 hover:text-red-900"
+                              className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline"
                             >
                               Confirm Delete
                             </button>
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="text-xs text-slate-500 hover:text-slate-700"
+                              className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                             >
                               Cancel
                             </button>
@@ -178,7 +181,7 @@ export default function AdminCategoriesPage() {
                           <button
                             type="button"
                             onClick={() => setConfirmDeleteId(cat.id)}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-red-700 hover:text-red-900"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-red-700 dark:text-red-400 hover:underline"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                             <span>Delete</span>
@@ -201,36 +204,40 @@ export default function AdminCategoriesPage() {
       >
         <form onSubmit={handleSave} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Name</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Name
+            </label>
             <input
               type="text"
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full px-3.5 py-2 text-sm"
             />
           </div>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Description
+            </label>
             <textarea
               rows={3}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full px-3.5 py-2 text-sm"
             />
           </div>
           <div className="flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setModalOpen(false)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+              className="raster-btn-secondary px-4 py-2 text-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50"
+              className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
             >
               {saving ? 'Saving...' : 'Save Category'}
             </button>

@@ -85,30 +85,34 @@ export default function SettingsPage() {
 
         <form
           onSubmit={handleSavePrefs}
-          className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="surface-card p-6 space-y-4"
         >
-          <h2 className="text-base font-semibold text-slate-900">Notification Preferences</h2>
-          <label className="flex items-start gap-3 text-sm text-slate-700">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            Notification Preferences
+          </h2>
+          <label className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"
               checked={notifyInApp}
               onChange={(e) => setNotifyInApp(e.target.checked)}
-              className="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
+              className="mt-1 w-4 h-4 border-slate-400 dark:border-slate-600 accent-[#0047ff] dark:accent-[#dff044]"
             />
             <span>
-              <strong className="block text-slate-900">In-App Notifications</strong>
+              <strong className="block text-slate-900 dark:text-slate-100">
+                In-App Notifications
+              </strong>
               Receive real-time alerts for registrations, organizer updates, and certificate availability.
             </span>
           </label>
-          <label className="flex items-start gap-3 text-sm text-slate-700">
+          <label className="flex items-start gap-3 text-sm text-slate-700 dark:text-slate-300">
             <input
               type="checkbox"
               checked={notifyEmail}
               onChange={(e) => setNotifyEmail(e.target.checked)}
-              className="mt-1 w-4 h-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
+              className="mt-1 w-4 h-4 border-slate-400 dark:border-slate-600 accent-[#0047ff] dark:accent-[#dff044]"
             />
             <span>
-              <strong className="block text-slate-900">Email Digests</strong>
+              <strong className="block text-slate-900 dark:text-slate-100">Email Digests</strong>
               Opt in to email event reminders when external SMTP delivery is configured.
             </span>
           </label>
@@ -116,7 +120,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={savingPrefs}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50"
+              className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
             >
               {savingPrefs ? 'Saving...' : 'Save Preferences'}
             </button>
@@ -125,11 +129,13 @@ export default function SettingsPage() {
 
         <form
           onSubmit={handleChangePassword}
-          className="bg-white border border-slate-200 rounded-xl p-6 space-y-4"
+          className="surface-card p-6 space-y-4"
         >
-          <h2 className="text-base font-semibold text-slate-900">Change Password</h2>
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+            Change Password
+          </h2>
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Current Password
             </label>
             <input
@@ -137,12 +143,12 @@ export default function SettingsPage() {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full px-3.5 py-2 text-sm"
             />
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 New Password
               </label>
               <input
@@ -150,11 +156,11 @@ export default function SettingsPage() {
                 required
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2 text-sm"
               />
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Confirm New Password
               </label>
               <input
@@ -162,7 +168,7 @@ export default function SettingsPage() {
                 required
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2 text-sm"
               />
             </div>
           </div>
@@ -170,7 +176,7 @@ export default function SettingsPage() {
             <button
               type="submit"
               disabled={savingPwd}
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50"
+              className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
             >
               {savingPwd ? 'Updating...' : 'Update Password'}
             </button>

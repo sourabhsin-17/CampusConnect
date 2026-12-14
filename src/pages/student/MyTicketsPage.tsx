@@ -25,13 +25,13 @@ export default function MyTicketsPage() {
   return (
     <DashboardLayout title="Digital Event Tickets" breadcrumb="Student Workspace / Tickets">
       {error ? (
-        <div className="bg-red-50 border border-red-200 rounded-xl p-5 text-sm text-red-800">
+        <div className="bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-700/60 p-5 text-sm text-red-800 dark:text-red-200">
           {error}
         </div>
       ) : loading ? (
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {[1, 2, 3].map((n) => (
-            <div key={n} className="h-64 bg-white border border-slate-200 rounded-xl animate-pulse" />
+            <div key={n} className="h-64 surface-card animate-pulse" />
           ))}
         </div>
       ) : tickets.length === 0 ? (
@@ -40,10 +40,7 @@ export default function MyTicketsPage() {
           title="No digital tickets yet"
           description="Register for any approved campus event to automatically receive a scannable QR pass."
           action={
-            <Link
-              to="/events"
-              className="px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800"
-            >
+            <Link to="/events" className="raster-btn-primary px-4 py-2 text-sm">
               Explore Events
             </Link>
           }
@@ -53,11 +50,11 @@ export default function MyTicketsPage() {
           {tickets.map((ticket) => (
             <div
               key={ticket.id}
-              className="bg-white border border-slate-200 rounded-xl p-5 flex flex-col justify-between"
+              className="surface-card p-5 flex flex-col justify-between"
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-mono text-xs font-semibold text-indigo-700">
+                  <span className="font-mono text-xs font-semibold text-[#0047ff] dark:text-[#dff044]">
                     {ticket.ticketCode}
                   </span>
                   <StatusText
@@ -78,16 +75,18 @@ export default function MyTicketsPage() {
                   />
                 </div>
 
-                <h3 className="mt-2.5 text-base font-semibold text-slate-900">
+                <h3 className="mt-2.5 text-base font-semibold text-slate-900 dark:text-slate-100">
                   {ticket.event?.title}
                 </h3>
-                <p className="mt-1 text-xs text-slate-600 tabular-nums">
+                <p className="mt-1 text-xs text-slate-600 dark:text-slate-300 tabular-nums">
                   {ticket.event?.startTime ? formatDateTime(ticket.event.startTime) : ''}
                 </p>
-                <p className="text-xs text-slate-500 mt-0.5">{ticket.event?.venue}</p>
+                <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  {ticket.event?.venue}
+                </p>
 
                 {ticket.qrDataUrl ? (
-                  <div className="mt-4 py-3 bg-slate-50 border border-slate-200 rounded-lg flex justify-center">
+                  <div className="mt-4 py-3 bg-[#f4f6fa] border border-[var(--surface-rule-soft)] flex justify-center">
                     <img
                       src={ticket.qrDataUrl}
                       alt={`QR pass ${ticket.ticketCode}`}
@@ -100,7 +99,7 @@ export default function MyTicketsPage() {
               <button
                 type="button"
                 onClick={() => setSelectedTicket(ticket)}
-                className="mt-4 w-full py-2 px-4 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors"
+                className="mt-4 w-full raster-btn-primary py-2 px-4 text-sm"
               >
                 Open Full Pass & Print
               </button>

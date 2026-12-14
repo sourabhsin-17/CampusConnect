@@ -300,7 +300,7 @@ export default function EventDetailsPage() {
 
                 <div className="pt-4 border-t border-[var(--surface-rule)] space-y-3">
                   {user && user.role !== 'STUDENT' ? (
-                    <div className="text-xs surface-muted bg-[#f3f2ed] border border-[var(--surface-rule-soft)] p-3">
+                    <div className="text-xs surface-muted bg-[#dce2ec] dark:bg-[#14171d] border border-[var(--surface-rule-soft)] p-3">
                       Signed in as <strong>{user.role}</strong>. Registration is enabled for
                       Student accounts.
                     </div>

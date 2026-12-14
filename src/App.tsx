@@ -3,6 +3,7 @@ import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { CursorTrailCanvas } from './components/raster/CursorTrailCanvas';
 import { RouteWipeCanvas } from './components/raster/RouteWipeCanvas';
 import { AuthProvider } from './context/AuthContext';
+import { ThemeProvider } from './context/ThemeContext';
 import EventDetailsPage from './pages/EventDetailsPage';
 import EventsPage from './pages/EventsPage';
 import LandingPage from './pages/LandingPage';
@@ -32,11 +33,12 @@ import StudentDashboard from './pages/student/StudentDashboard';
 
 export default function App() {
   return (
-    <AuthProvider>
-      <BrowserRouter>
-        <CursorTrailCanvas />
-        <RouteWipeCanvas />
-        <Routes>
+    <ThemeProvider>
+      <AuthProvider>
+        <BrowserRouter>
+          <CursorTrailCanvas />
+          <RouteWipeCanvas />
+          <Routes>
           {/* Public Routes */}
           <Route path="/" element={<LandingPage />} />
           <Route path="/events" element={<EventsPage />} />
@@ -210,7 +212,8 @@ export default function App() {
 
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </BrowserRouter>
-    </AuthProvider>
+        </BrowserRouter>
+      </AuthProvider>
+    </ThemeProvider>
   );
 }

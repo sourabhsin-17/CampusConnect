@@ -22,7 +22,12 @@ export function EventCard({ event }: { event: EventItem }) {
 
       <div className="p-5 flex-1 flex flex-col">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs font-mono">
-          <span className="font-semibold" style={{ color: trackColor }}>
+          <span
+            className="w-2 h-2 shrink-0"
+            style={{ backgroundColor: trackColor }}
+            aria-hidden="true"
+          />
+          <span className="font-semibold text-[var(--surface-fg)]">
             {event.category.name}
           </span>
           <span className="surface-muted" aria-hidden="true">

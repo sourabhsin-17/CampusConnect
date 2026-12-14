@@ -100,10 +100,7 @@ export default function OrganizerEventsPage() {
       title="Manage Events"
       breadcrumb="Organizer Workspace / Events"
       actions={
-        <Link
-          to="/organizer/events/new"
-          className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 transition-colors whitespace-nowrap"
-        >
+        <Link to="/organizer/events/new" className="raster-btn-primary px-4 py-2 text-sm">
           <PlusCircle className="w-4 h-4" />
           <span>New Event</span>
         </Link>
@@ -119,27 +116,24 @@ export default function OrganizerEventsPage() {
         ) : null}
 
         {loading ? (
-          <div className="bg-white border border-slate-200 rounded-xl h-64 animate-pulse" />
+          <div className="surface-card h-64 animate-pulse" />
         ) : events.length === 0 ? (
           <EmptyState
             icon={CalendarDays}
             title="No events created yet"
             description="Create your first campus event proposal and submit it for administrator approval."
             action={
-              <Link
-                to="/organizer/events/new"
-                className="px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800"
-              >
+              <Link to="/organizer/events/new" className="raster-btn-primary px-4 py-2 text-sm">
                 Create Event
               </Link>
             }
           />
         ) : (
-          <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+          <div className="surface-card overflow-hidden">
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <tr className="border-b border-[var(--surface-rule)] bg-[#e1e7f0] dark:bg-[#14171d] text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <th className="py-3 px-4">Event</th>
                     <th className="py-3 px-4">Schedule</th>
                     <th className="py-3 px-4">Approval</th>
@@ -148,21 +142,26 @@ export default function OrganizerEventsPage() {
                     <th className="py-3 px-4 text-right">Actions</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[var(--surface-rule-soft)] text-sm">
                   {events.map((ev) => (
-                    <tr key={ev.id} className="hover:bg-slate-50/50">
+                    <tr
+                      key={ev.id}
+                      className="hover:bg-[#e5eaf3] dark:hover:bg-[#232936] step-transition"
+                    >
                       <td className="py-3.5 px-4 max-w-xs">
-                        <p className="font-semibold text-slate-900">{ev.title}</p>
-                        <p className="text-xs text-slate-500 mt-0.5 truncate">
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                          {ev.title}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 truncate">
                           {ev.category.name} · {ev.venue}
                         </p>
                         {ev.rejectionReason ? (
-                          <p className="text-xs text-red-700 mt-1">
+                          <p className="text-xs text-red-700 dark:text-red-400 mt-1">
                             Review note: {ev.rejectionReason}
                           </p>
                         ) : null}
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600 tabular-nums whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300 tabular-nums whitespace-nowrap">
                         {formatDateTime(ev.startTime)}
                       </td>
                       <td className="py-3.5 px-4">
@@ -192,7 +191,7 @@ export default function OrganizerEventsPage() {
                           label={ev.eventStatus}
                         />
                       </td>
-                      <td className="py-3.5 px-4 text-right text-xs tabular-nums text-slate-700 whitespace-nowrap">
+                      <td className="py-3.5 px-4 text-right text-xs tabular-nums text-slate-700 dark:text-slate-300 whitespace-nowrap">
                         {ev.registrationCount}/{ev.capacity} ({ev.attendanceCount ?? 0} in)
                       </td>
                       <td className="py-3.5 px-4 text-right whitespace-nowrap">
@@ -200,7 +199,7 @@ export default function OrganizerEventsPage() {
                           <Link
                             to={`/organizer/events/${ev.id}/participants`}
                             title="Participants & Attendance"
-                            className="inline-flex items-center gap-1 text-xs font-semibold text-indigo-700 hover:text-indigo-900"
+                            className="inline-flex items-center gap-1 text-xs font-semibold text-[#0047ff] dark:text-[#dff044] hover:underline"
                           >
                             <Users className="w-3.5 h-3.5" />
                             <span>Participants</span>
@@ -208,7 +207,7 @@ export default function OrganizerEventsPage() {
 
                           <Link
                             to={`/organizer/events/${ev.id}/edit`}
-                            className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 hover:text-slate-900"
+                            className="inline-flex items-center gap-1 text-xs font-medium text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                           >
                             <Edit2 className="w-3.5 h-3.5" />
                             <span>Edit</span>
@@ -220,7 +219,7 @@ export default function OrganizerEventsPage() {
                             <button
                               type="button"
                               onClick={() => handleSubmitForApproval(ev.id)}
-                              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900"
+                              className="inline-flex items-center gap-1 text-xs font-semibold text-blue-700 dark:text-blue-400 hover:underline"
                             >
                               <Send className="w-3.5 h-3.5" />
                               <span>Submit</span>
@@ -231,7 +230,7 @@ export default function OrganizerEventsPage() {
                             <button
                               type="button"
                               onClick={() => handleStatusChange(ev.id, 'PUBLISH')}
-                              className="text-xs font-semibold text-emerald-700 hover:text-emerald-900"
+                              className="text-xs font-semibold text-emerald-700 dark:text-emerald-400 hover:underline"
                             >
                               Publish
                             </button>
@@ -241,7 +240,7 @@ export default function OrganizerEventsPage() {
                             <button
                               type="button"
                               onClick={() => handleStatusChange(ev.id, 'CANCEL')}
-                              className="text-xs font-medium text-amber-700 hover:text-amber-900"
+                              className="text-xs font-medium text-amber-700 dark:text-amber-400 hover:underline"
                             >
                               Cancel
                             </button>
@@ -254,14 +253,14 @@ export default function OrganizerEventsPage() {
                                   type="button"
                                   disabled={deletingId === ev.id}
                                   onClick={() => handleDelete(ev.id)}
-                                  className="text-xs font-semibold text-red-700 hover:text-red-900 disabled:opacity-50"
+                                  className="text-xs font-semibold text-red-700 dark:text-red-400 hover:underline disabled:opacity-50"
                                 >
                                   {deletingId === ev.id ? 'Deleting...' : 'Confirm'}
                                 </button>
                                 <button
                                   type="button"
                                   onClick={() => setConfirmDeleteId(null)}
-                                  className="text-xs text-slate-500 hover:text-slate-700"
+                                  className="text-xs text-slate-500 dark:text-slate-400 hover:text-slate-700 dark:hover:text-slate-200"
                                 >
                                   Keep
                                 </button>
@@ -271,7 +270,7 @@ export default function OrganizerEventsPage() {
                                 type="button"
                                 onClick={() => setConfirmDeleteId(ev.id)}
                                 title="Delete draft event"
-                                className="text-xs text-red-600 hover:text-red-800"
+                                className="text-xs text-red-600 dark:text-red-400 hover:text-red-800 dark:hover:text-red-300"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
                               </button>

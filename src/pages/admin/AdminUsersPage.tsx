@@ -106,7 +106,7 @@ export default function AdminUsersPage() {
           />
         ) : null}
 
-        <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="surface-card p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="relative flex-1 max-w-md">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
             <input
@@ -114,20 +114,20 @@ export default function AdminUsersPage() {
               value={q}
               onChange={(e) => setQ(e.target.value)}
               placeholder="Search by name or email..."
-              className="w-full pl-9 pr-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full pl-9 pr-3 py-2 text-sm"
             />
           </div>
 
-          <div className="flex items-center gap-1 p-1 bg-slate-100 rounded-lg">
+          <div className="flex items-center gap-1 p-1 border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d]">
             {(['ALL', 'STUDENT', 'ORGANIZER', 'ADMIN'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRoleFilter(r)}
-                className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+                className={`px-3 py-1.5 text-xs font-medium step-transition ${
                   roleFilter === r
-                    ? 'bg-white text-slate-900 shadow-sm'
-                    : 'text-slate-600 hover:text-slate-900'
+                    ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318] font-semibold'
+                    : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
                 }`}
               >
                 {r === 'ALL' ? 'All Roles' : r}
@@ -136,14 +136,14 @@ export default function AdminUsersPage() {
           </div>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="surface-card overflow-hidden">
           {loading ? (
             <div className="h-48 animate-pulse" />
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left border-collapse">
                 <thead>
-                  <tr className="border-b border-slate-200 bg-slate-50 text-xs font-semibold text-slate-600">
+                  <tr className="border-b border-[var(--surface-rule)] bg-[#e1e7f0] dark:bg-[#14171d] text-xs font-semibold text-slate-700 dark:text-slate-300">
                     <th className="py-3 px-4">User</th>
                     <th className="py-3 px-4">Affiliation</th>
                     <th className="py-3 px-4">Role & Permissions</th>
@@ -152,14 +152,19 @@ export default function AdminUsersPage() {
                     <th className="py-3 px-4 text-right">Action</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-100 text-sm">
+                <tbody className="divide-y divide-[var(--surface-rule-soft)] text-sm">
                   {users.map((u) => (
-                    <tr key={u.id} className="hover:bg-slate-50/50">
+                    <tr
+                      key={u.id}
+                      className="hover:bg-[#e5eaf3] dark:hover:bg-[#232936] step-transition"
+                    >
                       <td className="py-3.5 px-4">
-                        <p className="font-semibold text-slate-900">{u.fullName}</p>
-                        <p className="text-xs text-slate-500">{u.email}</p>
+                        <p className="font-semibold text-slate-900 dark:text-slate-100">
+                          {u.fullName}
+                        </p>
+                        <p className="text-xs text-slate-500 dark:text-slate-400">{u.email}</p>
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-600">
+                      <td className="py-3.5 px-4 text-xs text-slate-600 dark:text-slate-300">
                         {u.organizerProfile?.organizationName ||
                           u.studentProfile?.department ||
                           'Campus Administration'}
@@ -170,7 +175,7 @@ export default function AdminUsersPage() {
                           value={u.role}
                           disabled={u.id === currentUser?.id}
                           onChange={(e) => handleRoleChange(u, e.target.value as UserRole)}
-                          className="px-2.5 py-1 text-xs border border-slate-300 rounded-md bg-white disabled:opacity-50"
+                          className="raster-input px-2.5 py-1 text-xs disabled:opacity-50"
                         >
                           <option value="STUDENT">STUDENT</option>
                           <option value="ORGANIZER">ORGANIZER</option>
@@ -183,7 +188,7 @@ export default function AdminUsersPage() {
                           label={u.isActive ? 'Active' : 'Deactivated'}
                         />
                       </td>
-                      <td className="py-3.5 px-4 text-xs text-slate-500 tabular-nums">
+                      <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                         {formatDateOnly(u.createdAt)}
                       </td>
                       <td className="py-3.5 px-4 text-right">
@@ -191,10 +196,10 @@ export default function AdminUsersPage() {
                           type="button"
                           disabled={u.id === currentUser?.id}
                           onClick={() => handleToggleActive(u)}
-                          className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors disabled:opacity-40 ${
+                          className={`px-3 py-1.5 text-xs font-medium border transition-colors disabled:opacity-40 ${
                             u.isActive
-                              ? 'text-red-700 bg-red-50 hover:bg-red-100'
-                              : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100'
+                              ? 'text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border-red-300 dark:border-red-700/60 hover:bg-red-100 dark:hover:bg-red-900/50'
+                              : 'text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/50 border-emerald-300 dark:border-emerald-700/60 hover:bg-emerald-100 dark:hover:bg-emerald-900/50'
                           }`}
                         >
                           {u.isActive ? 'Deactivate' : 'Activate'}

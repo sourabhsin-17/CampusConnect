@@ -112,14 +112,14 @@ export default function AdminApprovalsPage() {
           />
         ) : null}
 
-        <div className="flex items-center gap-1 p-1 bg-slate-200/70 rounded-lg w-fit">
+        <div className="flex items-center gap-1 p-1 border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d] w-fit">
           <button
             type="button"
             onClick={() => setFilter('PENDING_APPROVAL')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+            className={`px-3 py-1.5 text-xs font-medium step-transition ${
               filter === 'PENDING_APPROVAL'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318] font-semibold'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             Pending Review ({events.filter((e) => e.approvalStatus === 'PENDING_APPROVAL').length})
@@ -127,33 +127,35 @@ export default function AdminApprovalsPage() {
           <button
             type="button"
             onClick={() => setFilter('ALL')}
-            className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors ${
+            className={`px-3 py-1.5 text-xs font-medium step-transition ${
               filter === 'ALL'
-                ? 'bg-white text-slate-900 shadow-sm'
-                : 'text-slate-600 hover:text-slate-900'
+                ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318] font-semibold'
+                : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
             }`}
           >
             All Events ({events.length})
           </button>
         </div>
 
-        <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+        <div className="surface-card overflow-hidden">
           {loading ? (
             <div className="h-48 animate-pulse" />
           ) : filteredEvents.length === 0 ? (
-            <div className="p-8 text-center text-sm text-slate-500">
+            <div className="p-8 text-center text-sm text-slate-500 dark:text-slate-400">
               No events currently awaiting review.
             </div>
           ) : (
-            <div className="divide-y divide-slate-200">
+            <div className="divide-y divide-[var(--surface-rule-soft)]">
               {filteredEvents.map((ev) => (
                 <div
                   key={ev.id}
                   className="p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4"
                 >
                   <div className="space-y-1.5 max-w-2xl">
-                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
-                      <span className="font-semibold text-indigo-700">{ev.category.name}</span>
+                    <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500 dark:text-slate-400">
+                      <span className="font-semibold text-[#0047ff] dark:text-[#dff044]">
+                        {ev.category.name}
+                      </span>
                       <span aria-hidden="true">·</span>
                       <StatusText
                         variant={
@@ -168,9 +170,13 @@ export default function AdminApprovalsPage() {
                         label={ev.approvalStatus.replace(/_/g, ' ')}
                       />
                     </div>
-                    <h3 className="text-base font-semibold text-slate-900">{ev.title}</h3>
-                    <p className="text-sm text-slate-600 line-clamp-2">{ev.description}</p>
-                    <p className="text-xs text-slate-500 tabular-nums">
+                    <h3 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                      {ev.title}
+                    </h3>
+                    <p className="text-sm text-slate-600 dark:text-slate-300 line-clamp-2">
+                      {ev.description}
+                    </p>
+                    <p className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       Organizer: {ev.organizer.organizerProfile?.organizationName || ev.organizer.fullName}{' '}
                       · {ev.venue} · {formatDateTime(ev.startTime)} · Capacity {ev.capacity}
                     </p>
@@ -181,7 +187,7 @@ export default function AdminApprovalsPage() {
                       <button
                         type="button"
                         onClick={() => handleApprove(ev.id)}
-                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 rounded-lg transition-colors"
+                        className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-white bg-emerald-600 hover:bg-emerald-700 transition-colors"
                       >
                         <CheckCircle2 className="w-3.5 h-3.5" />
                         <span>Approve & Publish</span>
@@ -193,7 +199,7 @@ export default function AdminApprovalsPage() {
                         setReviewModal({ event: ev, decision: 'CHANGES_REQUESTED' });
                         setReason('');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-amber-800 bg-amber-50 border border-amber-200 hover:bg-amber-100 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/50 border border-amber-300 dark:border-amber-700/60 hover:bg-amber-100 dark:hover:bg-amber-900/50 transition-colors"
                     >
                       <MessageSquareWarning className="w-3.5 h-3.5" />
                       <span>Request Changes</span>
@@ -204,7 +210,7 @@ export default function AdminApprovalsPage() {
                         setReviewModal({ event: ev, decision: 'REJECTED' });
                         setReason('');
                       }}
-                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 bg-red-50 border border-red-200 hover:bg-red-100 rounded-lg transition-colors"
+                      className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium text-red-700 dark:text-red-300 bg-red-50 dark:bg-red-950/50 border border-red-300 dark:border-red-700/60 hover:bg-red-100 dark:hover:bg-red-900/50 transition-colors"
                     >
                       <XCircle className="w-3.5 h-3.5" />
                       <span>Reject</span>
@@ -217,27 +223,35 @@ export default function AdminApprovalsPage() {
         </div>
 
         {/* Approval History */}
-        <div className="bg-white border border-slate-200 rounded-xl p-6">
-          <h2 className="text-base font-semibold text-slate-900 mb-4">Approval History</h2>
+        <div className="surface-card p-6">
+          <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100 mb-4">
+            Approval History
+          </h2>
           {history.length === 0 ? (
-            <p className="text-sm text-slate-500">No review decisions recorded yet.</p>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
+              No review decisions recorded yet.
+            </p>
           ) : (
-            <div className="divide-y divide-slate-100 text-sm">
+            <div className="divide-y divide-[var(--surface-rule-soft)] text-sm">
               {history.map((item) => (
                 <div
                   key={item.id}
                   className="py-3 first:pt-0 last:pb-0 flex flex-col sm:flex-row sm:items-center justify-between gap-2"
                 >
                   <div>
-                    <p className="font-medium text-slate-900">
+                    <p className="font-medium text-slate-900 dark:text-slate-100">
                       {item.event?.title} —{' '}
-                      <span className="text-indigo-700">{item.decision.replace('_', ' ')}</span>
+                      <span className="text-[#0047ff] dark:text-[#dff044]">
+                        {item.decision.replace('_', ' ')}
+                      </span>
                     </p>
                     {item.reason ? (
-                      <p className="text-xs text-slate-600 mt-0.5">{item.reason}</p>
+                      <p className="text-xs text-slate-600 dark:text-slate-300 mt-0.5">
+                        {item.reason}
+                      </p>
                     ) : null}
                   </div>
-                  <div className="text-xs text-slate-500 tabular-nums whitespace-nowrap">
+                  <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums whitespace-nowrap">
                     Reviewed by {item.reviewer.fullName} · {formatDateTime(item.reviewedAt)}
                   </div>
                 </div>
@@ -259,7 +273,7 @@ export default function AdminApprovalsPage() {
       >
         <form onSubmit={handleSubmitDecision} className="space-y-4">
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Feedback / Reason for Organizer
             </label>
             <textarea
@@ -268,21 +282,21 @@ export default function AdminApprovalsPage() {
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               placeholder="Explain what needs to be adjusted or why this event cannot be approved..."
-              className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full px-3.5 py-2.5 text-sm"
             />
           </div>
           <div className="flex justify-end gap-3">
             <button
               type="button"
               onClick={() => setReviewModal(null)}
-              className="px-4 py-2 text-sm font-medium text-slate-700 border border-slate-300 rounded-lg"
+              className="raster-btn-secondary px-4 py-2 text-sm"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={submitting || !reason.trim()}
-              className="px-4 py-2 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50"
+              className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
             >
               {submitting ? 'Submitting...' : 'Confirm Decision'}
             </button>

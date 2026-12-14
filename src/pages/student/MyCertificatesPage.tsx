@@ -43,7 +43,7 @@ export default function MyCertificatesPage() {
       actions={
         <Link
           to="/usn"
-          className="inline-flex items-center gap-1.5 text-sm font-medium text-indigo-700 hover:text-indigo-900"
+          className="inline-flex items-center gap-1.5 text-sm font-medium text-[#0047ff] dark:text-[#dff044] hover:underline"
         >
           <span>Verify by USN</span>
           <ExternalLink className="w-4 h-4" />
@@ -56,7 +56,7 @@ export default function MyCertificatesPage() {
         {loading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {[1, 2].map((n) => (
-              <div key={n} className="h-48 bg-white border border-slate-200 rounded-xl animate-pulse" />
+              <div key={n} className="h-48 surface-card animate-pulse" />
             ))}
           </div>
         ) : certificates.length === 0 ? (
@@ -65,10 +65,7 @@ export default function MyCertificatesPage() {
             title="No certificates earned yet"
             description="Certificates are automatically issued after an organizer verifies your attendance at an event."
             action={
-              <Link
-                to="/events"
-                className="px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800"
-              >
+              <Link to="/events" className="raster-btn-primary px-4 py-2 text-sm">
                 Explore Events
               </Link>
             }
@@ -78,26 +75,26 @@ export default function MyCertificatesPage() {
             {certificates.map((cert) => (
               <div
                 key={cert.id}
-                className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between"
+                className="surface-card p-6 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-xs font-semibold text-indigo-700">
+                    <span className="font-mono text-xs font-semibold text-[#0047ff] dark:text-[#dff044]">
                       {cert.certificateCode}
                     </span>
-                    <span className="text-xs text-slate-500 tabular-nums">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                       Issued {formatDateOnly(cert.issuedAt)}
                     </span>
                   </div>
-                  <h3 className="mt-2.5 text-lg font-semibold text-slate-900">
+                  <h3 className="mt-2.5 text-lg font-semibold text-slate-900 dark:text-slate-100">
                     {cert.event?.title}
                   </h3>
-                  <p className="mt-1 text-xs text-slate-600">
+                  <p className="mt-1 text-xs text-slate-600 dark:text-slate-300">
                     {cert.event?.organizer?.organizerProfile?.organizationName ||
                       cert.event?.organizer?.fullName}{' '}
                     · {cert.event?.venue}
                   </p>
-                  <p className="mt-2 text-xs text-emerald-700 font-medium">
+                  <p className="mt-2 text-xs text-emerald-700 dark:text-emerald-400 font-medium">
                     Attendance verified{' '}
                     {cert.attendance?.checkedInAt
                       ? `on ${formatDateOnly(cert.attendance.checkedInAt)}`
@@ -105,10 +102,10 @@ export default function MyCertificatesPage() {
                   </p>
                 </div>
 
-                <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between gap-3">
+                <div className="mt-5 pt-4 border-t border-[var(--surface-rule-soft)] flex items-center justify-between gap-3">
                   <Link
                     to={`/usn?code=${cert.certificateCode}`}
-                    className="text-xs font-medium text-slate-600 hover:text-slate-900"
+                    className="text-xs font-medium text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white"
                   >
                     Public USN Verification
                   </Link>
@@ -116,7 +113,7 @@ export default function MyCertificatesPage() {
                     type="button"
                     disabled={downloadingId === cert.id}
                     onClick={() => handleDownload(cert)}
-                    className="inline-flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50 transition-colors"
+                    className="raster-btn-primary px-4 py-2 text-sm disabled:opacity-50"
                   >
                     <Download className="w-4 h-4" />
                     <span>{downloadingId === cert.id ? 'Generating PDF...' : 'Download PDF'}</span>

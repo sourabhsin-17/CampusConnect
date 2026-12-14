@@ -150,31 +150,30 @@ export default function EventFormPage() {
       breadcrumb={`Organizer Workspace / Events / ${isEdit ? 'Edit' : 'New'}`}
     >
       {loading ? (
-        <div className="bg-white border border-slate-200 rounded-xl h-96 animate-pulse" />
+        <div className="surface-card h-96 animate-pulse" />
       ) : loadError ? (
-        <div className="max-w-3xl bg-white border border-red-200 rounded-xl p-6 space-y-4">
+        <div className="max-w-3xl surface-card border-red-300 dark:border-red-700/60 p-6 space-y-4">
           <FeedbackBanner type="error" message={loadError} />
-          <Link
-            to="/organizer/events"
-            className="inline-block px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-          >
+          <Link to="/organizer/events" className="raster-btn-secondary px-4 py-2 text-sm">
             Back to Manage Events
           </Link>
         </div>
       ) : (
         <form
           onSubmit={handleSubmit(onSubmit)}
-          className="max-w-3xl bg-white border border-slate-200 rounded-xl p-6 sm:p-8 space-y-6"
+          className="max-w-3xl surface-card p-6 sm:p-8 space-y-6"
         >
           {error ? <FeedbackBanner type="error" message={error} onDismiss={() => setError('')} /> : null}
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
             <div className="space-y-2">
-              <label className="block text-sm font-medium text-slate-700">Event Poster</label>
-              <div className="rounded-lg overflow-hidden border border-slate-200">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300">
+                Event Poster
+              </label>
+              <div className="overflow-hidden border border-[var(--surface-rule)]">
                 <PosterImage src={posterUrl} alt="Event poster preview" aspectClassName="aspect-[4/3]" />
               </div>
-              <label className="inline-flex items-center gap-2 px-3.5 py-2 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg cursor-pointer transition-colors">
+              <label className="raster-btn-secondary px-3.5 py-2 text-xs cursor-pointer">
                 <Upload className="w-3.5 h-3.5" />
                 <span>{uploadingPoster ? 'Uploading...' : 'Upload Poster Image (JPG/PNG/WebP)'}</span>
                 <input
@@ -188,23 +187,29 @@ export default function EventFormPage() {
 
             <div className="space-y-4">
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Event Title</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  Event Title
+                </label>
                 <input
                   type="text"
                   {...register('title')}
                   placeholder="Annual AI & Robotics Workshop"
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 />
                 {errors.title ? (
-                  <p className="text-xs text-red-600 mt-1">{errors.title.message}</p>
+                  <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                    {errors.title.message}
+                  </p>
                 ) : null}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Category</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  Category
+                </label>
                 <select
                   {...register('categoryId')}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 >
                   <option value="">Select category...</option>
                   {categories.map((c) => (
@@ -214,15 +219,19 @@ export default function EventFormPage() {
                   ))}
                 </select>
                 {errors.categoryId ? (
-                  <p className="text-xs text-red-600 mt-1">{errors.categoryId.message}</p>
+                  <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                    {errors.categoryId.message}
+                  </p>
                 ) : null}
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-slate-700 mb-1.5">Event Format</label>
+                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                  Event Format
+                </label>
                 <select
                   {...register('eventType')}
-                  className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                  className="raster-input w-full px-3.5 py-2.5 text-sm"
                 >
                   <option value="WORKSHOP">Workshop</option>
                   <option value="HACKATHON">Hackathon</option>
@@ -237,127 +246,142 @@ export default function EventFormPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">Description</label>
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+              Description
+            </label>
             <textarea
               rows={5}
               {...register('description')}
               placeholder="Provide agenda, speakers, prerequisites, and what attendees should bring..."
-              className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full px-3.5 py-2.5 text-sm"
             />
             {errors.description ? (
-              <p className="text-xs text-red-600 mt-1">{errors.description.message}</p>
+              <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                {errors.description.message}
+              </p>
             ) : null}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">Venue / Room</label>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Venue / Room
+              </label>
               <input
                 type="text"
                 {...register('venue')}
                 placeholder="Engineering Hall, Auditorium B"
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
               />
               {errors.venue ? (
-                <p className="text-xs text-red-600 mt-1">{errors.venue.message}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {errors.venue.message}
+                </p>
               ) : null}
             </div>
 
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Maximum Capacity
               </label>
               <input
                 type="number"
                 min={1}
                 {...register('capacity')}
-                className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600 tabular-nums"
+                className="raster-input w-full px-3.5 py-2.5 text-sm tabular-nums"
               />
               {errors.capacity ? (
-                <p className="text-xs text-red-600 mt-1">{errors.capacity.message}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {errors.capacity.message}
+                </p>
               ) : null}
             </div>
           </div>
 
           <div>
-            <label className="block text-sm font-medium text-slate-700 mb-1.5">
+            <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Eligibility Criteria
             </label>
             <input
               type="text"
               {...register('eligibility')}
-              className="w-full px-3.5 py-2.5 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+              className="raster-input w-full px-3.5 py-2.5 text-sm"
             />
             {errors.eligibility ? (
-              <p className="text-xs text-red-600 mt-1">{errors.eligibility.message}</p>
+              <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                {errors.eligibility.message}
+              </p>
             ) : null}
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Start Date & Time
               </label>
               <input
                 type="datetime-local"
                 {...register('startTime')}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3 py-2 text-sm"
               />
               {errors.startTime ? (
-                <p className="text-xs text-red-600 mt-1">{errors.startTime.message}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {errors.startTime.message}
+                </p>
               ) : null}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 End Date & Time
               </label>
               <input
                 type="datetime-local"
                 {...register('endTime')}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3 py-2 text-sm"
               />
               {errors.endTime ? (
-                <p className="text-xs text-red-600 mt-1">{errors.endTime.message}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {errors.endTime.message}
+                </p>
               ) : null}
             </div>
             <div>
-              <label className="block text-sm font-medium text-slate-700 mb-1.5">
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
                 Registration Deadline
               </label>
               <input
                 type="datetime-local"
                 {...register('registrationDeadline')}
-                className="w-full px-3 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-600"
+                className="raster-input w-full px-3 py-2 text-sm"
               />
               {errors.registrationDeadline ? (
-                <p className="text-xs text-red-600 mt-1">{errors.registrationDeadline.message}</p>
+                <p className="text-xs text-red-600 dark:text-red-400 mt-1">
+                  {errors.registrationDeadline.message}
+                </p>
               ) : null}
             </div>
           </div>
 
           {!isEdit ? (
-            <label className="flex items-center gap-2.5 text-sm text-slate-700 pt-2">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300 pt-2">
               <input
                 type="checkbox"
                 checked={submitForApproval}
                 onChange={(e) => setSubmitForApproval(e.target.checked)}
-                className="w-4 h-4 rounded border-slate-300 text-indigo-700 focus:ring-indigo-600"
+                className="w-4 h-4 border-slate-400 dark:border-slate-600 accent-[#0047ff] dark:accent-[#dff044]"
               />
               <span>Submit immediately for administrator approval (uncheck to save as Draft)</span>
             </label>
           ) : null}
 
-          <div className="pt-4 border-t border-slate-200 flex items-center justify-end gap-3">
-            <Link
-              to="/organizer/events"
-              className="px-4 py-2 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50"
-            >
+          <div className="pt-4 border-t border-[var(--surface-rule-soft)] flex items-center justify-end gap-3">
+            <Link to="/organizer/events" className="raster-btn-secondary px-4 py-2 text-sm">
               Cancel
             </Link>
             <button
               type="submit"
               disabled={isSubmitting}
-              className="px-5 py-2 text-sm font-semibold text-white bg-indigo-700 rounded-lg hover:bg-indigo-800 disabled:opacity-50 transition-colors"
+              className="raster-btn-primary px-5 py-2 text-sm disabled:opacity-50"
             >
               {isSubmitting ? 'Saving...' : isEdit ? 'Save Changes' : 'Create Event'}
             </button>

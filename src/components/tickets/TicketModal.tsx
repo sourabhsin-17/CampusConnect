@@ -38,47 +38,47 @@ export function TicketModal({
       subtitle="Present this QR pass at the event check-in desk"
       maxWidthClass="max-w-lg"
     >
-      <div className="border border-[#101010] bg-white">
-        <div className="bg-[#101010] text-[#f3f2ed] px-5 py-4 flex items-center justify-between gap-4">
+      <div className="border border-[#14171d] dark:border-white/25 bg-[#eef2f8] dark:bg-[#14171d] text-[#101318] dark:text-[#ebeef4]">
+        <div className="bg-[#14171d] text-[#ebeef4] px-5 py-4 flex items-center justify-between gap-4 border-b border-white/15">
           <div>
-            <p className="font-mono text-xs text-[#e9ff32]">CampusConnect Pass</p>
+            <p className="font-mono text-xs text-[#dff044]">CampusConnect Pass</p>
             <h3 className="font-display text-lg font-bold mt-0.5">{ticket.event?.title}</h3>
           </div>
-          <span className="font-mono text-xs tabular-nums text-[#a8a69e] shrink-0">
+          <span className="font-mono text-xs tabular-nums text-[#a4acb9] shrink-0">
             {ticket.ticketCode}
           </span>
         </div>
 
         <div className="p-5 space-y-5">
-          <div className="flex flex-col items-center justify-center py-3 bg-[#f3f2ed] border border-[#101010]">
+          <div className="flex flex-col items-center justify-center py-3 bg-[#dce2ec] dark:bg-[#1b2029] border border-[#14171d] dark:border-white/20">
             {ticket.qrDataUrl ? (
               <img
                 src={ticket.qrDataUrl}
                 alt={`QR Ticket ${ticket.ticketCode}`}
-                className="w-44 h-44 object-contain"
+                className="w-44 h-44 object-contain bg-white p-1"
               />
             ) : (
-              <div className="w-44 h-44 flex items-center justify-center text-xs text-[#52514b]">
+              <div className="w-44 h-44 flex items-center justify-center text-xs text-[#424a57] dark:text-[#a4acb9]">
                 QR unavailable
               </div>
             )}
-            <p className="mt-2 font-mono text-sm font-semibold tracking-wider text-[#101010]">
+            <p className="mt-2 font-mono text-sm font-semibold tracking-wider">
               {ticket.ticketCode}
             </p>
           </div>
 
           <div className="grid grid-cols-2 gap-4 text-xs">
             <div>
-              <p className="font-mono text-[#52514b]">Attendee</p>
-              <p className="font-semibold text-[#101010] mt-0.5">{ticket.student?.fullName}</p>
+              <p className="font-mono text-[#424a57] dark:text-[#a4acb9]">Attendee</p>
+              <p className="font-semibold mt-0.5">{ticket.student?.fullName}</p>
               {ticket.student?.studentProfile?.universityId ? (
-                <p className="font-mono text-[#52514b] mt-0.5">
+                <p className="font-mono text-[#424a57] dark:text-[#a4acb9] mt-0.5">
                   {ticket.student.studentProfile.universityId}
                 </p>
               ) : null}
             </div>
             <div>
-              <p className="font-mono text-[#52514b]">Ticket Status</p>
+              <p className="font-mono text-[#424a57] dark:text-[#a4acb9]">Ticket Status</p>
               <div className="mt-1">
                 <StatusText
                   variant={
@@ -99,19 +99,21 @@ export function TicketModal({
               </div>
             </div>
             <div>
-              <p className="font-mono text-[#52514b]">Date & Time</p>
-              <p className="font-medium text-[#101010] mt-0.5 font-mono tabular-nums">
+              <p className="font-mono text-[#424a57] dark:text-[#a4acb9]">Date & Time</p>
+              <p className="font-medium mt-0.5 font-mono tabular-nums">
                 {ticket.event?.startTime ? formatDateTime(ticket.event.startTime) : ''}
               </p>
             </div>
             <div>
-              <p className="font-mono text-[#52514b]">Venue</p>
-              <p className="font-medium text-[#101010] mt-0.5">{ticket.event?.venue}</p>
+              <p className="font-mono text-[#424a57] dark:text-[#a4acb9]">Venue</p>
+              <p className="font-medium mt-0.5">{ticket.event?.venue}</p>
             </div>
           </div>
 
-          <div className="pt-4 border-t border-[#101010]/20">
-            <p className="font-mono text-xs text-[#52514b] mb-2">Interactive Canvas Badge</p>
+          <div className="pt-4 border-t border-[var(--surface-rule-soft)]">
+            <p className="font-mono text-xs text-[#424a57] dark:text-[#a4acb9] mb-2">
+              Interactive Canvas Badge
+            </p>
             <BadgeCanvas
               attendeeName={ticket.student?.fullName || 'Campus Attendee'}
               eventTitle={ticket.event?.title || 'CampusConnect Event'}
@@ -120,7 +122,7 @@ export function TicketModal({
             />
           </div>
 
-          <div className="pt-4 border-t border-[#101010]/20 flex items-center gap-3 no-print">
+          <div className="pt-4 border-t border-[var(--surface-rule-soft)] flex items-center gap-3 no-print">
             <button
               type="button"
               onClick={handleDownloadQr}

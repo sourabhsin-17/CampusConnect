@@ -91,14 +91,14 @@ export default function RegisterPage() {
           </div>
 
           {/* Segmented Role Selector */}
-          <div className="mt-5 grid grid-cols-2 border border-[var(--surface-rule)] bg-[#f3f2ed]">
+          <div className="mt-5 grid grid-cols-2 border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d]">
             <button
               type="button"
               onClick={() => setValue('role', 'STUDENT')}
               className={`py-2 text-sm font-semibold step-transition ${
                 activeRole === 'STUDENT'
-                  ? 'bg-[#101010] text-[#e9ff32]'
-                  : 'text-[#101010] hover:bg-white'
+                  ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318]'
+                  : 'text-[#101318] dark:text-[#ebeef4] hover:bg-[#eef2f8] dark:hover:bg-[#232936]'
               }`}
             >
               Student
@@ -108,8 +108,8 @@ export default function RegisterPage() {
               onClick={() => setValue('role', 'ORGANIZER')}
               className={`py-2 text-sm font-semibold border-l border-[var(--surface-rule)] step-transition ${
                 activeRole === 'ORGANIZER'
-                  ? 'bg-[#101010] text-[#e9ff32]'
-                  : 'text-[#101010] hover:bg-white'
+                  ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318]'
+                  : 'text-[#101318] dark:text-[#ebeef4] hover:bg-[#eef2f8] dark:hover:bg-[#232936]'
               }`}
             >
               Organizer
