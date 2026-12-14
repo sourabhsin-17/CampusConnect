@@ -1,18 +1,20 @@
 @import "tailwindcss";
 
 :root {
-  /* Core Surfaces */
-  --sodium: #e9ff32;
-  --paper: #f3f2ed;
-  --paper-alt: #ffffff;
-  --ink: #101010;
-  --ink-soft: #262624;
+  /* Core Surfaces - Tempered for Low-Glare Viewing */
+  --sodium: #dff044;
+  --sodium-deep: #d2e434;
+  --paper: #d5dce6;
+  --paper-deep: #c7d0de;
+  --paper-alt: #edf1f7;
+  --ink: #14171d;
+  --ink-soft: #1d212a;
 
   /* 4 Track Accents */
   --track-1: #0047ff;
-  --track-2: #ff3d00;
-  --track-3: #008253;
-  --track-4: #6226d9;
+  --track-2: #e03a00;
+  --track-3: #007a4d;
+  --track-4: #5e24cc;
 
   /* Spacing Scale (--s1 through --s10) */
   --s1: 0.25rem;
@@ -36,16 +38,16 @@
   --font-sans: "Inter Tight", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
 
-  /* Default Surface Tokens (Paper) */
-  --surface-bg: var(--paper);
-  --surface-fg: var(--ink);
-  --surface-muted: #52514b;
+  /* Default Surface Tokens (Tinted Slate Paper) */
+  --surface-bg: linear-gradient(160deg, #dde3ec 0%, #cdd5e2 100%);
+  --surface-fg: #101318;
+  --surface-muted: #424a57;
   --surface-card: var(--paper-alt);
-  --surface-rule: var(--ink);
-  --surface-rule-soft: rgba(16, 16, 16, 0.2);
+  --surface-rule: #1d222b;
+  --surface-rule-soft: rgba(20, 23, 29, 0.22);
   --surface-accent: var(--track-1);
-  --surface-accent-fg: #ffffff;
-  --focus-ring: var(--ink);
+  --surface-accent-fg: #f4f6fa;
+  --focus-ring: #101318;
 }
 
 @media (min-width: 640px) {
@@ -72,43 +74,43 @@
 
 /* Automatic Surface Switching */
 [data-surface="paper"] {
-  --surface-bg: var(--paper);
-  --surface-fg: var(--ink);
-  --surface-muted: #52514b;
-  --surface-card: var(--paper-alt);
-  --surface-rule: var(--ink);
-  --surface-rule-soft: rgba(16, 16, 16, 0.2);
+  --surface-bg: linear-gradient(165deg, #dce2eb 0%, #c9d2df 100%);
+  --surface-fg: #101318;
+  --surface-muted: #424a57;
+  --surface-card: #eef2f8;
+  --surface-rule: #1d222b;
+  --surface-rule-soft: rgba(20, 23, 29, 0.22);
   --surface-accent: var(--track-1);
-  --surface-accent-fg: #ffffff;
-  --focus-ring: var(--ink);
+  --surface-accent-fg: #f4f6fa;
+  --focus-ring: #101318;
 }
 
 [data-surface="sodium"] {
-  --surface-bg: var(--sodium);
-  --surface-fg: var(--ink);
-  --surface-muted: #2e2e27;
-  --surface-card: var(--paper);
-  --surface-rule: var(--ink);
-  --surface-rule-soft: rgba(16, 16, 16, 0.26);
-  --surface-accent: var(--ink);
-  --surface-accent-fg: var(--sodium);
-  --focus-ring: var(--ink);
+  --surface-bg: linear-gradient(160deg, #e5f352 0%, #d3e435 100%);
+  --surface-fg: #101318;
+  --surface-muted: #2a2f22;
+  --surface-card: #eef2f8;
+  --surface-rule: #14171d;
+  --surface-rule-soft: rgba(20, 23, 29, 0.26);
+  --surface-accent: #14171d;
+  --surface-accent-fg: #e5f352;
+  --focus-ring: #14171d;
 }
 
 [data-surface="ink"] {
-  --surface-bg: var(--ink);
-  --surface-fg: var(--paper);
-  --surface-muted: #a8a69e;
-  --surface-card: #1a1a18;
-  --surface-rule: rgba(243, 242, 237, 0.36);
-  --surface-rule-soft: rgba(243, 242, 237, 0.18);
+  --surface-bg: linear-gradient(165deg, #161920 0%, #0f1217 100%);
+  --surface-fg: #ebeef4;
+  --surface-muted: #a4acb9;
+  --surface-card: #1d222b;
+  --surface-rule: rgba(235, 238, 244, 0.28);
+  --surface-rule-soft: rgba(235, 238, 244, 0.16);
   --surface-accent: var(--sodium);
-  --surface-accent-fg: var(--ink);
+  --surface-accent-fg: #101318;
   --focus-ring: var(--sodium);
 }
 
 .surface-section {
-  background-color: var(--surface-bg);
+  background: var(--surface-bg);
   color: var(--surface-fg);
   border-color: var(--surface-rule);
 }
@@ -217,15 +219,15 @@
 .raster-input {
   border-radius: 0;
   border: 1px solid var(--surface-rule-soft);
-  background-color: #ffffff;
-  color: var(--ink);
+  background-color: #f4f6fa;
+  color: #101318;
   transition: border-color 140ms steps(3), box-shadow 140ms steps(3);
 }
 
 .raster-input:focus {
   outline: none;
-  border-color: var(--ink);
-  box-shadow: 3px 3px 0 var(--ink);
+  border-color: #101318;
+  box-shadow: 3px 3px 0 #101318;
 }
 
 @layer base {

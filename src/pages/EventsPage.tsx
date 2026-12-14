@@ -112,14 +112,14 @@ export default function EventsPage() {
             </div>
           </div>
 
-          <div className="flex items-center border border-[var(--surface-rule)] bg-white">
+          <div className="flex items-center border border-[var(--surface-rule)] bg-[#eef2f8]">
             <button
               type="button"
               onClick={() => setViewMode('grid')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold step-transition whitespace-nowrap ${
                 !isCalendarView
-                  ? 'bg-[#101010] text-[#e9ff32]'
-                  : 'text-[#101010] hover:bg-[#e9ff32]/40'
+                  ? 'bg-[#14171d] text-[#dff044]'
+                  : 'text-[#101318] hover:bg-[#dff044]/40'
               }`}
             >
               <LayoutGrid className="w-3.5 h-3.5" />
@@ -130,8 +130,8 @@ export default function EventsPage() {
               onClick={() => setViewMode('calendar')}
               className={`inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold border-l border-[var(--surface-rule)] step-transition whitespace-nowrap ${
                 isCalendarView
-                  ? 'bg-[#101010] text-[#e9ff32]'
-                  : 'text-[#101010] hover:bg-[#e9ff32]/40'
+                  ? 'bg-[#14171d] text-[#dff044]'
+                  : 'text-[#101318] hover:bg-[#dff044]/40'
               }`}
             >
               <Calendar className="w-3.5 h-3.5" />
@@ -215,7 +215,7 @@ export default function EventsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[var(--surface-rule-soft)]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center border border-[var(--surface-rule)] bg-[#f3f2ed]">
+              <div className="flex items-center border border-[var(--surface-rule)] bg-[#dce2ec]">
                 <button
                   type="button"
                   onClick={() => {
@@ -224,8 +224,8 @@ export default function EventsPage() {
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold step-transition whitespace-nowrap ${
                     availability === 'all'
-                      ? 'bg-[#101010] text-white'
-                      : 'text-[#101010] hover:bg-white'
+                      ? 'bg-[#14171d] text-[#dff044]'
+                      : 'text-[#101318] hover:bg-[#eef2f8]'
                   }`}
                 >
                   All
@@ -238,8 +238,8 @@ export default function EventsPage() {
                   }}
                   className={`px-3 py-1.5 text-xs font-semibold border-l border-[var(--surface-rule)] step-transition whitespace-nowrap ${
                     availability === 'open'
-                      ? 'bg-[#101010] text-white'
-                      : 'text-[#101010] hover:bg-white'
+                      ? 'bg-[#14171d] text-[#dff044]'
+                      : 'text-[#101318] hover:bg-[#eef2f8]'
                   }`}
                 >
                   Open Seats

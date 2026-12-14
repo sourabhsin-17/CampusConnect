@@ -66,9 +66,9 @@ export default function LandingPage() {
       <Navbar />
 
       <main className="flex-1">
-        {/* Surface 1: Sodium Hero + Interactive Raster Matrix */}
+        {/* Surface 1: Low-Glare Ink Hero + Interactive Raster Matrix */}
         <section
-          data-surface="sodium"
+          data-surface="ink"
           className="surface-section border-b border-[var(--surface-rule)] py-12 lg:py-16"
         >
           <div className="raster-container">
@@ -79,9 +79,10 @@ export default function LandingPage() {
                     text={SITE_DATA.edition}
                     pixelSize={4}
                     gap={1}
+                    className="text-[#dff044]"
                     label="26/27 Academic Edition"
                   />
-                  <span className="font-mono text-xs font-semibold tracking-wide">
+                  <span className="font-mono text-xs font-semibold tracking-wide text-[#dff044]">
                     University Event Registry
                   </span>
                 </div>
@@ -127,7 +128,7 @@ export default function LandingPage() {
                     idx < 3 ? 'border-b lg:border-b-0 lg:border-r border-[var(--surface-rule)]' : ''
                   } ${idx === 0 || idx === 2 ? 'border-r lg:border-r border-[var(--surface-rule)]' : ''}`}
                 >
-                  <p className="font-display text-3xl sm:text-4xl font-extrabold tabular-nums">
+                  <p className="font-display text-3xl sm:text-4xl font-extrabold text-[#dff044] tabular-nums">
                     {stat.value}
                   </p>
                   <p className="font-mono text-xs surface-muted mt-1">{stat.label}</p>

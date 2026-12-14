@@ -43,7 +43,7 @@ export function Navbar() {
 
   return (
     <header
-      data-surface="paper"
+      data-surface="ink"
       className="surface-section sticky top-0 z-40 border-b border-[var(--surface-rule)] no-print"
     >
       <div className="raster-container h-16 flex items-center justify-between gap-8">
@@ -71,8 +71,8 @@ export function Navbar() {
                 onClick={isHash ? () => handleSectionClick(item.to.slice(2)) : undefined}
                 className={`py-1 whitespace-nowrap shrink-0 step-transition border-b-2 ${
                   active
-                    ? 'text-[var(--surface-fg)] border-[var(--surface-fg)] font-semibold'
-                    : 'border-transparent hover:text-[var(--surface-fg)] hover:border-[var(--surface-rule-soft)]'
+                    ? 'text-[#dff044] border-[#dff044] font-semibold'
+                    : 'border-transparent hover:text-[var(--surface-fg)] hover:border-[var(--surface-rule)]'
                 }`}
               >
                 {item.label}
@@ -89,7 +89,7 @@ export function Navbar() {
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
             aria-label="Toggle navigation menu"
-            className="md:hidden p-2 border border-[var(--surface-rule)] text-[var(--surface-fg)] hover:bg-white step-transition"
+            className="md:hidden p-2 border border-[var(--surface-rule)] text-[var(--surface-fg)] hover:bg-[#1d222b] step-transition"
           >
             {mobileOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
@@ -98,7 +98,7 @@ export function Navbar() {
 
       {mobileOpen ? (
         <div
-          data-surface="paper"
+          data-surface="ink"
           className="surface-section md:hidden border-t border-[var(--surface-rule)] px-4 py-4 space-y-2"
         >
           {SITE_DATA.navLinks.map((item) => {
@@ -116,7 +116,7 @@ export function Navbar() {
                   }
                 }}
                 className={`block py-2 px-2 text-sm border-b border-[var(--surface-rule-soft)] ${
-                  active ? 'font-bold text-[var(--surface-fg)]' : 'font-medium text-[var(--surface-muted)]'
+                  active ? 'font-bold text-[#dff044]' : 'font-medium text-[var(--surface-muted)]'
                 }`}
               >
                 {item.label}

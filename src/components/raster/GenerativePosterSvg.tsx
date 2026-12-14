@@ -44,10 +44,10 @@ export function GenerativePosterSvg({
 
   const bgPalette =
     patternMode === 0
-      ? { bg: '#101010', fg: '#f3f2ed', sub: 'rgba(243,242,237,0.16)', block: '#e9ff32' }
+      ? { bg: '#14171d', fg: '#ebeef4', sub: 'rgba(235,238,244,0.16)', block: '#dff044' }
       : patternMode === 1
-        ? { bg: '#f3f2ed', fg: '#101010', sub: 'rgba(16,16,16,0.14)', block: accent }
-        : { bg: '#e9ff32', fg: '#101010', sub: 'rgba(16,16,16,0.16)', block: '#101010' };
+        ? { bg: '#dce2ec', fg: '#101318', sub: 'rgba(16,19,24,0.14)', block: accent }
+        : { bg: '#dff044', fg: '#101318', sub: 'rgba(16,19,24,0.16)', block: '#14171d' };
 
   const activeCells: Array<{ c: number; r: number; fill: string }> = [];
   for (let r = 0; r < rows; r++) {

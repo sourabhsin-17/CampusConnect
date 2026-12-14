@@ -110,11 +110,11 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
 
       {/* Desktop Monthly Calendar Grid */}
       <div className="hidden md:block">
-        <div className="grid grid-cols-7 border-b border-[var(--surface-rule)] bg-[#f3f2ed]">
+        <div className="grid grid-cols-7 border-b border-[var(--surface-rule)] bg-[#dce2ec]">
           {WEEKDAYS.map((day) => (
             <div
               key={day}
-              className="px-3 py-2 text-xs font-mono font-semibold text-[#101010] text-center border-r last:border-r-0 border-[var(--surface-rule-soft)]"
+              className="px-3 py-2 text-xs font-mono font-semibold text-[#101318] text-center border-r last:border-r-0 border-[var(--surface-rule-soft)]"
             >
               {day}
             </div>
@@ -131,7 +131,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
               return (
                 <div
                   key={`empty-${idx}`}
-                  className={`min-h-[118px] bg-[#f3f2ed]/60 border-b border-[var(--surface-rule-soft)] ${
+                  className={`min-h-[118px] bg-[#cfd7e3] border-b border-[var(--surface-rule-soft)] ${
                     !isLastCol ? 'border-r' : ''
                   }`}
                 />
@@ -147,12 +147,12 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                 key={key}
                 className={`min-h-[118px] p-2 flex flex-col gap-1.5 border-b border-[var(--surface-rule-soft)] ${
                   !isLastCol ? 'border-r' : ''
-                } ${isToday ? 'bg-[#e9ff32]/35' : 'bg-white'}`}
+                } ${isToday ? 'bg-[#dff044]/40' : 'bg-[#eef2f8]'}`}
               >
                 <div className="flex items-center justify-between">
                   <span
                     className={`inline-flex items-center justify-center w-6 h-6 text-xs font-mono font-bold tabular-nums ${
-                      isToday ? 'bg-[#101010] text-[#e9ff32]' : 'text-[#101010]'
+                      isToday ? 'bg-[#14171d] text-[#dff044]' : 'text-[#101318]'
                     }`}
                   >
                     {String(dayNumber).padStart(2, '0')}
@@ -168,7 +168,7 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                       <Link
                         key={ev.id}
                         to={`/events/${ev.id}`}
-                        className="block border border-[#101010] bg-[#f3f2ed] hover:bg-[#e9ff32] px-2 py-1.5 step-transition"
+                        className="block border border-[#1d222b] bg-[#dde3ec] hover:bg-[#dff044] px-2 py-1.5 step-transition"
                       >
                         <div className="flex items-center gap-1.5">
                           <span
@@ -176,9 +176,9 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
                             style={{ backgroundColor: trackColor }}
                             aria-hidden="true"
                           />
-                          <p className="text-[11px] font-bold text-[#101010] truncate">{ev.title}</p>
+                          <p className="text-[11px] font-bold text-[#101318] truncate">{ev.title}</p>
                         </div>
-                        <p className="text-[10px] font-mono text-[#46453f] truncate tabular-nums mt-0.5">
+                        <p className="text-[10px] font-mono text-[#424a57] truncate tabular-nums mt-0.5">
                           {formatShortTime(ev.startTime)} · {orgName}
                         </p>
                       </Link>

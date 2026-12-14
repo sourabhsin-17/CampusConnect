@@ -45,20 +45,20 @@ export function BadgeCanvas({
       const accent = SITE_DATA.tracks[trackIdx]?.accent || '#0047ff';
       const trackCode = SITE_DATA.tracks[trackIdx]?.code || 'TRK-01';
 
-      // Paper background
-      ctx.fillStyle = '#f3f2ed';
+      // Soft slate-paper background
+      ctx.fillStyle = '#e4e9f1';
       ctx.fillRect(0, 0, width, height);
 
       // Ink outer frame
-      ctx.strokeStyle = '#101010';
+      ctx.strokeStyle = '#14171d';
       ctx.lineWidth = 2;
       ctx.strokeRect(1, 1, width - 2, height - 2);
 
       // Left sodium vertical strip
       const stripW = Math.round(width * 0.14);
-      ctx.fillStyle = '#e9ff32';
+      ctx.fillStyle = '#dff044';
       ctx.fillRect(2, 2, stripW, height - 4);
-      ctx.fillStyle = '#101010';
+      ctx.fillStyle = '#14171d';
       ctx.fillRect(stripW + 2, 0, 2, height);
 
       // Decorative pixel matrix in left strip

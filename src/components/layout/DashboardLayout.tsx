@@ -116,9 +116,9 @@ export function DashboardLayout({
   return (
     <div data-surface="paper" className="surface-section min-h-screen flex">
       {/* Desktop Sidebar */}
-      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-white border-r border-[#101010] no-print">
-        <div className="h-16 px-6 flex items-center border-b border-[#101010]">
-          <Link to="/" className="font-display text-lg font-extrabold tracking-tight text-[#101010]">
+      <aside className="hidden lg:flex lg:flex-col lg:w-64 lg:fixed lg:inset-y-0 bg-[#e6ebf3] border-r border-[#1d222b] no-print">
+        <div className="h-16 px-6 flex items-center border-b border-[#1d222b]">
+          <Link to="/" className="font-display text-lg font-extrabold tracking-tight text-[#101318]">
             CampusConnect
           </Link>
         </div>
@@ -203,7 +203,7 @@ export function DashboardLayout({
 
       {/* Main Content Viewport */}
       <div className="flex-1 lg:pl-64 min-w-0 flex flex-col">
-        <header className="sticky top-0 z-30 h-16 bg-white border-b border-[#101010] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
+        <header className="sticky top-0 z-30 h-16 bg-[#e6ebf3] border-b border-[#1d222b] px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4 no-print">
           <div className="flex items-center gap-3 min-w-0">
             <button
               type="button"
