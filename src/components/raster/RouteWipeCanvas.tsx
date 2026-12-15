@@ -28,38 +28,58 @@ export function RouteWipeCanvas() {
     const rows = 7;
     const cellW = Math.ceil(w / cols);
     const cellH = Math.ceil(h / rows);
-    let step = 0;
-    const totalSteps = 6;
+    const isDark = document.documentElement.classList.contains('dark');
+    const duration = 280;
+    const startTime = performance.now();
     let rafId = 0;
-    let lastTime = 0;
+
+    const buildGradient = () => {
+      const grad = ctx.createLinearGradient(0, 0, w, h);
+      if (isDark) {
+        grad.addColorStop(0, '#0f172a');
+        grad.addColorStop(0.38, '#1e3a8a');
+        grad.addColorStop(0.72, '#4c1d95');
+        grad.addColorStop(1, '#065f46');
+      } else {
+        grad.addColorStop(0, '#1e293b');
+        grad.addColorStop(0.35, '#0047ff');
+        grad.addColorStop(0.7, '#5e24cc');
+        grad.addColorStop(1, '#007a4d');
+      }
+      return grad;
+    };
+
+    const gradient = buildGradient();
 
     const render = (time: number) => {
-      if (time - lastTime >= 36) {
-        lastTime = time;
-        ctx.clearRect(0, 0, w, h);
+      const progress = Math.min(1, (time - startTime) / duration);
+      ctx.clearRect(0, 0, w, h);
 
-        if (step < totalSteps) {
-          for (let r = 0; r < rows; r++) {
-            for (let c = 0; c < cols; c++) {
-              const threshold = ((c + r) % 4) + step;
-              if (threshold >= 2 && threshold <= 4) {
-                ctx.fillStyle = (c + r) % 2 === 0 ? '#101010' : '#e9ff32';
-                ctx.fillRect(c * cellW, r * cellH, cellW, cellH);
-              }
+      if (progress < 1) {
+        const waveCenter = progress * (cols + rows + 2);
+        for (let r = 0; r < rows; r++) {
+          for (let c = 0; c < cols; c++) {
+            const diag = c + r;
+            const dist = Math.abs(diag - waveCenter);
+            if (dist < 4.5) {
+              const fade = (1 - dist / 4.5) * (1 - progress * 0.45);
+              ctx.globalAlpha = Math.max(0, Math.min(0.42, fade * 0.42));
+              ctx.fillStyle = gradient;
+              ctx.fillRect(c * cellW, r * cellH, cellW + 1, cellH + 1);
             }
           }
-          step += 1;
-        } else {
-          ctx.clearRect(0, 0, w, h);
-          return;
         }
+        ctx.globalAlpha = 1;
+        rafId = requestAnimationFrame(render);
+      } else {
+        ctx.clearRect(0, 0, w, h);
       }
-      rafId = requestAnimationFrame(render);
     };
 
     rafId = requestAnimationFrame(render);
     return () => {
       if (rafId) cancelAnimationFrame(rafId);
+      ctx.globalAlpha = 1;
       ctx.clearRect(0, 0, w, h);
     };
   }, [location.pathname]);

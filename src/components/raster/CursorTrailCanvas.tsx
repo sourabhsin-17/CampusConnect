@@ -14,7 +14,7 @@ export function CursorTrailCanvas() {
 
     const cells: Array<{ x: number; y: number; life: number; color: string }> = [];
     const grid = 14;
-    const palette = ['#e9ff32', '#0047ff', '#ff3d00', '#101010'];
+    const palette = ['#0047ff', '#5e24cc', '#007a4d', '#64748b'];
     let lastCellKey = '';
     let rafId = 0;
 
