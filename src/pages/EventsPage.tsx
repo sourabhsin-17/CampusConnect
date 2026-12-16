@@ -1,5 +1,5 @@
-import { Calendar, LayoutGrid, Search, SlidersHorizontal } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import { Bookmark, Calendar, LayoutGrid, Search, SlidersHorizontal } from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { EventCard } from '../components/events/EventCard';
 import { EventsCalendar } from '../components/events/EventsCalendar';
@@ -7,6 +7,7 @@ import { Navbar } from '../components/layout/Navbar';
 import { BitmapGlyphText } from '../components/raster/BitmapGlyphText';
 import { EmptyState } from '../components/ui/EmptyState';
 import { apiRequest } from '../lib/api';
+import { useSavedEvents } from '../lib/bookmarks';
 import type { EventCategory, EventItem } from '../types';
 
 interface EventsResponse {
@@ -31,8 +32,10 @@ export default function EventsPage() {
   const [sort, setSort] = useState<'upcoming' | 'newest'>(
     searchParams.get('sort') === 'newest' ? 'newest' : 'upcoming'
   );
+  const [savedOnly, setSavedOnly] = useState(searchParams.get('saved') === '1');
   const [page, setPage] = useState(Number(searchParams.get('page') || 1));
   const isCalendarView = searchParams.get('view') === 'calendar';
+  const { savedIds } = useSavedEvents();
 
   useEffect(() => {
     apiRequest<EventCategory[]>('/api/categories')
@@ -49,9 +52,10 @@ export default function EventsPage() {
     if (dateFrom) params.set('dateFrom', dateFrom);
     if (dateTo) params.set('dateTo', dateTo);
     params.set('sort', sort);
-    params.set('page', isCalendarView ? '1' : String(page));
-    params.set('limit', isCalendarView ? '50' : '12');
+    params.set('page', isCalendarView || savedOnly ? '1' : String(page));
+    params.set('limit', isCalendarView || savedOnly ? '50' : '12');
     if (isCalendarView) params.set('view', 'calendar');
+    if (savedOnly) params.set('saved', '1');
 
     setSearchParams(params, { replace: true });
     setLoading(true);
@@ -66,11 +70,30 @@ export default function EventsPage() {
     } finally {
       setLoading(false);
     }
-  }, [q, categoryId, eventType, availability, dateFrom, dateTo, sort, page, isCalendarView, setSearchParams]);
+  }, [
+    q,
+    categoryId,
+    eventType,
+    availability,
+    dateFrom,
+    dateTo,
+    sort,
+    page,
+    isCalendarView,
+    savedOnly,
+    setSearchParams,
+  ]);
 
   useEffect(() => {
     loadEvents();
   }, [loadEvents]);
+
+  const displayedEvents = useMemo(() => {
+    if (!savedOnly) return events;
+    return events.filter((ev) => savedIds.includes(ev.id));
+  }, [events, savedOnly, savedIds]);
+
+  const displayedTotal = savedOnly ? displayedEvents.length : pagination.total;
 
   const setViewMode = (mode: 'grid' | 'calendar') => {
     const next = new URLSearchParams(searchParams);
@@ -91,6 +114,7 @@ export default function EventsPage() {
     setDateFrom('');
     setDateTo('');
     setSort('upcoming');
+    setSavedOnly(false);
     setPage(1);
   };
 
@@ -107,7 +131,7 @@ export default function EventsPage() {
                 {isCalendarView ? 'Events Calendar' : 'Events'}
               </h1>
               <p className="font-mono text-xs sm:text-sm surface-muted tabular-nums">
-                {pagination.total} {pagination.total === 1 ? 'event' : 'events'}
+                {displayedTotal} {displayedTotal === 1 ? 'event' : 'events'}
               </p>
             </div>
           </div>
@@ -244,6 +268,22 @@ export default function EventsPage() {
                 >
                   Open Seats
                 </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSavedOnly((prev) => !prev);
+                    setPage(1);
+                  }}
+                  aria-pressed={savedOnly}
+                  className={`inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-semibold border-l border-[var(--surface-rule)] step-transition whitespace-nowrap tabular-nums ${
+                    savedOnly
+                      ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318]'
+                      : 'text-[#101318] dark:text-[#ebeef4] hover:bg-[#eef2f8] dark:hover:bg-[#232936]'
+                  }`}
+                >
+                  <Bookmark className={`w-3.5 h-3.5 ${savedOnly ? 'fill-current' : ''}`} />
+                  <span>Saved ({savedIds.length})</span>
+                </button>
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs surface-muted">
@@ -299,12 +339,16 @@ export default function EventsPage() {
             ))}
           </div>
         ) : isCalendarView ? (
-          <EventsCalendar events={events} />
-        ) : events.length === 0 ? (
+          <EventsCalendar events={displayedEvents} />
+        ) : displayedEvents.length === 0 ? (
           <EmptyState
-            icon={Calendar}
-            title="No events found"
-            description="Adjust your search or filters to see more events."
+            icon={savedOnly ? Bookmark : Calendar}
+            title={savedOnly ? 'No saved events match' : 'No events found'}
+            description={
+              savedOnly
+                ? 'Bookmark events from the directory to keep track of them here.'
+                : 'Adjust your search or filters to see more events.'
+            }
             action={
               <button
                 type="button"
@@ -318,12 +362,12 @@ export default function EventsPage() {
         ) : (
           <>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-              {events.map((event) => (
+              {displayedEvents.map((event) => (
                 <EventCard key={event.id} event={event} />
               ))}
             </div>
 
-            {pagination.totalPages > 1 ? (
+            {!savedOnly && pagination.totalPages > 1 ? (
               <div className="mt-10 flex items-center justify-center gap-3">
                 <button
                   type="button"

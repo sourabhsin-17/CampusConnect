@@ -1,4 +1,5 @@
-import { Download, Printer } from 'lucide-react';
+import { CalendarPlus, Download, Printer } from 'lucide-react';
+import { downloadEventIcs } from '../../lib/calendar';
 import { formatDateTime } from '../../lib/format';
 import type { TicketItem } from '../../types';
 import { BadgeCanvas } from '../raster/BadgeCanvas';
@@ -28,6 +29,18 @@ export function TicketModal({
 
   const handlePrint = () => {
     window.print();
+  };
+
+  const handleAddToCalendar = () => {
+    if (!ticket.event) return;
+    downloadEventIcs({
+      id: ticket.event.id,
+      title: ticket.event.title,
+      description: `Ticket Code: ${ticket.ticketCode}`,
+      venue: ticket.event.venue,
+      startTime: ticket.event.startTime,
+      endTime: ticket.event.endTime,
+    });
   };
 
   return (
@@ -122,19 +135,29 @@ export function TicketModal({
             />
           </div>
 
-          <div className="pt-4 border-t border-[var(--surface-rule-soft)] flex items-center gap-3 no-print">
+          <div className="pt-4 border-t border-[var(--surface-rule-soft)] grid grid-cols-1 sm:grid-cols-3 gap-2.5 no-print">
             <button
               type="button"
               onClick={handleDownloadQr}
-              className="flex-1 raster-btn-primary px-4 py-2 text-sm"
+              className="raster-btn-primary px-3 py-2 text-xs sm:text-sm"
             >
               <Download className="w-4 h-4" />
               <span>Download QR</span>
             </button>
+            {ticket.event ? (
+              <button
+                type="button"
+                onClick={handleAddToCalendar}
+                className="raster-btn-secondary px-3 py-2 text-xs sm:text-sm"
+              >
+                <CalendarPlus className="w-4 h-4" />
+                <span>Calendar</span>
+              </button>
+            ) : null}
             <button
               type="button"
               onClick={handlePrint}
-              className="flex-1 raster-btn-secondary px-4 py-2 text-sm"
+              className="raster-btn-secondary px-3 py-2 text-xs sm:text-sm"
             >
               <Printer className="w-4 h-4" />
               <span>Print Pass</span>

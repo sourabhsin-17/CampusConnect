@@ -1,6 +1,18 @@
-import { ArrowLeft, Calendar, MapPin, QrCode, Users } from 'lucide-react';
-import { useCallback, useEffect, useState } from 'react';
+import {
+  ArrowLeft,
+  ArrowRight,
+  Bookmark,
+  Calendar,
+  CalendarPlus,
+  Check,
+  MapPin,
+  QrCode,
+  Share2,
+  Users,
+} from 'lucide-react';
+import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
+import { EventCard } from '../components/events/EventCard';
 import { Navbar } from '../components/layout/Navbar';
 import { TicketModal } from '../components/tickets/TicketModal';
 import { FeedbackBanner } from '../components/ui/FeedbackBanner';
@@ -9,15 +21,19 @@ import { StatusText } from '../components/ui/StatusText';
 import { useAuth } from '../context/AuthContext';
 import { getTrackAccent } from '../data/siteData';
 import { apiRequest } from '../lib/api';
-import { formatDateTime, formatEventTypeLabel } from '../lib/format';
+import { useSavedEvents } from '../lib/bookmarks';
+import { downloadEventIcs } from '../lib/calendar';
+import { formatCountdown, formatDateTime, formatEventTypeLabel } from '../lib/format';
 import type { EventItem, TicketItem } from '../types';
 
 export default function EventDetailsPage() {
   const { id } = useParams();
   const { user, refreshNotificationsCount } = useAuth();
   const navigate = useNavigate();
+  const { isSaved, toggleSaved } = useSavedEvents();
 
   const [event, setEvent] = useState<EventItem | null>(null);
+  const [catalogEvents, setCatalogEvents] = useState<EventItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
@@ -27,6 +43,7 @@ export default function EventDetailsPage() {
   const [ticketLoading, setTicketLoading] = useState(false);
   const [ticketModalOpen, setTicketModalOpen] = useState(false);
   const [activeTicket, setActiveTicket] = useState<TicketItem | null>(null);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   const loadEvent = useCallback(async () => {
     if (!id) return;
@@ -44,7 +61,14 @@ export default function EventDetailsPage() {
 
   useEffect(() => {
     loadEvent();
+    setCopiedLink(false);
   }, [loadEvent]);
+
+  useEffect(() => {
+    apiRequest<{ events: EventItem[] }>('/api/events?limit=50&sort=upcoming')
+      .then((res) => setCatalogEvents(res.events || []))
+      .catch(() => setCatalogEvents([]));
+  }, []);
 
   const handleRegister = async () => {
     if (!user) {
@@ -118,25 +142,107 @@ export default function EventDetailsPage() {
     }
   };
 
+  const handleCopyLink = async () => {
+    if (!event) return;
+    const shareUrl = `${window.location.origin}/events/${event.id}`;
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+      setCopiedLink(true);
+      window.setTimeout(() => setCopiedLink(false), 2000);
+    } catch {
+      setFeedback({
+        type: 'error',
+        message: 'Unable to copy event link automatically.',
+      });
+    }
+  };
+
+  const handleAddToCalendar = () => {
+    if (!event) return;
+    downloadEventIcs({
+      id: event.id,
+      title: event.title,
+      description: event.description,
+      venue: event.venue,
+      startTime: event.startTime,
+      endTime: event.endTime,
+      organizerName:
+        event.organizer.organizerProfile?.organizationName || event.organizer.fullName,
+    });
+  };
+
+  const { prevEvent, nextEvent, relatedEvents } = useMemo(() => {
+    if (!event || catalogEvents.length === 0) {
+      return { prevEvent: null, nextEvent: null, relatedEvents: [] as EventItem[] };
+    }
+    const idx = catalogEvents.findIndex((item) => item.id === event.id);
+    const prev = idx > 0 ? catalogEvents[idx - 1] : null;
+    const next = idx >= 0 && idx < catalogEvents.length - 1 ? catalogEvents[idx + 1] : null;
+    const sameCategory = catalogEvents.filter(
+      (item) => item.id !== event.id && item.categoryId === event.categoryId
+    );
+    const fallbackOthers = catalogEvents.filter(
+      (item) => item.id !== event.id && item.categoryId !== event.categoryId
+    );
+    return {
+      prevEvent: prev,
+      nextEvent: next,
+      relatedEvents: [...sameCategory, ...fallbackOthers].slice(0, 3),
+    };
+  }, [catalogEvents, event]);
+
   const now = new Date();
   const isRegistered = event?.myRegistration?.status === 'CONFIRMED';
   const deadlinePassed = event ? new Date(event.registrationDeadline) < now : false;
   const eventStarted = event ? new Date(event.startTime) <= now : false;
   const isFull = event ? event.spotsRemaining <= 0 : false;
   const isCancelled = event?.eventStatus === 'CANCELLED';
+  const saved = event ? isSaved(event.id) : false;
+  const trackColor = event ? getTrackAccent(event.category.name) : '#0047ff';
+  const fillPercent = event
+    ? Math.min(100, Math.round((event.registrationCount / Math.max(1, event.capacity)) * 100))
+    : 0;
+  const countdown = event ? formatCountdown(event.startTime, event.endTime) : null;
 
   return (
     <div data-surface="paper" className="surface-section min-h-screen flex flex-col">
       <Navbar />
 
       <main className="flex-1 raster-container py-8">
-        <Link
-          to="/events"
-          className="inline-flex items-center gap-2 text-sm font-semibold surface-muted hover:text-[var(--surface-fg)] mb-6"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Back to Events</span>
-        </Link>
+        <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
+          <Link
+            to="/events"
+            className="inline-flex items-center gap-2 text-sm font-semibold surface-muted hover:text-[var(--surface-fg)]"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            <span>Back to Events</span>
+          </Link>
+
+          {prevEvent || nextEvent ? (
+            <div className="flex items-center gap-2">
+              {prevEvent ? (
+                <Link
+                  to={`/events/${prevEvent.id}`}
+                  className="raster-btn-secondary px-3 py-1.5 text-xs"
+                  title={prevEvent.title}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span>Previous</span>
+                </Link>
+              ) : null}
+              {nextEvent ? (
+                <Link
+                  to={`/events/${nextEvent.id}`}
+                  className="raster-btn-secondary px-3 py-1.5 text-xs"
+                  title={nextEvent.title}
+                >
+                  <span>Next Event</span>
+                  <ArrowRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : null}
+            </div>
+          ) : null}
+        </div>
 
         {loading ? (
           <div className="surface-card h-96 animate-pulse" />
@@ -159,7 +265,7 @@ export default function EventDetailsPage() {
             </div>
           </div>
         ) : (
-          <div className="space-y-6">
+          <div className="space-y-8">
             {feedback ? (
               <FeedbackBanner
                 type={feedback.type}
@@ -181,10 +287,7 @@ export default function EventDetailsPage() {
 
                   <div className="p-6 sm:p-8">
                     <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1 font-mono text-xs">
-                      <span
-                        className="font-semibold"
-                        style={{ color: getTrackAccent(event.category.name) }}
-                      >
+                      <span className="font-semibold" style={{ color: trackColor }}>
                         {event.category.name}
                       </span>
                       <span className="surface-muted" aria-hidden="true">
@@ -267,7 +370,22 @@ export default function EventDetailsPage() {
               {/* Right Column: Registration Card */}
               <aside className="col-span-4 sm:col-span-8 lg:col-span-4 surface-card p-6 space-y-5 lg:sticky lg:top-24">
                 <div>
-                  <h2 className="font-mono text-xs font-semibold surface-muted">Schedule & Venue</h2>
+                  <div className="flex items-center justify-between gap-2">
+                    <h2 className="font-mono text-xs font-semibold surface-muted">
+                      Schedule & Venue
+                    </h2>
+                    {countdown?.label ? (
+                      <span
+                        className={`font-mono text-xs font-semibold tabular-nums ${
+                          countdown.phase === 'live'
+                            ? 'text-[#007a4d] dark:text-[#7ee2a8]'
+                            : 'surface-muted'
+                        }`}
+                      >
+                        {countdown.label}
+                      </span>
+                    ) : null}
+                  </div>
                   <div className="mt-4 space-y-3 text-sm">
                     <div className="flex items-start gap-3">
                       <Calendar className="w-4 h-4 mt-0.5 shrink-0" />
@@ -286,11 +404,32 @@ export default function EventDetailsPage() {
                     </div>
                     <div className="flex items-start gap-3">
                       <Users className="w-4 h-4 mt-0.5 shrink-0" />
-                      <div>
-                        <p className="font-semibold font-mono tabular-nums">
-                          {event.registrationCount} / {event.capacity} seats
-                        </p>
-                        <p className="font-mono text-xs surface-muted tabular-nums">
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-baseline justify-between gap-2">
+                          <p className="font-semibold font-mono tabular-nums">
+                            {event.registrationCount} / {event.capacity} seats
+                          </p>
+                          <span className="font-mono text-xs surface-muted tabular-nums">
+                            {fillPercent}% full
+                          </span>
+                        </div>
+                        <div
+                          className="mt-1.5 w-full h-1.5 bg-[var(--surface-rule-soft)] overflow-hidden"
+                          role="progressbar"
+                          aria-valuenow={fillPercent}
+                          aria-valuemin={0}
+                          aria-valuemax={100}
+                          aria-label="Event seat capacity"
+                        >
+                          <div
+                            className="h-full"
+                            style={{
+                              width: `${fillPercent}%`,
+                              backgroundColor: isFull || fillPercent >= 90 ? '#ff3d00' : trackColor,
+                            }}
+                          />
+                        </div>
+                        <p className="mt-1.5 font-mono text-xs surface-muted tabular-nums">
                           Closes {formatDateTime(event.registrationDeadline)}
                         </p>
                       </div>
@@ -306,7 +445,7 @@ export default function EventDetailsPage() {
                     </div>
                   ) : isRegistered ? (
                     <>
-                      <div className="bg-[#e9ff32] border border-[#101010] p-3.5 text-sm text-[#101010]">
+                      <div className="bg-[#e9ff32] border border-[#101010] p-3.5 text-sm text-[#101318]">
                         <p className="font-bold">Registered</p>
                         <p className="text-xs mt-0.5 font-mono">
                           Ticket: {event.myRegistration?.ticket?.ticketCode}
@@ -360,9 +499,78 @@ export default function EventDetailsPage() {
                                   : 'Sign In to Register'}
                     </button>
                   )}
+
+                  <div className="grid grid-cols-3 gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => toggleSaved(event.id)}
+                      aria-pressed={saved}
+                      className={`px-2.5 py-2 text-xs font-semibold border inline-flex items-center justify-center gap-1.5 step-transition whitespace-nowrap ${
+                        saved
+                          ? 'border-[var(--surface-rule)] bg-[#dff044] text-[#101318]'
+                          : 'border-[var(--surface-rule)] bg-[var(--surface-card)] text-[var(--surface-fg)] hover:bg-[#dce2ec] dark:hover:bg-[#252b36]'
+                      }`}
+                    >
+                      <Bookmark className={`w-3.5 h-3.5 ${saved ? 'fill-current' : ''}`} />
+                      <span>{saved ? 'Saved' : 'Save'}</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleAddToCalendar}
+                      className="raster-btn-secondary px-2.5 py-2 text-xs"
+                      title="Download .ics calendar invite"
+                    >
+                      <CalendarPlus className="w-3.5 h-3.5" />
+                      <span>Calendar</span>
+                    </button>
+
+                    <button
+                      type="button"
+                      onClick={handleCopyLink}
+                      className="raster-btn-secondary px-2.5 py-2 text-xs"
+                    >
+                      {copiedLink ? (
+                        <>
+                          <Check className="w-3.5 h-3.5 text-[#007a4d] dark:text-[#7ee2a8]" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Share2 className="w-3.5 h-3.5" />
+                          <span>Share</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
                 </div>
               </aside>
             </div>
+
+            {relatedEvents.length > 0 ? (
+              <section className="pt-8 border-t border-[var(--surface-rule)]">
+                <div className="flex items-end justify-between gap-4 mb-6">
+                  <div>
+                    <p className="font-mono text-xs surface-muted">Explore More</p>
+                    <h2 className="font-display text-xl sm:text-2xl font-extrabold tracking-tight mt-1">
+                      More Campus Events
+                    </h2>
+                  </div>
+                  <Link
+                    to={`/events?categoryId=${event.categoryId}`}
+                    className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--surface-fg)] underline underline-offset-4 whitespace-nowrap"
+                  >
+                    <span>View {event.category.name}</span>
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </Link>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                  {relatedEvents.map((rel) => (
+                    <EventCard key={rel.id} event={rel} />
+                  ))}
+                </div>
+              </section>
+            ) : null}
           </div>
         )}
       </main>
