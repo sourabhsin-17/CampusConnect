@@ -9,6 +9,8 @@ export type EventType =
   | 'CAREER'
   | 'OTHER';
 
+export type DeliveryMode = 'IN_PERSON' | 'ONLINE' | 'HYBRID';
+
 export type ApprovalStatus =
   | 'DRAFT'
   | 'PENDING_APPROVAL'
@@ -62,6 +64,15 @@ export interface EventCategory {
   totalEventCount?: number;
 }
 
+export interface ScheduleClash {
+  eventId: string;
+  title: string;
+  venue: string;
+  startTime: string;
+  endTime: string;
+  status: string;
+}
+
 export interface EventItem {
   id: string;
   title: string;
@@ -70,12 +81,19 @@ export interface EventItem {
   posterUrl?: string | null;
   venue: string;
   eventType: EventType;
+  deliveryMode?: DeliveryMode;
+  department?: string | null;
+  tags?: string | null;
+  isFree?: boolean;
+  priceInCents?: number;
+  waitlistEnabled?: boolean;
   eligibility: string;
   startTime: string;
   endTime: string;
   registrationDeadline: string;
   capacity: number;
   registrationCount: number;
+  waitlistCount?: number;
   spotsRemaining: number;
   attendanceCount?: number;
   approvalStatus: ApprovalStatus;
@@ -91,6 +109,12 @@ export interface EventItem {
     organizerProfile?: { organizationName: string; department?: string | null; bio?: string | null } | null;
   };
   isRegistered?: boolean;
+  isWaitlisted?: boolean;
+  waitlistPosition?: number | null;
+  clashes?: ScheduleClash[];
+  similarEvents?: EventItem[];
+  recommendationReason?: string;
+  recommendationScore?: number;
   announcements?: AnnouncementItem[];
   approvals?: EventApprovalItem[];
   myRegistration?: RegistrationItem | null;
@@ -155,12 +179,51 @@ export interface RegistrationItem {
   id: string;
   eventId: string;
   studentId: string;
-  status: 'CONFIRMED' | 'CANCELLED';
+  status: 'CONFIRMED' | 'WAITLISTED' | 'CANCELLED';
   notes?: string | null;
   registeredAt: string;
+  waitlistedAt?: string | null;
+  waitlistPosition?: number | null;
   cancelledAt?: string | null;
   event: EventItem;
   ticket?: TicketItem | null;
+}
+
+export interface TimetableResponse {
+  schedule: {
+    registrationId: string;
+    status: 'CONFIRMED' | 'WAITLISTED';
+    event: {
+      id: string;
+      title: string;
+      venue: string;
+      eventType: EventType;
+      deliveryMode: DeliveryMode;
+      startTime: string;
+      endTime: string;
+      registrationDeadline: string;
+      category: { id: string; name: string };
+      organizer: {
+        fullName: string;
+        organizerProfile?: { organizationName: string } | null;
+      };
+    };
+    ticket?: { id: string; ticketCode: string; status: string } | null;
+    clashes: ScheduleClash[];
+  }[];
+  clashPairs: {
+    eventA: { id: string; title: string; startTime: string; endTime: string };
+    eventB: { id: string; title: string; startTime: string; endTime: string };
+  }[];
+  upcomingDeadlines: {
+    id: string;
+    title: string;
+    venue: string;
+    startTime: string;
+    registrationDeadline: string;
+    spotsRemaining: number;
+    category: { id: string; name: string };
+  }[];
 }
 
 export interface NotificationItem {

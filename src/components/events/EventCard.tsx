@@ -2,7 +2,13 @@ import { ArrowRight, Bookmark } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { getTrackAccent } from '../../data/siteData';
 import { useSavedEvents } from '../../lib/bookmarks';
-import { formatCountdown, formatDateTime, formatEventTypeLabel } from '../../lib/format';
+import {
+  formatCountdown,
+  formatDateTime,
+  formatDeliveryModeLabel,
+  formatEventTypeLabel,
+  formatPriceLabel,
+} from '../../lib/format';
 import type { EventItem } from '../../types';
 import { PosterImage } from '../ui/PosterImage';
 
@@ -83,7 +89,15 @@ export function EventCard({ event }: { event: EventItem }) {
               </span>
             ) : null}
           </p>
-          <p className="truncate">{event.venue}</p>
+          <p className="truncate">
+            {event.venue} · {formatDeliveryModeLabel(event.deliveryMode)} ·{' '}
+            {formatPriceLabel(event.isFree, event.priceInCents)}
+          </p>
+          {event.recommendationReason ? (
+            <p className="text-[11px] font-medium text-[#0047ff] dark:text-[#dff044] line-clamp-1 pt-0.5">
+              {event.recommendationReason}
+            </p>
+          ) : null}
         </div>
 
         <div className="mt-auto pt-4 space-y-3">
@@ -103,13 +117,23 @@ export function EventCard({ event }: { event: EventItem }) {
                 isFull ? 'text-[#ff3d00]' : 'text-[var(--surface-fg)]'
               }`}
             >
-              {isFull ? '0 seats left' : `${event.spotsRemaining} seats left`}
+              {isFull
+                ? event.waitlistEnabled
+                  ? 'Full · Waitlist Open'
+                  : '0 seats left'
+                : `${event.spotsRemaining} seats left`}
             </span>
             <Link
               to={`/events/${event.id}`}
               className="inline-flex items-center gap-1 text-xs font-semibold text-[var(--surface-fg)] hover:underline underline-offset-4 whitespace-nowrap shrink-0"
             >
-              <span>{event.isRegistered ? 'Registered' : 'Details'}</span>
+              <span>
+                {event.isRegistered
+                  ? 'Registered'
+                  : event.isWaitlisted
+                    ? 'Waitlisted'
+                    : 'Details'}
+              </span>
               <ArrowRight className="w-3.5 h-3.5" />
             </Link>
           </div>

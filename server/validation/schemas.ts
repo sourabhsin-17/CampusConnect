@@ -67,6 +67,12 @@ export const eventSchema = z
     categoryId: z.string().min(1, 'Category is required'),
     venue: z.string().trim().min(2, 'Venue is required').max(200),
     eventType: z.enum(['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER']),
+    deliveryMode: z.enum(['IN_PERSON', 'ONLINE', 'HYBRID']).default('IN_PERSON'),
+    department: z.string().trim().max(120).optional().nullable(),
+    tags: z.string().trim().max(300).optional().nullable(),
+    isFree: z.boolean().default(true),
+    priceInCents: z.coerce.number().int().min(0).max(1000000).default(0),
+    waitlistEnabled: z.boolean().default(true),
     eligibility: z.string().trim().min(2).max(200).default('Open to all enrolled students'),
     startTime: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid start date/time'),
     endTime: z.string().refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid end date/time'),
@@ -88,6 +94,25 @@ export const eventSchema = z
 export const registrationCreateSchema = z.object({
   eventId: z.string().min(1, 'Event ID is required'),
   notes: z.string().trim().max(300).optional(),
+  joinWaitlist: z.boolean().optional(),
+});
+
+export const aiChatSchema = z.object({
+  message: z.string().trim().min(2, 'Please enter a question or search query').max(600),
+});
+
+export const aiOrganizerAssistSchema = z.object({
+  task: z.enum([
+    'draft_description',
+    'suggest_title_category',
+    'draft_announcement',
+    'summarize_roster',
+  ]),
+  title: z.string().trim().max(150).optional(),
+  notes: z.string().trim().min(3, 'Please provide brief notes for the assistant').max(1200),
+  eventType: z.string().trim().max(40).optional(),
+  venue: z.string().trim().max(200).optional(),
+  eventId: z.string().trim().max(80).optional(),
 });
 
 export const announcementSchema = z.object({

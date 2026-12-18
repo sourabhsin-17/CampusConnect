@@ -1,4 +1,4 @@
-import { CheckCircle2, Download, Megaphone, QrCode, Search } from 'lucide-react';
+import { CheckCircle2, Download, Megaphone, QrCode, Search, Sparkles } from 'lucide-react';
 import React, { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { QrScannerModal } from '../../components/attendance/QrScannerModal';
@@ -11,7 +11,7 @@ import type { AnnouncementItem, EventItem } from '../../types';
 
 interface ParticipantRow {
   id: string;
-  status: 'CONFIRMED' | 'CANCELLED';
+  status: 'CONFIRMED' | 'WAITLISTED' | 'CANCELLED';
   registeredAt: string;
   student: {
     id: string;
@@ -47,6 +47,8 @@ export default function EventParticipantsPage() {
   const [annTitle, setAnnTitle] = useState('');
   const [annMessage, setAnnMessage] = useState('');
   const [sendingAnn, setSendingAnn] = useState(false);
+  const [aiDrafting, setAiDrafting] = useState(false);
+  const [aiSummary, setAiSummary] = useState('');
 
   const loadRoster = useCallback(async () => {
     if (!id) return;
@@ -142,7 +144,47 @@ export default function EventParticipantsPage() {
     }
   };
 
+  const handleAiAssist = async (task: 'draft_announcement' | 'summarize_roster') => {
+    if (!id) return;
+    setAiDrafting(true);
+    setFeedback(null);
+    try {
+      const notes =
+        task === 'draft_announcement'
+          ? annTitle.trim() || annMessage.trim() || `Pre-event reminder and arrival instructions for ${event?.title || 'event'}`
+          : `Summarize current registration turnout, waitlist demand, and check-in progress for ${event?.title || 'event'}.`;
+      const res = await apiRequest<{ suggestedTitle?: string; generatedText: string }>(
+        '/api/ai/organizer-assist',
+        {
+          method: 'POST',
+          body: JSON.stringify({
+            task,
+            eventId: id,
+            title: event?.title,
+            venue: event?.venue,
+            eventType: event?.eventType,
+            notes,
+          }),
+        }
+      );
+      if (task === 'draft_announcement') {
+        if (res.suggestedTitle) setAnnTitle(res.suggestedTitle);
+        if (res.generatedText) setAnnMessage(res.generatedText);
+      } else {
+        setAiSummary(res.generatedText);
+      }
+    } catch (err) {
+      setFeedback({
+        type: 'error',
+        message: err instanceof Error ? err.message : 'AI organizer assistant unavailable.',
+      });
+    } finally {
+      setAiDrafting(false);
+    }
+  };
+
   const confirmedCount = participants.filter((p) => p.status === 'CONFIRMED').length;
+  const waitlistedCount = participants.filter((p) => p.status === 'WAITLISTED').length;
   const attendedCount = participants.filter((p) => Boolean(p.ticket?.attendance)).length;
 
   return (
@@ -180,12 +222,18 @@ export default function EventParticipantsPage() {
         ) : null}
 
         {/* Attendance Summary Strip */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
           <div className="surface-card p-4">
             <p className="text-xs text-slate-500 dark:text-slate-400">Confirmed Registrants</p>
             <p className="mt-1 font-display text-2xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
               {confirmedCount}
               {event ? ` / ${event.capacity}` : ''}
+            </p>
+          </div>
+          <div className="surface-card p-4">
+            <p className="text-xs text-slate-500 dark:text-slate-400">Waitlisted</p>
+            <p className="mt-1 font-display text-2xl font-bold text-amber-700 dark:text-amber-400 tabular-nums">
+              {waitlistedCount}
             </p>
           </div>
           <div className="surface-card p-4">
@@ -219,6 +267,7 @@ export default function EventParticipantsPage() {
             {[
               { key: 'ALL', label: 'All' },
               { key: 'CONFIRMED', label: 'Confirmed' },
+              { key: 'WAITLISTED', label: 'Waitlisted' },
               { key: 'ATTENDED', label: 'Attended' },
               { key: 'NOT_ATTENDED', label: 'Not Checked In' },
             ].map((tab) => (
@@ -299,7 +348,9 @@ export default function EventParticipantsPage() {
                                 ? `Checked In (${row.ticket?.attendance?.method})`
                                 : row.status === 'CANCELLED'
                                   ? 'Cancelled'
-                                  : 'Registered'
+                                  : row.status === 'WAITLISTED'
+                                    ? 'Waitlisted'
+                                    : 'Registered'
                             }
                           />
                         </td>
@@ -319,6 +370,10 @@ export default function EventParticipantsPage() {
                             >
                               Mark Present
                             </button>
+                          ) : row.status === 'WAITLISTED' ? (
+                            <span className="text-xs text-amber-700 dark:text-amber-400">
+                              In Queue
+                            </span>
                           ) : (
                             <span className="text-xs text-slate-400">Voided</span>
                           )}
@@ -338,15 +393,44 @@ export default function EventParticipantsPage() {
             onSubmit={handlePostAnnouncement}
             className="lg:col-span-5 surface-card p-6 space-y-4"
           >
-            <div className="flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-[#0047ff] dark:text-[#dff044]" />
-              <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
-                Notify Registrants
-              </h2>
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Megaphone className="w-4 h-4 text-[#0047ff] dark:text-[#dff044]" />
+                <h2 className="text-base font-semibold text-slate-900 dark:text-slate-100">
+                  Notify Registrants
+                </h2>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  disabled={aiDrafting}
+                  onClick={() => handleAiAssist('draft_announcement')}
+                  className="raster-btn-secondary px-2.5 py-1 text-xs disabled:opacity-50"
+                >
+                  <Sparkles className="w-3 h-3" />
+                  <span>{aiDrafting ? '...' : 'AI Draft'}</span>
+                </button>
+                <button
+                  type="button"
+                  disabled={aiDrafting}
+                  onClick={() => handleAiAssist('summarize_roster')}
+                  className="raster-btn-secondary px-2.5 py-1 text-xs disabled:opacity-50"
+                >
+                  <span>Summary</span>
+                </button>
+              </div>
             </div>
             <p className="text-xs text-slate-500 dark:text-slate-400">
               Send an announcement directly to every confirmed participant&apos;s notification inbox.
             </p>
+            {aiSummary ? (
+              <div className="p-3 border border-[var(--surface-rule-soft)] bg-[var(--surface-bg)] text-xs leading-relaxed">
+                <p className="font-mono font-semibold uppercase mb-1 surface-muted">
+                  AI Roster Summary
+                </p>
+                <p>{aiSummary}</p>
+              </div>
+            ) : null}
             <div>
               <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
                 Subject

@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Upload } from 'lucide-react';
+import { Sparkles, Upload } from 'lucide-react';
 import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate, useParams } from 'react-router-dom';
@@ -18,6 +18,12 @@ const formSchema = z
     categoryId: z.string().min(1, 'Please choose a category'),
     venue: z.string().trim().min(2, 'Venue is required'),
     eventType: z.enum(['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER']),
+    deliveryMode: z.enum(['IN_PERSON', 'ONLINE', 'HYBRID']).default('IN_PERSON'),
+    department: z.string().trim().max(120).optional().default(''),
+    tags: z.string().trim().max(250).optional().default(''),
+    isFree: z.boolean().default(true),
+    priceDollars: z.coerce.number().min(0).max(5000).default(0),
+    waitlistEnabled: z.boolean().default(true),
     eligibility: z.string().trim().min(2, 'Eligibility criteria is required'),
     startTime: z.string().min(1, 'Start date and time required'),
     endTime: z.string().min(1, 'End date and time required'),
@@ -49,19 +55,38 @@ export default function EventFormPage() {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(isEdit);
 
+  const [aiNotes, setAiNotes] = useState('');
+  const [aiLoading, setAiLoading] = useState(false);
+  const [aiMessage, setAiMessage] = useState<{ type: 'success' | 'error'; text: string } | null>(
+    null
+  );
+
   const {
     register,
     handleSubmit,
     reset,
+    watch,
+    setValue,
     formState: { errors, isSubmitting },
   } = useForm({
     resolver: zodResolver(formSchema),
     defaultValues: {
       eventType: 'WORKSHOP' as const,
+      deliveryMode: 'IN_PERSON' as const,
+      department: '',
+      tags: '',
+      isFree: true,
+      priceDollars: 0,
+      waitlistEnabled: true,
       eligibility: 'Open to all enrolled students',
       capacity: 60,
     },
   });
+
+  const isFreeValue = watch('isFree');
+  const currentTitle = watch('title');
+  const currentType = watch('eventType');
+  const currentVenue = watch('venue');
 
   const [loadError, setLoadError] = useState('');
 
@@ -83,6 +108,12 @@ export default function EventFormPage() {
           categoryId: ev.categoryId,
           venue: ev.venue,
           eventType: ev.eventType,
+          deliveryMode: ev.deliveryMode || 'IN_PERSON',
+          department: ev.department || '',
+          tags: ev.tags || '',
+          isFree: ev.isFree ?? true,
+          priceDollars: ev.priceInCents ? ev.priceInCents / 100 : 0,
+          waitlistEnabled: ev.waitlistEnabled ?? true,
           eligibility: ev.eligibility,
           startTime: toLocalDateTimeInput(ev.startTime),
           endTime: toLocalDateTimeInput(ev.endTime),
@@ -115,11 +146,75 @@ export default function EventFormPage() {
     }
   };
 
+  const handleAiAssist = async (task: 'draft_description' | 'suggest_title_category') => {
+    const seedNotes = aiNotes.trim() || currentTitle?.trim() || '';
+    if (!seedNotes) {
+      setAiMessage({
+        type: 'error',
+        text: 'Enter a brief topic note or event title first so the AI assistant can draft copy.',
+      });
+      return;
+    }
+
+    setAiLoading(true);
+    setAiMessage(null);
+    try {
+      const res = await apiRequest<{
+        suggestedTitle?: string;
+        suggestedCategoryId?: string;
+        suggestedTags?: string;
+        generatedText: string;
+      }>('/api/ai/organizer-assist', {
+        method: 'POST',
+        body: JSON.stringify({
+          task,
+          title: currentTitle || undefined,
+          notes: seedNotes,
+          eventType: currentType,
+          venue: currentVenue || undefined,
+          eventId: id || undefined,
+        }),
+      });
+
+      if (task === 'suggest_title_category') {
+        if (res.suggestedTitle) setValue('title', res.suggestedTitle, { shouldValidate: true });
+        if (res.suggestedCategoryId) {
+          setValue('categoryId', res.suggestedCategoryId, { shouldValidate: true });
+        }
+        if (res.suggestedTags) setValue('tags', res.suggestedTags);
+        setAiMessage({
+          type: 'success',
+          text: 'Suggested title, category, and topic tags applied.',
+        });
+      } else {
+        if (res.generatedText) {
+          setValue('description', res.generatedText, { shouldValidate: true });
+        }
+        if (res.suggestedTags) setValue('tags', res.suggestedTags);
+        setAiMessage({
+          type: 'success',
+          text: 'Event description drafted and populated below.',
+        });
+      }
+    } catch (err) {
+      setAiMessage({
+        type: 'error',
+        text: err instanceof Error ? err.message : 'AI organizer assistant unavailable.',
+      });
+    } finally {
+      setAiLoading(false);
+    }
+  };
+
   const onSubmit = async (values: EventFormValues) => {
     setError('');
     try {
+      const { priceDollars, ...rest } = values;
       const payload = {
-        ...values,
+        ...rest,
+        department: rest.department?.trim() || null,
+        tags: rest.tags?.trim() || null,
+        priceInCents: rest.isFree ? 0 : Math.round((Number(priceDollars) || 0) * 100),
         startTime: new Date(values.startTime).toISOString(),
         endTime: new Date(values.endTime).toISOString(),
         registrationDeadline: new Date(values.registrationDeadline).toISOString(),
@@ -164,6 +259,54 @@ export default function EventFormPage() {
           className="max-w-3xl surface-card p-6 sm:p-8 space-y-6"
         >
           {error ? <FeedbackBanner type="error" message={error} onDismiss={() => setError('')} /> : null}
+
+          {/* AI Copy Assistant */}
+          <div className="border border-[var(--surface-rule)] bg-[var(--surface-bg)] p-4 space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-[#0047ff] dark:text-[#dff044]" />
+                <span className="font-mono text-xs font-semibold uppercase tracking-wide">
+                  AI Event Copy Assistant
+                </span>
+              </div>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2">
+              <input
+                type="text"
+                value={aiNotes}
+                onChange={(e) => setAiNotes(e.target.value)}
+                placeholder="Brief notes (e.g. hands-on ROS2 rover workshop for engineering students)..."
+                className="raster-input flex-1 px-3 py-2 text-xs"
+              />
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={() => handleAiAssist('suggest_title_category')}
+                className="raster-btn-secondary px-3 py-2 text-xs whitespace-nowrap disabled:opacity-50"
+              >
+                {aiLoading ? 'Working...' : 'Suggest Title & Category'}
+              </button>
+              <button
+                type="button"
+                disabled={aiLoading}
+                onClick={() => handleAiAssist('draft_description')}
+                className="raster-btn-secondary px-3 py-2 text-xs whitespace-nowrap disabled:opacity-50"
+              >
+                {aiLoading ? 'Drafting...' : 'Draft Description'}
+              </button>
+            </div>
+            {aiMessage ? (
+              <p
+                className={`text-xs ${
+                  aiMessage.type === 'error'
+                    ? 'text-[#ff3d00]'
+                    : 'text-emerald-700 dark:text-emerald-400'
+                }`}
+              >
+                {aiMessage.text}
+              </p>
+            ) : null}
+          </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-start">
             <div className="space-y-2">
@@ -225,22 +368,38 @@ export default function EventFormPage() {
                 ) : null}
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
-                  Event Format
-                </label>
-                <select
-                  {...register('eventType')}
-                  className="raster-input w-full px-3.5 py-2.5 text-sm"
-                >
-                  <option value="WORKSHOP">Workshop</option>
-                  <option value="HACKATHON">Hackathon</option>
-                  <option value="SEMINAR">Seminar</option>
-                  <option value="CAREER">Career Forum</option>
-                  <option value="CULTURAL">Cultural</option>
-                  <option value="SPORTS">Sports</option>
-                  <option value="OTHER">Other</option>
-                </select>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    Event Format
+                  </label>
+                  <select
+                    {...register('eventType')}
+                    className="raster-input w-full px-3 py-2.5 text-sm"
+                  >
+                    <option value="WORKSHOP">Workshop</option>
+                    <option value="HACKATHON">Hackathon</option>
+                    <option value="SEMINAR">Seminar</option>
+                    <option value="CAREER">Career Forum</option>
+                    <option value="CULTURAL">Cultural</option>
+                    <option value="SPORTS">Sports</option>
+                    <option value="OTHER">Other</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                    Delivery Mode
+                  </label>
+                  <select
+                    {...register('deliveryMode')}
+                    className="raster-input w-full px-3 py-2.5 text-sm"
+                  >
+                    <option value="IN_PERSON">In-Person</option>
+                    <option value="ONLINE">Online</option>
+                    <option value="HYBRID">Hybrid</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
@@ -298,6 +457,32 @@ export default function EventFormPage() {
             </div>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Host Department
+              </label>
+              <input
+                type="text"
+                {...register('department')}
+                placeholder="Computer Science & Engineering"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
+                Topic Tags (comma-separated)
+              </label>
+              <input
+                type="text"
+                {...register('tags')}
+                placeholder="ai, robotics, hardware, systems"
+                className="raster-input w-full px-3.5 py-2.5 text-sm"
+              />
+            </div>
+          </div>
+
           <div>
             <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1.5">
               Eligibility Criteria
@@ -312,6 +497,43 @@ export default function EventFormPage() {
                 {errors.eligibility.message}
               </p>
             ) : null}
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                {...register('isFree')}
+                className="w-4 h-4 accent-[#0047ff] dark:accent-[#dff044]"
+              />
+              <span>Free Admission</span>
+            </label>
+
+            {!isFreeValue ? (
+              <div>
+                <label className="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">
+                  Ticket Price (USD)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  step="0.50"
+                  {...register('priceDollars')}
+                  className="raster-input w-full px-3 py-2 text-sm tabular-nums"
+                />
+              </div>
+            ) : (
+              <div />
+            )}
+
+            <label className="flex items-center gap-2.5 text-sm text-slate-700 dark:text-slate-300">
+              <input
+                type="checkbox"
+                {...register('waitlistEnabled')}
+                className="w-4 h-4 accent-[#0047ff] dark:accent-[#dff044]"
+              />
+              <span>Enable Auto-Waitlist</span>
+            </label>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">

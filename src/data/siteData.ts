@@ -11,6 +11,7 @@ export const SITE_DATA = {
   navLinks: [
     { label: 'Events', to: '/events' },
     { label: 'Calendar', to: '/events?view=calendar' },
+    { label: 'Assistant', to: '/assistant' },
     { label: 'Categories', to: '/#categories' },
     { label: 'USN', to: '/usn' },
   ],

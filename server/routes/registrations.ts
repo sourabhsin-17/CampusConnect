@@ -2,13 +2,14 @@ import { Router } from 'express';
 import { prisma } from '../config/prisma.ts';
 import { authenticate, requireRole } from '../middleware/auth.ts';
 import { createNotification } from '../services/notificationService.ts';
+import { promoteWaitlistedRegistrations } from '../services/waitlistService.ts';
 import { createQrPayload, generateOpaqueTicketCode } from '../utils/crypto.ts';
 import { AppError } from '../utils/errors.ts';
 import { registrationCreateSchema } from '../validation/schemas.ts';
 
 const router = Router();
 
-// Student's registrations (upcoming + history)
+// Student's registrations (upcoming + history + waitlisted)
 router.get('/my', authenticate, requireRole('STUDENT'), async (req, res, next) => {
   try {
     const registrations = await prisma.registration.findMany({
@@ -45,7 +46,7 @@ router.get('/my', authenticate, requireRole('STUDENT'), async (req, res, next) =
   }
 });
 
-// Register for an event (transaction-safe capacity + duplicate + deadline checks)
+// Register for an event (or join waitlist when full and joinWaitlist=true)
 router.post('/', authenticate, requireRole('STUDENT'), async (req, res, next) => {
   try {
     const parsed = registrationCreateSchema.parse(req.body);
@@ -80,20 +81,98 @@ router.post('/', authenticate, requireRole('STUDENT'), async (req, res, next) =>
       const confirmedCount = await tx.registration.count({
         where: { eventId: event.id, status: 'CONFIRMED' },
       });
+
       if (confirmedCount >= event.capacity) {
-        throw new AppError(409, 'EVENT_FULL', 'This event has reached maximum capacity.');
+        if (!parsed.joinWaitlist) {
+          throw new AppError(
+            409,
+            'EVENT_FULL',
+            event.waitlistEnabled
+              ? 'This event has reached maximum capacity. You can join the waitlist.'
+              : 'This event has reached maximum capacity.',
+            { waitlistAvailable: event.waitlistEnabled }
+          );
+        }
+
+        if (!event.waitlistEnabled) {
+          throw new AppError(
+            400,
+            'WAITLIST_DISABLED',
+            'Waitlist is not enabled for this event.'
+          );
+        }
+
+        if (existing && existing.status === 'WAITLISTED') {
+          throw new AppError(409, 'ALREADY_WAITLISTED', 'You are already on the waitlist for this event.');
+        }
+
+        let waitlisted;
+        if (existing) {
+          waitlisted = await tx.registration.update({
+            where: { id: existing.id },
+            data: {
+              status: 'WAITLISTED',
+              waitlistedAt: now,
+              cancelledAt: null,
+              registeredAt: now,
+              notes: parsed.notes || existing.notes,
+            },
+          });
+        } else {
+          waitlisted = await tx.registration.create({
+            data: {
+              eventId: event.id,
+              studentId,
+              status: 'WAITLISTED',
+              waitlistedAt: now,
+              notes: parsed.notes || null,
+            },
+          });
+        }
+
+        const waitlistPosition = await tx.registration.count({
+          where: {
+            eventId: event.id,
+            status: 'WAITLISTED',
+            waitlistedAt: { lte: waitlisted.waitlistedAt || now },
+          },
+        });
+
+        await createNotification(
+          {
+            userId: studentId,
+            type: 'EVENT_UPDATE',
+            title: `Joined Waitlist: ${event.title}`,
+            message: `You are #${waitlistPosition} on the waitlist for ${event.title}. You will be promoted automatically if a seat opens.`,
+            linkUrl: `/events/${event.id}`,
+          },
+          tx
+        );
+
+        const fullWaitlisted = await tx.registration.findUnique({
+          where: { id: waitlisted.id },
+          include: {
+            event: {
+              include: { category: { select: { id: true, name: true, slug: true } } },
+            },
+            ticket: true,
+          },
+        });
+
+        return { ...fullWaitlisted, waitlistPosition };
       }
 
       const ticketCode = generateOpaqueTicketCode();
       const qrToken = createQrPayload(ticketCode, event.id);
 
       let registration;
-      if (existing && existing.status === 'CANCELLED') {
+      if (existing && (existing.status === 'CANCELLED' || existing.status === 'WAITLISTED')) {
         registration = await tx.registration.update({
           where: { id: existing.id },
           data: {
             status: 'CONFIRMED',
             cancelledAt: null,
+            waitlistedAt: null,
             registeredAt: now,
             notes: parsed.notes || existing.notes,
           },
@@ -164,7 +243,7 @@ router.post('/', authenticate, requireRole('STUDENT'), async (req, res, next) =>
   }
 });
 
-// Cancel registration when permitted
+// Cancel confirmed or waitlisted registration and promote earliest waitlisted student when applicable
 router.patch('/:id/cancel', authenticate, requireRole('STUDENT'), async (req, res, next) => {
   try {
     const id = String(req.params.id);
@@ -189,7 +268,7 @@ router.patch('/:id/cancel', authenticate, requireRole('STUDENT'), async (req, re
           'Cannot cancel a registration after attendance has been checked in.'
         );
       }
-      if (registration.event.startTime <= new Date()) {
+      if (registration.status === 'CONFIRMED' && registration.event.startTime <= new Date()) {
         throw new AppError(
           400,
           'EVENT_ALREADY_STARTED',
@@ -197,9 +276,11 @@ router.patch('/:id/cancel', authenticate, requireRole('STUDENT'), async (req, re
         );
       }
 
+      const wasConfirmed = registration.status === 'CONFIRMED';
+
       const cancelled = await tx.registration.update({
         where: { id: registration.id },
-        data: { status: 'CANCELLED', cancelledAt: new Date() },
+        data: { status: 'CANCELLED', cancelledAt: new Date(), waitlistedAt: null },
       });
 
       if (registration.ticket) {
@@ -213,14 +294,24 @@ router.patch('/:id/cancel', authenticate, requireRole('STUDENT'), async (req, re
         {
           userId: studentId,
           type: 'EVENT_UPDATE',
-          title: `Registration Cancelled: ${registration.event.title}`,
-          message: `Your registration for ${registration.event.title} has been cancelled.`,
+          title: wasConfirmed
+            ? `Registration Cancelled: ${registration.event.title}`
+            : `Removed from Waitlist: ${registration.event.title}`,
+          message: wasConfirmed
+            ? `Your registration for ${registration.event.title} has been cancelled.`
+            : `You have left the waitlist for ${registration.event.title}.`,
           linkUrl: `/events/${registration.eventId}`,
         },
         tx
       );
 
-      return cancelled;
+      let promotedCount = 0;
+      if (wasConfirmed) {
+        const promoted = await promoteWaitlistedRegistrations(tx, registration.eventId, 1);
+        promotedCount = promoted.length;
+      }
+
+      return { ...cancelled, promotedFromWaitlist: promotedCount };
     });
 
     res.json({ success: true, data: updated });

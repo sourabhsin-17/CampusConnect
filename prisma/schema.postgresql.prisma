@@ -26,6 +26,12 @@ enum EventType {
   OTHER
 }
 
+enum DeliveryMode {
+  IN_PERSON
+  ONLINE
+  HYBRID
+}
+
 enum ApprovalStatus {
   DRAFT
   PENDING_APPROVAL
@@ -43,6 +49,7 @@ enum EventStatus {
 
 enum RegistrationStatus {
   CONFIRMED
+  WAITLISTED
   CANCELLED
 }
 
@@ -59,6 +66,7 @@ enum AttendanceMethod {
 
 enum NotificationType {
   REGISTRATION_CONFIRMED
+  WAITLIST_PROMOTED
   EVENT_UPDATE
   EVENT_CANCELLED
   EVENT_REMINDER
@@ -154,6 +162,12 @@ model Event {
   posterUrl            String?
   venue                String
   eventType            EventType      @default(WORKSHOP)
+  deliveryMode         DeliveryMode   @default(IN_PERSON)
+  department           String?
+  tags                 String?
+  isFree               Boolean        @default(true)
+  priceInCents         Int            @default(0)
+  waitlistEnabled      Boolean        @default(true)
   eligibility          String         @default("Open to all enrolled students")
   startTime            DateTime
   endTime              DateTime
@@ -180,6 +194,8 @@ model Event {
   @@index([categoryId])
   @@index([organizerId])
   @@index([startTime])
+  @@index([deliveryMode])
+  @@index([isFree])
 }
 
 model Registration {
@@ -188,6 +204,7 @@ model Registration {
   studentId    String
   status       RegistrationStatus @default(CONFIRMED)
   notes        String?
+  waitlistedAt DateTime?
   registeredAt DateTime           @default(now())
   cancelledAt  DateTime?
 
@@ -197,6 +214,7 @@ model Registration {
 
   @@unique([eventId, studentId])
   @@index([eventId, status])
+  @@index([eventId, status, waitlistedAt])
   @@index([studentId, status])
 }
 

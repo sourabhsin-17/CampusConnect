@@ -27,10 +27,27 @@ export default function EventsPage() {
   const [categoryId, setCategoryId] = useState(searchParams.get('categoryId') || '');
   const [eventType, setEventType] = useState(searchParams.get('eventType') || '');
   const [availability, setAvailability] = useState(searchParams.get('availability') || 'all');
+  const [department, setDepartment] = useState(searchParams.get('department') || '');
+  const [location, setLocation] = useState(searchParams.get('location') || '');
+  const [deliveryMode, setDeliveryMode] = useState(searchParams.get('deliveryMode') || '');
+  const [pricing, setPricing] = useState(searchParams.get('pricing') || 'all');
+  const [eligibility, setEligibility] = useState(searchParams.get('eligibility') || '');
   const [dateFrom, setDateFrom] = useState(searchParams.get('dateFrom') || '');
   const [dateTo, setDateTo] = useState(searchParams.get('dateTo') || '');
-  const [sort, setSort] = useState<'upcoming' | 'newest'>(
-    searchParams.get('sort') === 'newest' ? 'newest' : 'upcoming'
+  const rawSort = searchParams.get('sort') || 'upcoming';
+  const [sort, setSort] = useState<'upcoming' | 'newest' | 'popular' | 'recommended'>(
+    ['newest', 'popular', 'recommended'].includes(rawSort)
+      ? (rawSort as 'newest' | 'popular' | 'recommended')
+      : 'upcoming'
+  );
+  const [showAdvanced, setShowAdvanced] = useState(
+    Boolean(
+      searchParams.get('department') ||
+        searchParams.get('location') ||
+        searchParams.get('deliveryMode') ||
+        (searchParams.get('pricing') && searchParams.get('pricing') !== 'all') ||
+        searchParams.get('eligibility')
+    )
   );
   const [savedOnly, setSavedOnly] = useState(searchParams.get('saved') === '1');
   const [page, setPage] = useState(Number(searchParams.get('page') || 1));
@@ -49,6 +66,11 @@ export default function EventsPage() {
     if (categoryId) params.set('categoryId', categoryId);
     if (eventType) params.set('eventType', eventType);
     if (availability !== 'all') params.set('availability', availability);
+    if (department.trim()) params.set('department', department.trim());
+    if (location.trim()) params.set('location', location.trim());
+    if (deliveryMode) params.set('deliveryMode', deliveryMode);
+    if (pricing !== 'all') params.set('pricing', pricing);
+    if (eligibility.trim()) params.set('eligibility', eligibility.trim());
     if (dateFrom) params.set('dateFrom', dateFrom);
     if (dateTo) params.set('dateTo', dateTo);
     params.set('sort', sort);
@@ -75,6 +97,11 @@ export default function EventsPage() {
     categoryId,
     eventType,
     availability,
+    department,
+    location,
+    deliveryMode,
+    pricing,
+    eligibility,
     dateFrom,
     dateTo,
     sort,
@@ -111,6 +138,11 @@ export default function EventsPage() {
     setCategoryId('');
     setEventType('');
     setAvailability('all');
+    setDepartment('');
+    setLocation('');
+    setDeliveryMode('');
+    setPricing('all');
+    setEligibility('');
     setDateFrom('');
     setDateTo('');
     setSort('upcoming');
@@ -176,7 +208,7 @@ export default function EventsPage() {
                   setQ(e.target.value);
                   setPage(1);
                 }}
-                placeholder="Search events or organizers..."
+                placeholder="Semantic search (e.g. robotics, ML, career, biotech)..."
                 className="raster-input w-full pl-10 pr-4 py-2.5 text-sm"
               />
             </div>
@@ -225,13 +257,20 @@ export default function EventsPage() {
               <select
                 value={sort}
                 onChange={(e) => {
-                  setSort(e.target.value === 'newest' ? 'newest' : 'upcoming');
+                  const val = e.target.value;
+                  setSort(
+                    ['newest', 'popular', 'recommended'].includes(val)
+                      ? (val as 'newest' | 'popular' | 'recommended')
+                      : 'upcoming'
+                  );
                   setPage(1);
                 }}
                 aria-label="Sort events"
                 className="raster-input w-full px-3.5 py-2.5 text-sm"
               >
                 <option value="upcoming">Upcoming</option>
+                <option value="recommended">Recommended</option>
+                <option value="popular">Most Popular</option>
                 <option value="newest">Newest</option>
               </select>
             </div>
@@ -239,7 +278,7 @@ export default function EventsPage() {
 
           <div className="flex flex-wrap items-center justify-between gap-4 pt-3 border-t border-[var(--surface-rule-soft)]">
             <div className="flex flex-wrap items-center gap-3">
-              <div className="flex items-center border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d]">
+              <div className="flex items-center border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d] overflow-x-auto">
                 <button
                   type="button"
                   onClick={() => {
@@ -271,6 +310,20 @@ export default function EventsPage() {
                 <button
                   type="button"
                   onClick={() => {
+                    setAvailability('waitlist');
+                    setPage(1);
+                  }}
+                  className={`px-3 py-1.5 text-xs font-semibold border-l border-[var(--surface-rule)] step-transition whitespace-nowrap ${
+                    availability === 'waitlist'
+                      ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318]'
+                      : 'text-[#101318] dark:text-[#ebeef4] hover:bg-[#eef2f8] dark:hover:bg-[#232936]'
+                  }`}
+                >
+                  Waitlist Open
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
                     setSavedOnly((prev) => !prev);
                     setPage(1);
                   }}
@@ -287,7 +340,6 @@ export default function EventsPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2 text-xs surface-muted">
-                <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>From</span>
                 <input
                   type="date"
@@ -311,14 +363,89 @@ export default function EventsPage() {
               </div>
             </div>
 
-            <button
-              type="button"
-              onClick={resetFilters}
-              className="text-xs font-semibold text-[var(--surface-fg)] underline underline-offset-4 hover:text-[#0047ff] dark:hover:text-[#dff044]"
-            >
-              Reset
-            </button>
+            <div className="flex items-center gap-4">
+              <button
+                type="button"
+                onClick={() => setShowAdvanced((v) => !v)}
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[var(--surface-fg)] hover:text-[#0047ff] dark:hover:text-[#dff044] whitespace-nowrap"
+              >
+                <SlidersHorizontal className="w-3.5 h-3.5" />
+                <span>{showAdvanced ? 'Hide Filters' : 'More Filters'}</span>
+              </button>
+              <button
+                type="button"
+                onClick={resetFilters}
+                className="text-xs font-semibold text-[var(--surface-fg)] underline underline-offset-4 hover:text-[#0047ff] dark:hover:text-[#dff044]"
+              >
+                Reset
+              </button>
+            </div>
           </div>
+
+          {showAdvanced ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3 pt-3 border-t border-[var(--surface-rule-soft)]">
+              <input
+                type="text"
+                value={department}
+                onChange={(e) => {
+                  setDepartment(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Department (e.g. Computer Science)"
+                aria-label="Filter by department"
+                className="raster-input px-3 py-2 text-xs"
+              />
+              <input
+                type="text"
+                value={location}
+                onChange={(e) => {
+                  setLocation(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Venue / Building (e.g. Hargrove)"
+                aria-label="Filter by venue"
+                className="raster-input px-3 py-2 text-xs"
+              />
+              <select
+                value={deliveryMode}
+                onChange={(e) => {
+                  setDeliveryMode(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Filter by delivery mode"
+                className="raster-input px-3 py-2 text-xs"
+              >
+                <option value="">All Modes</option>
+                <option value="IN_PERSON">In-Person</option>
+                <option value="ONLINE">Online</option>
+                <option value="HYBRID">Hybrid</option>
+              </select>
+              <select
+                value={pricing}
+                onChange={(e) => {
+                  setPricing(e.target.value);
+                  setPage(1);
+                }}
+                aria-label="Filter by pricing"
+                className="raster-input px-3 py-2 text-xs"
+              >
+                <option value="all">Free & Paid</option>
+                <option value="free">Free Only</option>
+                <option value="paid">Paid Only</option>
+              </select>
+              <input
+                type="text"
+                value={eligibility}
+                onChange={(e) => {
+                  setEligibility(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="Eligibility (e.g. Undergraduate)"
+                aria-label="Filter by eligibility"
+                className="raster-input px-3 py-2 text-xs"
+              />
+            </div>
+          ) : null}
         </div>
 
         {error ? (

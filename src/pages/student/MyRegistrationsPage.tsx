@@ -12,7 +12,7 @@ import type { RegistrationItem, TicketItem } from '../../types';
 
 export default function MyRegistrationsPage() {
   const [registrations, setRegistrations] = useState<RegistrationItem[]>([]);
-  const [filter, setFilter] = useState<'ALL' | 'UPCOMING' | 'PAST' | 'CANCELLED'>('ALL');
+  const [filter, setFilter] = useState<'ALL' | 'UPCOMING' | 'WAITLISTED' | 'PAST' | 'CANCELLED'>('ALL');
   const [loading, setLoading] = useState(true);
   const [feedback, setFeedback] = useState<{ type: 'success' | 'error'; message: string } | null>(
     null
@@ -70,6 +70,7 @@ export default function MyRegistrationsPage() {
   const filtered = registrations.filter((r) => {
     const isPast = new Date(r.event.endTime) < now;
     if (filter === 'CANCELLED') return r.status === 'CANCELLED';
+    if (filter === 'WAITLISTED') return r.status === 'WAITLISTED';
     if (filter === 'UPCOMING') return r.status === 'CONFIRMED' && !isPast;
     if (filter === 'PAST') return r.status === 'CONFIRMED' && isPast;
     return true;
@@ -90,13 +91,13 @@ export default function MyRegistrationsPage() {
         ) : null}
 
         <div className="flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-1 p-1 border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d]">
-            {(['ALL', 'UPCOMING', 'PAST', 'CANCELLED'] as const).map((tab) => (
+          <div className="flex items-center gap-1 p-1 border border-[var(--surface-rule)] bg-[#dce2ec] dark:bg-[#14171d] overflow-x-auto">
+            {(['ALL', 'UPCOMING', 'WAITLISTED', 'PAST', 'CANCELLED'] as const).map((tab) => (
               <button
                 key={tab}
                 type="button"
                 onClick={() => setFilter(tab)}
-                className={`px-3 py-1.5 text-xs font-medium step-transition ${
+                className={`px-3 py-1.5 text-xs font-medium whitespace-nowrap step-transition ${
                   filter === tab
                     ? 'bg-[#14171d] text-[#dff044] dark:bg-[#dff044] dark:text-[#101318] font-semibold'
                     : 'text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white'
@@ -106,9 +107,11 @@ export default function MyRegistrationsPage() {
                   ? 'All'
                   : tab === 'UPCOMING'
                     ? 'Upcoming'
-                    : tab === 'PAST'
-                      ? 'Past History'
-                      : 'Cancelled'}
+                    : tab === 'WAITLISTED'
+                      ? 'Waitlisted'
+                      : tab === 'PAST'
+                        ? 'Past History'
+                        : 'Cancelled'}
               </button>
             ))}
           </div>
@@ -151,7 +154,7 @@ export default function MyRegistrationsPage() {
                   {filtered.map((reg) => {
                     const attended = Boolean(reg.ticket?.attendance);
                     const canCancel =
-                      reg.status === 'CONFIRMED' &&
+                      (reg.status === 'CONFIRMED' || reg.status === 'WAITLISTED') &&
                       !attended &&
                       new Date(reg.event.startTime) > now;
 
@@ -176,8 +179,20 @@ export default function MyRegistrationsPage() {
                         </td>
                         <td className="py-3.5 px-4">
                           <StatusText
-                            variant={reg.status === 'CONFIRMED' ? 'success' : 'danger'}
-                            label={reg.status === 'CONFIRMED' ? 'Confirmed' : 'Cancelled'}
+                            variant={
+                              reg.status === 'CONFIRMED'
+                                ? 'success'
+                                : reg.status === 'WAITLISTED'
+                                  ? 'warning'
+                                  : 'danger'
+                            }
+                            label={
+                              reg.status === 'CONFIRMED'
+                                ? 'Confirmed'
+                                : reg.status === 'WAITLISTED'
+                                  ? 'Waitlisted'
+                                  : 'Cancelled'
+                            }
                           />
                         </td>
                         <td className="py-3.5 px-4">
@@ -194,7 +209,9 @@ export default function MyRegistrationsPage() {
                                 ? 'Attended'
                                 : reg.status === 'CANCELLED'
                                   ? 'Voided'
-                                  : 'Not Checked In'
+                                  : reg.status === 'WAITLISTED'
+                                    ? 'On Waitlist'
+                                    : 'Not Checked In'
                             }
                           />
                         </td>
@@ -215,7 +232,7 @@ export default function MyRegistrationsPage() {
                               onClick={() => handleCancel(reg.id)}
                               className="text-xs font-medium text-red-700 dark:text-red-400 hover:underline"
                             >
-                              Cancel
+                              {reg.status === 'WAITLISTED' ? 'Leave Waitlist' : 'Cancel'}
                             </button>
                           ) : null}
                         </td>

@@ -1,4 +1,4 @@
-import { ArrowRight, Award, Bell, CalendarDays, Compass, QrCode } from 'lucide-react';
+import { ArrowRight, Award, Bell, CalendarDays, Clock, Compass, QrCode, Sparkles } from 'lucide-react';
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { EventCard } from '../../components/events/EventCard';
@@ -13,6 +13,8 @@ interface StudentDashboardData {
   stats: {
     totalRegistrations: number;
     upcomingRegistered: number;
+    waitlistedCount: number;
+    clashesCount: number;
     attendedEvents: number;
     certificatesEarned: number;
     availableEventsCount: number;
@@ -89,6 +91,7 @@ export default function StudentDashboard() {
               </p>
               <p className="mt-1 text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                 {data.stats.upcomingRegistered} upcoming
+                {data.stats.waitlistedCount > 0 ? ` · ${data.stats.waitlistedCount} waitlisted` : ''}
               </p>
             </div>
             <div className="surface-card p-5">
@@ -98,8 +101,16 @@ export default function StudentDashboard() {
               <p className="mt-2 font-display text-3xl font-bold text-slate-900 dark:text-slate-100 tabular-nums">
                 {data.stats.availableEventsCount}
               </p>
-              <p className="mt-1 text-xs text-[#0047ff] dark:text-[#dff044] font-medium">
-                Open campus catalog
+              <p
+                className={`mt-1 text-xs font-medium tabular-nums ${
+                  data.stats.clashesCount > 0
+                    ? 'text-[#ff3d00]'
+                    : 'text-[#0047ff] dark:text-[#dff044]'
+                }`}
+              >
+                {data.stats.clashesCount > 0
+                  ? `${data.stats.clashesCount} timetable clash(es)`
+                  : 'Zero timetable clashes'}
               </p>
             </div>
             <div className="surface-card p-5">
@@ -133,10 +144,24 @@ export default function StudentDashboard() {
                 Quick Actions
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
-                Jump directly to your passes, earned credentials, or event directory.
+                Jump directly to your timetable, QR passes, AI assistant, or certificates.
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
+              <Link
+                to="/student/timetable"
+                className="raster-btn-secondary px-3.5 py-2 text-xs"
+              >
+                <Clock className="w-4 h-4 text-[#0047ff] dark:text-[#dff044]" />
+                <span>Smart Timetable</span>
+              </Link>
+              <Link
+                to="/assistant"
+                className="raster-btn-secondary px-3.5 py-2 text-xs"
+              >
+                <Sparkles className="w-4 h-4 text-[#0047ff] dark:text-[#dff044]" />
+                <span>AI Assistant</span>
+              </Link>
               <Link
                 to="/student/tickets"
                 className="raster-btn-secondary px-3.5 py-2 text-xs"

@@ -1,4 +1,5 @@
 import {
+  AlertTriangle,
   ArrowLeft,
   ArrowRight,
   Bookmark,
@@ -23,7 +24,13 @@ import { getTrackAccent } from '../data/siteData';
 import { apiRequest } from '../lib/api';
 import { useSavedEvents } from '../lib/bookmarks';
 import { downloadEventIcs } from '../lib/calendar';
-import { formatCountdown, formatDateTime, formatEventTypeLabel } from '../lib/format';
+import {
+  formatCountdown,
+  formatDateTime,
+  formatDeliveryModeLabel,
+  formatEventTypeLabel,
+  formatPriceLabel,
+} from '../lib/format';
 import type { EventItem, TicketItem } from '../types';
 
 export default function EventDetailsPage() {
@@ -70,7 +77,7 @@ export default function EventDetailsPage() {
       .catch(() => setCatalogEvents([]));
   }, []);
 
-  const handleRegister = async () => {
+  const handleRegister = async (joinWaitlist = false) => {
     if (!user) {
       navigate('/login', { state: { from: `/events/${id}` } });
       return;
@@ -81,13 +88,15 @@ export default function EventDetailsPage() {
     try {
       await apiRequest('/api/registrations', {
         method: 'POST',
-        body: JSON.stringify({ eventId: event.id }),
+        body: JSON.stringify({ eventId: event.id, joinWaitlist }),
       });
       await loadEvent();
       await refreshNotificationsCount();
       setFeedback({
         type: 'success',
-        message: 'Registration confirmed. Your digital QR ticket is ready.',
+        message: joinWaitlist
+          ? 'Added to waitlist. You will be promoted automatically with a QR ticket if a seat opens.'
+          : 'Registration confirmed. Your digital QR ticket is ready.',
       });
     } catch (err) {
       setFeedback({
@@ -101,6 +110,7 @@ export default function EventDetailsPage() {
 
   const handleCancelRegistration = async () => {
     if (!event?.myRegistration) return;
+    const wasWaitlisted = event.myRegistration.status === 'WAITLISTED';
     setActionLoading(true);
     setFeedback(null);
     try {
@@ -111,7 +121,9 @@ export default function EventDetailsPage() {
       await refreshNotificationsCount();
       setFeedback({
         type: 'success',
-        message: 'Your registration has been cancelled.',
+        message: wasWaitlisted
+          ? 'You have left the event waitlist.'
+          : 'Your registration has been cancelled.',
       });
     } catch (err) {
       setFeedback({
@@ -172,12 +184,17 @@ export default function EventDetailsPage() {
   };
 
   const { prevEvent, nextEvent, relatedEvents } = useMemo(() => {
-    if (!event || catalogEvents.length === 0) {
+    if (!event) {
       return { prevEvent: null, nextEvent: null, relatedEvents: [] as EventItem[] };
     }
     const idx = catalogEvents.findIndex((item) => item.id === event.id);
     const prev = idx > 0 ? catalogEvents[idx - 1] : null;
     const next = idx >= 0 && idx < catalogEvents.length - 1 ? catalogEvents[idx + 1] : null;
+
+    if (event.similarEvents && event.similarEvents.length > 0) {
+      return { prevEvent: prev, nextEvent: next, relatedEvents: event.similarEvents };
+    }
+
     const sameCategory = catalogEvents.filter(
       (item) => item.id !== event.id && item.categoryId === event.categoryId
     );
@@ -193,9 +210,13 @@ export default function EventDetailsPage() {
 
   const now = new Date();
   const isRegistered = event?.myRegistration?.status === 'CONFIRMED';
+  const isWaitlisted = event?.myRegistration?.status === 'WAITLISTED';
   const deadlinePassed = event ? new Date(event.registrationDeadline) < now : false;
   const eventStarted = event ? new Date(event.startTime) <= now : false;
   const isFull = event ? event.spotsRemaining <= 0 : false;
+  const canJoinWaitlist = Boolean(
+    isFull && event?.waitlistEnabled && !isRegistered && !isWaitlisted
+  );
   const isCancelled = event?.eventStatus === 'CANCELLED';
   const saved = event ? isSaved(event.id) : false;
   const trackColor = event ? getTrackAccent(event.category.name) : '#0047ff';
@@ -297,6 +318,18 @@ export default function EventDetailsPage() {
                       <span className="surface-muted" aria-hidden="true">
                         /
                       </span>
+                      <span className="surface-muted">
+                        {formatDeliveryModeLabel(event.deliveryMode)}
+                      </span>
+                      <span className="surface-muted" aria-hidden="true">
+                        /
+                      </span>
+                      <span className="surface-muted">
+                        {formatPriceLabel(event.isFree, event.priceInCents)}
+                      </span>
+                      <span className="surface-muted" aria-hidden="true">
+                        /
+                      </span>
                       <StatusText
                         variant={
                           isCancelled
@@ -324,12 +357,22 @@ export default function EventDetailsPage() {
                       <p className="text-sm sm:text-base leading-relaxed whitespace-pre-line">
                         {event.description}
                       </p>
+                      {event.tags ? (
+                        <p className="font-mono text-xs surface-muted pt-1">
+                          Topics: {event.tags}
+                        </p>
+                      ) : null}
                     </div>
 
                     <div className="mt-6 pt-6 border-t border-[var(--surface-rule)] grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                       <div>
                         <p className="font-mono text-xs surface-muted">Eligibility</p>
                         <p className="mt-1 font-medium">{event.eligibility}</p>
+                        {event.department ? (
+                          <p className="text-xs surface-muted mt-1">
+                            Department: {event.department}
+                          </p>
+                        ) : null}
                       </div>
                       <div>
                         <p className="font-mono text-xs surface-muted">Organizer</p>
@@ -431,11 +474,28 @@ export default function EventDetailsPage() {
                         </div>
                         <p className="mt-1.5 font-mono text-xs surface-muted tabular-nums">
                           Closes {formatDateTime(event.registrationDeadline)}
+                          {event.waitlistCount && event.waitlistCount > 0
+                            ? ` · ${event.waitlistCount} waitlisted`
+                            : ''}
                         </p>
                       </div>
                     </div>
                   </div>
                 </div>
+
+                {event.clashes && event.clashes.length > 0 && !isRegistered && !isWaitlisted ? (
+                  <div className="border border-amber-500/70 bg-amber-50 dark:bg-amber-950/30 p-3 text-xs text-amber-900 dark:text-amber-200 space-y-1">
+                    <div className="flex items-center gap-1.5 font-bold">
+                      <AlertTriangle className="w-3.5 h-3.5 shrink-0" />
+                      <span>Schedule Clash Detected</span>
+                    </div>
+                    <p>
+                      Overlaps with{' '}
+                      <strong>{event.clashes.map((c) => c.title).join(', ')}</strong> (
+                      {formatDateTime(event.clashes[0].startTime)}).
+                    </p>
+                  </div>
+                ) : null}
 
                 <div className="pt-4 border-t border-[var(--surface-rule)] space-y-3">
                   {user && user.role !== 'STUDENT' ? (
@@ -471,6 +531,25 @@ export default function EventDetailsPage() {
                         </button>
                       ) : null}
                     </>
+                  ) : isWaitlisted ? (
+                    <>
+                      <div className="border border-amber-500 bg-amber-50 dark:bg-amber-950/40 p-3.5 text-sm">
+                        <p className="font-bold">
+                          Waitlisted{event.waitlistPosition ? ` (#${event.waitlistPosition})` : ''}
+                        </p>
+                        <p className="text-xs surface-muted mt-0.5">
+                          Automatic promotion & QR pass issuance if a confirmed seat opens.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        disabled={actionLoading}
+                        onClick={handleCancelRegistration}
+                        className="w-full raster-btn-secondary px-4 py-2 text-sm text-[#ff3d00] disabled:opacity-50"
+                      >
+                        {actionLoading ? 'Updating...' : 'Leave Waitlist'}
+                      </button>
+                    </>
                   ) : (
                     <button
                       type="button"
@@ -478,25 +557,31 @@ export default function EventDetailsPage() {
                         actionLoading ||
                         isCancelled ||
                         deadlinePassed ||
-                        isFull ||
+                        (isFull && !canJoinWaitlist) ||
                         event.eventStatus !== 'PUBLISHED'
                       }
-                      onClick={handleRegister}
+                      onClick={() => handleRegister(canJoinWaitlist)}
                       className="w-full raster-btn-primary px-4 py-3 text-sm disabled:opacity-45"
                     >
                       {actionLoading
-                        ? 'Reserving Seat...'
+                        ? canJoinWaitlist
+                          ? 'Joining Waitlist...'
+                          : 'Reserving Seat...'
                         : isCancelled
                           ? 'Event Cancelled'
                           : event.eventStatus !== 'PUBLISHED'
                             ? 'Registration Unavailable'
                             : deadlinePassed
                               ? 'Registration Closed'
-                              : isFull
-                                ? 'Event Full'
-                                : user
-                                  ? 'Register Now'
-                                  : 'Sign In to Register'}
+                              : canJoinWaitlist
+                                ? user
+                                  ? 'Join Waitlist'
+                                  : 'Sign In to Join Waitlist'
+                                : isFull
+                                  ? 'Event Full'
+                                  : user
+                                    ? 'Register Now'
+                                    : 'Sign In to Register'}
                     </button>
                   )}
 

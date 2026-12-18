@@ -132,6 +132,11 @@ router.put('/:id', authenticate, requireRole('ADMIN'), async (req, res, next) =>
 router.delete('/:id', authenticate, requireRole('ADMIN'), async (req, res, next) => {
   try {
     const id = String(req.params.id);
+    const existing = await prisma.eventCategory.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) {
+      throw new AppError(404, 'CATEGORY_NOT_FOUND', 'Category not found.');
+    }
+
     const linkedEvents = await prisma.event.count({ where: { categoryId: id } });
     if (linkedEvents > 0) {
       throw new AppError(

@@ -52,20 +52,22 @@
 
 ### Public Portal & Event Discovery
 - **Landing Page (`/`)**: Displays live database metrics (published events, active student accounts, confirmed registrations, and issued certificates), featured upcoming events, category navigation, workflow breakdown, FAQ, and clearly labeled sample stories.
-- **Events Directory (`/events`)**: Full-text search across title, description, and venue with filters for category, event format (`Workshop`, `Hackathon`, `Seminar`, `Career Forum`, `Cultural`, `Sports`, `Other`), date range, open-seats-only availability, sorting (`Upcoming` / `Newest`), and pagination.
-- **Event Details (`/events/:id`)**: Shows full agenda, eligibility criteria, organizer details, seat capacity progress, organizer announcements, and registration/ticket actions.
-- **Public Certificate Verification (`/verify-certificate`)**: Instant lookup by unique `CERT-YYYY-...` code to verify recipient, event, check-in timestamp, and issue date.
+- **Intelligent Events Directory (`/events`)**: Semantic synonym search across title, description, tags, and venue with filters for category, event format (`Workshop`, `Hackathon`, `Seminar`, `Career Forum`, `Cultural`, `Sports`, `Other`), delivery mode (`In-Person`, `Online`, `Hybrid`), department, location, pricing (`Free` / `Paid`), eligibility, date range, seat/waitlist availability, and sorting (`Upcoming`, `Recommended`, `Most Popular`, `Newest`).
+- **AI Campus Assistant (`/assistant`)**: Natural-language conversational assistant grounded strictly in live CampusConnect event data (powered server-side via `@google/genai` `gemini-4-hydrogen`), with automatic keyword/semantic catalog fallback when `GEMINI_API_KEY` is unavailable.
+- **Event Details (`/events/:id`)**: Shows agenda, delivery mode, pricing, tags, eligibility, organizer details, seat capacity progress, pre-registration schedule clash warnings, transaction-safe waitlist join/leave controls, similar event suggestions, and announcements.
+- **Public Certificate Verification (`/usn` & `/verify-certificate`)**: Instant lookup by unique `CERT-YYYY-...` code to verify recipient, event, check-in timestamp, and issue date.
 
 ### Student Workspace (`/student`)
-- **Dashboard**: Real-time KPIs (`Total Registrations`, `Available Events`, `Attended Events`, `Certificates Earned`), upcoming registered events, recent notifications, and recommended open events.
-- **Registrations & History (`/student/registrations`)**: View upcoming, past, and cancelled registrations alongside attendance verification status and pre-event cancellation controls.
+- **Dashboard**: Real-time KPIs (`Total Registrations`, `Waitlisted Count`, `Timetable Clashes`, `Attended Events`, `Certificates Earned`), upcoming registered events, notifications, and personalized recommendations with explicit reason labels.
+- **Smart Timetable (`/student/timetable`)**: Chronological schedule across confirmed and waitlisted events, automatic time-overlap clash detection, 14-day approaching registration deadlines, and full-schedule `.ics` calendar export.
+- **Registrations & History (`/student/registrations`)**: View upcoming, waitlisted, past, and cancelled registrations with automatic FIFO waitlist promotion when confirmed seats open.
 - **Digital QR Tickets (`/student/tickets`)**: Unique ticket code (`CC-XXXX-XXXX`) and QR pass generated for every confirmed seat, with download-as-PNG and print views.
 - **Certificates (`/student/certificates`)**: View and download landscape A4 PDF certificates (`pdfkit`) unlocked strictly after verified attendance.
 
 ### Organizer Workspace (`/organizer`)
 - **Dashboard & Analytics**: Live KPIs (`Total Events`, `Registrations`, `Verified Check-Ins`, `Attendance Rate`), 14-day registration trend chart, and event popularity vs. attendance bar chart (`recharts`).
-- **Event Builder (`/organizer/events/new`, `/organizer/events/:id/edit`)**: React Hook Form + Zod validation, local poster image upload (`JPEG`, `PNG`, `WebP` up to 5 MB), draft saving, approval submission, publishing, completion, and cancellation (automatically voiding passes and notifying registrants).
-- **Participant Roster & Check-In (`/organizer/events/:id/participants`)**: Search and filter registrants, export roster CSVs, broadcast announcements to confirmed attendees, mark manual attendance, or launch the **QR Scanner Modal** (live webcam via `jsQR`, QR image upload, or manual ticket code entry).
+- **Event Builder (`/organizer/events/new`, `/organizer/events/:id/edit`)**: React Hook Form + Zod validation, delivery mode, department, tags, free/paid pricing, waitlist toggle, poster upload (`JPEG`, `PNG`, `WebP` up to 5 MB), and an **AI Event Copy Assistant** (`Suggest Title & Category`, `Draft Description`).
+- **Participant Roster & Check-In (`/organizer/events/:id/participants`)**: Search and filter registrants (including `Waitlisted`), export roster CSVs, use AI to draft announcements or summarize turnout, mark manual attendance, or launch the **QR Scanner Modal**.
 
 ### Administrator Workspace (`/admin`)
 - **Dashboard**: Platform-wide user/event/registration totals, 6-month user & event growth chart, category popularity breakdown, and recent activity feed.
@@ -162,6 +164,7 @@ Default local settings work out of the box with SQLite:
 | `PORT` | `3000` | Express + Vite server port |
 | `NODE_ENV` | `development` | Runtime mode (`development`, `test`, or `production`) |
 | `APP_URL` | `http://localhost:3000` | Public application URL used for CORS origin validation |
+| `GEMINI_API_KEY` | *(optional)* | Server-side Google Gemini API key enabling live AI Assistant & Organizer AI drafting (catalog search fallback operates if unset) |
 
 ### 3. Generate Prisma Client & Apply Migrations
 ```bash
@@ -236,15 +239,16 @@ All API endpoints live under `/api` and return a consistent `{ "success": true, 
 | **Auth** | `/api/auth` | Register, login, logout, session check (`/me`), forgot/reset password |
 | **Users** | `/api/users` | Profile read/update and password changes |
 | **Categories** | `/api/categories` | Public category listing and admin category CRUD |
-| **Events** | `/api/events` | Featured stats, filtered search, details, poster upload, CRUD, submit/status |
-| **Registrations** | `/api/registrations` | Student registration creation, listing, and pre-event cancellation |
+| **Events** | `/api/events` | Featured stats, semantic/filtered search, recommendations, details, poster upload, CRUD, submit/status |
+| **Registrations** | `/api/registrations` | Transaction-safe registration creation, waitlist joining, listing, cancellation & FIFO auto-promotion |
+| **AI Assistant** | `/api/ai` | Server-side Gemini Campus Assistant (`/chat`) & Organizer AI copy/summary tools (`/organizer-assist`) |
 | **Tickets** | `/api/tickets` | Digital ticket retrieval with generated QR PNG data URLs |
 | **Attendance** | `/api/attendance` | HMAC QR scan check-in, manual check-in, and event turnout metrics |
 | **Certificates** | `/api/certificates` | Student certificates, PDF download stream, and public ID verification |
 | **Notifications** | `/api/notifications` | In-app notification inbox, unread badge count, mark read |
 | **Announcements** | `/api/announcements` | Organizer announcements and registrant fan-out notifications |
-| **Student** | `/api/student` | Student dashboard summary and recommendations |
-| **Organizer** | `/api/organizer` | Organizer KPIs, chart analytics, participant roster, CSV export |
+| **Student** | `/api/student` | Student dashboard summary, personalized recommendations, timetable & clash detection (`/timetable`, `/clashes`) |
+| **Organizer** | `/api/organizer` | Organizer KPIs, chart analytics, participant roster (including waitlisted), CSV export |
 | **Admin** | `/api/admin` | Platform analytics, user/role management, event review queue, logs, settings |
 | **Reports** | `/api/reports` | Admin summary metrics and CSV exports (`users`, `events`, `registrations`, `attendance`) |
 

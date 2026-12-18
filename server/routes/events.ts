@@ -1,11 +1,20 @@
-import { Prisma, type EventType } from '@prisma/client';
+import { DeliveryMode, Prisma, type EventType } from '@prisma/client';
 import { Router } from 'express';
 import { env } from '../config/env.ts';
 import { prisma } from '../config/prisma.ts';
 import { authenticate, optionalAuth, requireRole } from '../middleware/auth.ts';
 import { uploadPoster } from '../middleware/upload.ts';
 import { notifyConfirmedRegistrants } from '../services/notificationService.ts';
+import {
+  computeEventRecommendation,
+  findScheduleClashes,
+  parseCsvTokens,
+  rankSimilarEvents,
+  scoreSemanticMatch,
+  type StudentPreferenceContext,
+} from '../services/recommendationService.ts';
 import { savePosterImage } from '../services/storageService.ts';
+import { promoteWaitlistedRegistrations } from '../services/waitlistService.ts';
 import { slugify } from '../utils/crypto.ts';
 import { AppError } from '../utils/errors.ts';
 import { eventSchema } from '../validation/schemas.ts';
@@ -37,6 +46,12 @@ function formatEventWithCounts(event: {
   posterUrl: string | null;
   venue: string;
   eventType: EventType;
+  deliveryMode: DeliveryMode;
+  department: string | null;
+  tags: string | null;
+  isFree: boolean;
+  priceInCents: number;
+  waitlistEnabled: boolean;
   eligibility: string;
   startTime: Date;
   endTime: Date;
@@ -61,6 +76,9 @@ function formatEventWithCounts(event: {
   const confirmedCount = event.registrations
     ? event.registrations.filter((r) => r.status === 'CONFIRMED').length
     : 0;
+  const waitlistCount = event.registrations
+    ? event.registrations.filter((r) => r.status === 'WAITLISTED').length
+    : 0;
   return {
     id: event.id,
     title: event.title,
@@ -69,12 +87,19 @@ function formatEventWithCounts(event: {
     posterUrl: event.posterUrl,
     venue: event.venue,
     eventType: event.eventType,
+    deliveryMode: event.deliveryMode,
+    department: event.department,
+    tags: event.tags,
+    isFree: event.isFree,
+    priceInCents: event.priceInCents,
+    waitlistEnabled: event.waitlistEnabled,
     eligibility: event.eligibility,
     startTime: event.startTime,
     endTime: event.endTime,
     registrationDeadline: event.registrationDeadline,
     capacity: event.capacity,
     registrationCount: confirmedCount,
+    waitlistCount,
     spotsRemaining: Math.max(0, event.capacity - confirmedCount),
     attendanceCount: event._count?.attendances ?? 0,
     approvalStatus: event.approvalStatus,
@@ -157,16 +182,23 @@ router.get('/featured', async (_req, res, next) => {
   }
 });
 
-// Public approved & published event discovery with filters, search, sorting, pagination
+// Public approved & published event discovery with semantic search, advanced filters, personalization, pagination
 router.get('/', optionalAuth, async (req, res, next) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     const categoryId = typeof req.query.categoryId === 'string' ? req.query.categoryId.trim() : '';
     const eventType = typeof req.query.eventType === 'string' ? req.query.eventType.trim() : '';
+    const department = typeof req.query.department === 'string' ? req.query.department.trim() : '';
+    const organizerId = typeof req.query.organizerId === 'string' ? req.query.organizerId.trim() : '';
+    const location = typeof req.query.location === 'string' ? req.query.location.trim() : '';
+    const pricing = typeof req.query.pricing === 'string' ? req.query.pricing : 'all';
+    const deliveryMode = typeof req.query.deliveryMode === 'string' ? req.query.deliveryMode.trim() : '';
+    const eligibility = typeof req.query.eligibility === 'string' ? req.query.eligibility.trim() : '';
     const availability = typeof req.query.availability === 'string' ? req.query.availability : 'all';
     const dateFrom = typeof req.query.dateFrom === 'string' ? req.query.dateFrom : '';
     const dateTo = typeof req.query.dateTo === 'string' ? req.query.dateTo : '';
-    const sort = req.query.sort === 'newest' ? 'newest' : 'upcoming';
+    const rawSort = typeof req.query.sort === 'string' ? req.query.sort : 'upcoming';
+    const sort = ['newest', 'popular', 'recommended'].includes(rawSort) ? rawSort : 'upcoming';
     const includeCompleted = req.query.includeCompleted === 'true';
     const page = Math.max(1, Number(req.query.page || 1));
     const limit = Math.min(50, Math.max(1, Number(req.query.limit || 12)));
@@ -176,20 +208,31 @@ router.get('/', optionalAuth, async (req, res, next) => {
       eventStatus: includeCompleted ? { in: ['PUBLISHED', 'COMPLETED'] } : 'PUBLISHED',
     };
 
-    if (q) {
-      const filter = containsFilter(q);
-      where.OR = [
-        { title: filter },
-        { description: filter },
-        { venue: filter },
-        { organizer: { organizerProfile: { organizationName: filter } } },
-      ];
-    }
     if (categoryId) {
       where.categoryId = categoryId;
     }
-    if (eventType && ['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER'].includes(eventType)) {
+    if (organizerId) {
+      where.organizerId = organizerId;
+    }
+    if (
+      eventType &&
+      ['WORKSHOP', 'SEMINAR', 'HACKATHON', 'CULTURAL', 'SPORTS', 'CAREER', 'OTHER'].includes(eventType)
+    ) {
       where.eventType = eventType as EventType;
+    }
+    if (deliveryMode && ['IN_PERSON', 'ONLINE', 'HYBRID'].includes(deliveryMode)) {
+      where.deliveryMode = deliveryMode as DeliveryMode;
+    }
+    if (pricing === 'free') {
+      where.isFree = true;
+    } else if (pricing === 'paid') {
+      where.isFree = false;
+    }
+    if (location) {
+      where.venue = containsFilter(location);
+    }
+    if (eligibility) {
+      where.eligibility = containsFilter(eligibility);
     }
     const startGte = parseDateBound(dateFrom, false);
     const startLte = parseDateBound(dateTo, true);
@@ -215,31 +258,111 @@ router.get('/', optionalAuth, async (req, res, next) => {
             organizerProfile: { select: { organizationName: true, department: true } },
           },
         },
-        registrations: { where: { status: 'CONFIRMED' }, select: { id: true, status: true, studentId: true } },
+        registrations: {
+          where: { status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+          select: { id: true, status: true, studentId: true },
+        },
       },
     });
 
     const now = new Date();
-    const filtered = allMatched.filter((ev) => {
-      if (availability === 'open') {
-        const confirmed = ev.registrations.length;
-        return confirmed < ev.capacity && ev.registrationDeadline > now;
-      }
-      return true;
-    });
+    const deptLower = department.toLowerCase();
 
-    const total = filtered.length;
-    const paged = filtered.slice((page - 1) * limit, page * limit);
+    let studentPrefCtx: StudentPreferenceContext | null = null;
+    if (req.user && req.user.role === 'STUDENT') {
+      const [profile, pastRegs] = await Promise.all([
+        prisma.studentProfile.findUnique({
+          where: { userId: req.user.id },
+          select: { department: true, interests: true },
+        }),
+        prisma.registration.findMany({
+          where: { studentId: req.user.id, status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+          include: {
+            event: { select: { categoryId: true, eventType: true, tags: true } },
+          },
+        }),
+      ]);
+      const pastTags = new Set<string>();
+      for (const r of pastRegs) {
+        for (const t of parseCsvTokens(r.event.tags)) pastTags.add(t);
+      }
+      studentPrefCtx = {
+        department: profile?.department,
+        interests: profile?.interests,
+        pastCategoryIds: new Set(pastRegs.map((r) => r.event.categoryId)),
+        pastEventTypes: new Set(pastRegs.map((r) => r.event.eventType)),
+        pastTags,
+      };
+    }
+
+    const filteredWithMeta = allMatched
+      .filter((ev) => {
+        if (deptLower) {
+          const evDept = (ev.department || ev.organizer.organizerProfile?.department || '').toLowerCase();
+          if (!evDept.includes(deptLower)) return false;
+        }
+        const confirmed = ev.registrations.filter((r) => r.status === 'CONFIRMED').length;
+        if (availability === 'open') {
+          if (!(confirmed < ev.capacity && ev.registrationDeadline > now)) return false;
+        } else if (availability === 'waitlist') {
+          if (!(confirmed >= ev.capacity && ev.waitlistEnabled && ev.registrationDeadline > now)) {
+            return false;
+          }
+        }
+        if (q) {
+          return scoreSemanticMatch(ev, q) > 0;
+        }
+        return true;
+      })
+      .map((ev) => {
+        const confirmedRegs = ev.registrations.filter((r) => r.status === 'CONFIRMED');
+        const rec = studentPrefCtx
+          ? computeEventRecommendation({ ...ev, registrations: confirmedRegs }, studentPrefCtx)
+          : {
+              score: Math.min(20, confirmedRegs.length * 4),
+              reason:
+                confirmedRegs.length >= 2
+                  ? `Popular in ${ev.category.name}`
+                  : `Upcoming in ${ev.category.name}`,
+            };
+        return {
+          ev,
+          semanticScore: q ? scoreSemanticMatch(ev, q) : 0,
+          confirmedCount: confirmedRegs.length,
+          recommendationScore: rec.score,
+          recommendationReason: rec.reason,
+        };
+      });
+
+    if (q) {
+      filteredWithMeta.sort((a, b) => b.semanticScore - a.semanticScore);
+    } else if (sort === 'popular') {
+      filteredWithMeta.sort((a, b) => b.confirmedCount - a.confirmedCount);
+    } else if (sort === 'recommended') {
+      filteredWithMeta.sort((a, b) => b.recommendationScore - a.recommendationScore);
+    }
+
+    const total = filteredWithMeta.length;
+    const paged = filteredWithMeta.slice((page - 1) * limit, page * limit);
 
     res.json({
       success: true,
       data: {
-        events: paged.map((ev) => ({
-          ...formatEventWithCounts(ev),
-          isRegistered: req.user
-            ? ev.registrations.some((r) => r.studentId === req.user!.id)
-            : false,
-        })),
+        events: paged.map(({ ev, recommendationReason, recommendationScore }) => {
+          const confirmedOnly = ev.registrations.filter((r) => r.status === 'CONFIRMED');
+          const waitlistedOnly = ev.registrations.filter((r) => r.status === 'WAITLISTED');
+          return {
+            ...formatEventWithCounts(ev),
+            isRegistered: req.user
+              ? confirmedOnly.some((r) => r.studentId === req.user!.id)
+              : false,
+            isWaitlisted: req.user
+              ? waitlistedOnly.some((r) => r.studentId === req.user!.id)
+              : false,
+            recommendationReason,
+            recommendationScore,
+          };
+        }),
         pagination: {
           page,
           limit,
@@ -303,8 +426,8 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
           },
         },
         registrations: {
-          where: { status: 'CONFIRMED' },
-          select: { id: true, status: true, studentId: true },
+          where: { status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+          select: { id: true, status: true, studentId: true, waitlistedAt: true },
         },
         announcements: {
           orderBy: { createdAt: 'desc' },
@@ -340,16 +463,65 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
     }
 
     let myRegistration = null;
+    let waitlistPosition: number | null = null;
+    let clashes: ReturnType<typeof findScheduleClashes> = [];
+
     if (req.user && req.user.role === 'STUDENT') {
-      myRegistration = await prisma.registration.findUnique({
-        where: {
-          eventId_studentId: { eventId: event.id, studentId: req.user.id },
-        },
-        include: {
-          ticket: true,
-        },
-      });
+      const [reg, activeRegs] = await Promise.all([
+        prisma.registration.findUnique({
+          where: {
+            eventId_studentId: { eventId: event.id, studentId: req.user.id },
+          },
+          include: {
+            ticket: true,
+          },
+        }),
+        prisma.registration.findMany({
+          where: {
+            studentId: req.user.id,
+            status: { in: ['CONFIRMED', 'WAITLISTED'] },
+          },
+          include: {
+            event: { select: { id: true, title: true, venue: true, startTime: true, endTime: true } },
+          },
+        }),
+      ]);
+      myRegistration = reg;
+      if (reg?.status === 'WAITLISTED') {
+        waitlistPosition = await prisma.registration.count({
+          where: {
+            eventId: event.id,
+            status: 'WAITLISTED',
+            waitlistedAt: { lte: reg.waitlistedAt || reg.registeredAt },
+          },
+        });
+      }
+      clashes = findScheduleClashes(event, activeRegs);
     }
+
+    const candidateSimilar = await prisma.event.findMany({
+      where: {
+        id: { not: event.id },
+        approvalStatus: 'APPROVED',
+        eventStatus: 'PUBLISHED',
+        endTime: { gte: new Date() },
+      },
+      take: 15,
+      include: {
+        category: { select: { id: true, name: true, slug: true } },
+        organizer: {
+          select: {
+            id: true,
+            fullName: true,
+            organizerProfile: { select: { organizationName: true, department: true } },
+          },
+        },
+        registrations: { where: { status: 'CONFIRMED' }, select: { id: true, status: true } },
+      },
+    });
+    const similarEvents = rankSimilarEvents(event, candidateSimilar)
+      .slice(0, 3)
+      .map(formatEventWithCounts);
 
     res.json({
       success: true,
@@ -358,6 +530,9 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
         announcements: event.announcements,
         approvals: isOwnerOrAdmin ? event.approvals : [],
         myRegistration,
+        waitlistPosition,
+        clashes,
+        similarEvents,
       },
     });
   } catch (err) {
@@ -387,6 +562,12 @@ router.post('/', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, re
         categoryId: parsed.categoryId,
         venue: parsed.venue,
         eventType: parsed.eventType,
+        deliveryMode: parsed.deliveryMode,
+        department: parsed.department || null,
+        tags: parsed.tags || null,
+        isFree: parsed.isFree,
+        priceInCents: parsed.isFree ? 0 : parsed.priceInCents,
+        waitlistEnabled: parsed.waitlistEnabled,
         eligibility: parsed.eligibility,
         startTime: new Date(parsed.startTime),
         endTime: new Date(parsed.endTime),
@@ -476,6 +657,12 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
           categoryId: parsed.categoryId,
           venue: parsed.venue,
           eventType: parsed.eventType,
+          deliveryMode: parsed.deliveryMode,
+          department: parsed.department || null,
+          tags: parsed.tags || null,
+          isFree: parsed.isFree,
+          priceInCents: parsed.isFree ? 0 : parsed.priceInCents,
+          waitlistEnabled: parsed.waitlistEnabled,
           eligibility: parsed.eligibility,
           startTime: new Date(parsed.startTime),
           endTime: new Date(parsed.endTime),
@@ -492,9 +679,16 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
               organizerProfile: { select: { organizationName: true, department: true } },
             },
           },
-          registrations: { where: { status: 'CONFIRMED' }, select: { id: true, status: true } },
+          registrations: {
+            where: { status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+            select: { id: true, status: true },
+          },
         },
       });
+
+      if (parsed.capacity > existing.capacity && existing.eventStatus === 'PUBLISHED') {
+        await promoteWaitlistedRegistrations(tx, existing.id, parsed.capacity - confirmedCount);
+      }
 
       if (materialChange && existing.eventStatus === 'PUBLISHED') {
         await notifyConfirmedRegistrants(

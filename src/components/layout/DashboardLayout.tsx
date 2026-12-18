@@ -4,6 +4,7 @@ import {
   Bell,
   CalendarDays,
   CheckSquare,
+  Clock,
   Compass,
   FileText,
   FolderTree,
@@ -15,6 +16,7 @@ import {
   QrCode,
   ScrollText,
   Settings,
+  Sparkles,
   Sun,
   User as UserIcon,
   Users,
@@ -51,6 +53,7 @@ export function DashboardLayout({
   const studentNav: NavItem[] = [
     { label: 'Overview', to: '/student', icon: LayoutDashboard, end: true },
     { label: 'Explore Events', to: '/events', icon: Compass },
+    { label: 'Smart Timetable', to: '/student/timetable', icon: Clock },
     { label: 'My Registrations', to: '/student/registrations', icon: CalendarDays },
     { label: 'Digital Tickets', to: '/student/tickets', icon: QrCode },
     { label: 'Certificates', to: '/student/certificates', icon: Award },
@@ -74,6 +77,7 @@ export function DashboardLayout({
   ];
 
   const sharedNav: NavItem[] = [
+    { label: 'AI Assistant', to: '/assistant', icon: Sparkles },
     { label: 'Notifications', to: '/notifications', icon: Bell },
     { label: 'Profile', to: '/profile', icon: UserIcon },
     { label: 'Settings', to: '/settings', icon: FileText },

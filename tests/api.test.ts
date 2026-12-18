@@ -2,7 +2,7 @@ import bcrypt from 'bcryptjs';
 import fs from 'fs';
 import path from 'path';
 import request from 'supertest';
-import { beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createApp } from '../server/app.ts';
 import { UPLOADS_ROOT } from '../server/middleware/upload.ts';
 import { prisma } from '../server/config/prisma.ts';
@@ -26,15 +26,15 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
   let createdCertificateId = '';
   let createdCertificateCode = '';
 
-  beforeAll(async () => {
-    // Ensure a clean, deterministic test state using unique test accounts
-    const testEmails = [
-      'test.student1@campus.edu',
-      'test.student2@campus.edu',
-      'test.organizer1@campus.edu',
-      'test.organizer2@campus.edu',
-      'test.admin@campus.edu',
-    ];
+  const testEmails = [
+    'test.student1@campus.edu',
+    'test.student2@campus.edu',
+    'test.organizer1@campus.edu',
+    'test.organizer2@campus.edu',
+    'test.admin@campus.edu',
+  ];
+
+  async function cleanupTestRecords() {
     const existingUsers = await prisma.user.findMany({
       where: { email: { in: testEmails } },
       select: { id: true },
@@ -46,6 +46,10 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       await prisma.event.deleteMany({ where: { organizerId: { in: existingIds } } });
       await prisma.user.deleteMany({ where: { id: { in: existingIds } } });
     }
+  }
+
+  beforeAll(async () => {
+    await cleanupTestRecords();
 
     const adminHash = await bcrypt.hash('AdminTest@123', 10);
     await prisma.user.create({
@@ -67,6 +71,11 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       });
       categoryId = created.id;
     }
+  });
+
+  afterAll(async () => {
+    await cleanupTestRecords();
+    await prisma.$disconnect();
   });
 
   it('registers student and organizer accounts and rejects ADMIN self-registration', async () => {
@@ -492,5 +501,132 @@ describe('CampusConnect End-to-End API & Security Suite', () => {
       .delete(`/api/categories/${catId}`)
       .set('Authorization', `Bearer ${adminToken}`);
     expect(catDel.status).toBe(200);
+  });
+
+  it('supports Phase 1 semantic discovery, clash detection, waitlist FIFO promotion, and AI RBAC/fallback', async () => {
+    const start = new Date(Date.now() + 7 * 86400000);
+    start.setUTCHours(19, 0, 0, 0); // Overlaps with createdEventId (18:30–20:30 UTC)
+    const end = new Date(start.getTime() + 2 * 3600000);
+    const deadline = new Date(start.getTime() - 3600000);
+
+    const createPhase1 = await request(app)
+      .post('/api/events')
+      .set('Authorization', `Bearer ${organizerToken}`)
+      .send({
+        title: 'Applied Autonomous Systems & ML Seminar',
+        description:
+          'Deep technical workshop on autonomous robotics navigation and artificial intelligence pipelines.',
+        categoryId,
+        venue: 'Remote Zoom Room A',
+        eventType: 'SEMINAR',
+        deliveryMode: 'ONLINE',
+        department: 'Computer Science',
+        tags: 'robotics, artificial intelligence, hardware',
+        isFree: false,
+        priceInCents: 1200,
+        waitlistEnabled: true,
+        eligibility: 'CS & Engineering Students',
+        startTime: start.toISOString(),
+        endTime: end.toISOString(),
+        registrationDeadline: deadline.toISOString(),
+        capacity: 1,
+        submitForApproval: true,
+      });
+    expect(createPhase1.status).toBe(201);
+    const p1EventId = createPhase1.body.data.id as string;
+
+    const approveP1 = await request(app)
+      .post(`/api/admin/events/${p1EventId}/review`)
+      .set('Authorization', `Bearer ${adminToken}`)
+      .send({ decision: 'APPROVED' });
+    expect(approveP1.status).toBe(200);
+
+    // Semantic search via synonym ('machine learning' matches 'artificial intelligence') + filters
+    const filterRes = await request(app)
+      .get('/api/events?q=machine%20learning&deliveryMode=ONLINE&pricing=paid&department=Computer&sort=recommended')
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(filterRes.status).toBe(200);
+    const matched = filterRes.body.data.events.find((e: { id: string }) => e.id === p1EventId);
+    expect(matched).toBeDefined();
+    expect(matched.recommendationReason).toBeTypeOf('string');
+
+    // Student 1 already registered for overlapping createdEventId -> clash detection triggers
+    const clashRes = await request(app)
+      .get(`/api/student/clashes?eventId=${p1EventId}`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(clashRes.status).toBe(200);
+    expect(clashRes.body.data.hasClashes).toBe(true);
+
+    // Student 1 fills capacity=1, Student 2 blocked without joinWaitlist (409 waitlistAvailable)
+    const regS1 = await request(app)
+      .post('/api/registrations')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ eventId: p1EventId });
+    expect(regS1.status).toBe(201);
+
+    const blockedS2 = await request(app)
+      .post('/api/registrations')
+      .set('Authorization', `Bearer ${secondStudentToken}`)
+      .send({ eventId: p1EventId });
+    expect(blockedS2.status).toBe(409);
+    expect(blockedS2.body.error.details.waitlistAvailable).toBe(true);
+
+    // Student 2 joins waitlist -> WAITLISTED #1
+    const waitS2 = await request(app)
+      .post('/api/registrations')
+      .set('Authorization', `Bearer ${secondStudentToken}`)
+      .send({ eventId: p1EventId, joinWaitlist: true });
+    expect(waitS2.status).toBe(201);
+    expect(waitS2.body.data.status).toBe('WAITLISTED');
+    expect(waitS2.body.data.waitlistPosition).toBe(1);
+
+    // Student timetable returns schedule & clashPairs cleanly
+    const timetableRes = await request(app)
+      .get('/api/student/timetable')
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(timetableRes.status).toBe(200);
+    expect(Array.isArray(timetableRes.body.data.schedule)).toBe(true);
+    expect(timetableRes.body.data.clashPairs.length).toBeGreaterThanOrEqual(1);
+
+    // Student 1 cancels -> Student 2 is automatically promoted to CONFIRMED with QR ticket
+    const cancelS1 = await request(app)
+      .patch(`/api/registrations/${regS1.body.data.id}/cancel`)
+      .set('Authorization', `Bearer ${studentToken}`);
+    expect(cancelS1.status).toBe(200);
+    expect(cancelS1.body.data.promotedFromWaitlist).toBe(1);
+
+    const s2Detail = await request(app)
+      .get(`/api/events/${p1EventId}`)
+      .set('Authorization', `Bearer ${secondStudentToken}`);
+    expect(s2Detail.status).toBe(200);
+    expect(s2Detail.body.data.myRegistration.status).toBe('CONFIRMED');
+    expect(s2Detail.body.data.myRegistration.ticket.qrToken).toMatch(/^CC1:/);
+
+    // AI endpoint RBAC & validation + transparent fallback when GEMINI_API_KEY is unset
+    const studentAssistDenied = await request(app)
+      .post('/api/ai/organizer-assist')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ task: 'draft_description', notes: 'Test robotics seminar' });
+    expect(studentAssistDenied.status).toBe(403);
+
+    const crossOrgAssistDenied = await request(app)
+      .post('/api/ai/organizer-assist')
+      .set('Authorization', `Bearer ${secondOrganizerToken}`)
+      .send({ task: 'summarize_roster', eventId: p1EventId, notes: 'Summarize turnout' });
+    expect(crossOrgAssistDenied.status).toBe(403);
+
+    const aiChatRes = await request(app)
+      .post('/api/ai/chat')
+      .set('Authorization', `Bearer ${studentToken}`)
+      .send({ message: 'Find upcoming robotics and AI events' });
+    expect([200, 503]).toContain(aiChatRes.status);
+    if (aiChatRes.status === 503) {
+      expect(aiChatRes.body.error.code).toBe('AI_SERVICE_UNAVAILABLE');
+      expect(Array.isArray(aiChatRes.body.error.details.fallbackEvents)).toBe(true);
+      expect(aiChatRes.body.error.details.fallbackEvents.length).toBeGreaterThan(0);
+    } else {
+      expect(aiChatRes.body.data.answer).toBeTypeOf('string');
+      expect(Array.isArray(aiChatRes.body.data.matchedEvents)).toBe(true);
+    }
   });
 });

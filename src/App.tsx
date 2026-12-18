@@ -22,6 +22,7 @@ import EventFormPage from './pages/organizer/EventFormPage';
 import EventParticipantsPage from './pages/organizer/EventParticipantsPage';
 import OrganizerDashboard from './pages/organizer/OrganizerDashboard';
 import OrganizerEventsPage from './pages/organizer/OrganizerEventsPage';
+import AssistantPage from './pages/shared/AssistantPage';
 import CertificateVerifyPage from './pages/shared/CertificateVerifyPage';
 import NotificationsPage from './pages/shared/NotificationsPage';
 import ProfilePage from './pages/shared/ProfilePage';
@@ -30,6 +31,7 @@ import MyCertificatesPage from './pages/student/MyCertificatesPage';
 import MyRegistrationsPage from './pages/student/MyRegistrationsPage';
 import MyTicketsPage from './pages/student/MyTicketsPage';
 import StudentDashboard from './pages/student/StudentDashboard';
+import TimetablePage from './pages/student/TimetablePage';
 
 export default function App() {
   return (
@@ -43,6 +45,7 @@ export default function App() {
           <Route path="/" element={<LandingPage />} />
           <Route path="/events" element={<EventsPage />} />
           <Route path="/events/:id" element={<EventDetailsPage />} />
+          <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/usn" element={<CertificateVerifyPage />} />
           <Route path="/verify-certificate" element={<CertificateVerifyPage />} />
           <Route path="/login" element={<LoginPage />} />
@@ -56,6 +59,14 @@ export default function App() {
             element={
               <ProtectedRoute allowedRoles={['STUDENT']}>
                 <StudentDashboard />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/student/timetable"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <TimetablePage />
               </ProtectedRoute>
             }
           />

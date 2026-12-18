@@ -79,3 +79,14 @@ export function formatCountdown(startIso: string, endIso?: string): {
   }
   return { label: `Starts in ${minutes}m`, phase: 'upcoming' };
 }
+
+export function formatDeliveryModeLabel(mode?: string): string {
+  if (mode === 'ONLINE') return 'Online';
+  if (mode === 'HYBRID') return 'Hybrid';
+  return 'In-Person';
+}
+
+export function formatPriceLabel(isFree?: boolean, priceInCents?: number): string {
+  if (isFree !== false || !priceInCents || priceInCents <= 0) return 'Free';
+  return `$${(priceInCents / 100).toFixed(priceInCents % 100 === 0 ? 0 : 2)}`;
+}

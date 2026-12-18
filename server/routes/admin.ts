@@ -174,6 +174,11 @@ router.patch('/users/:id/status', async (req, res, next) => {
       throw new AppError(400, 'SELF_DEACTIVATION', 'You cannot deactivate your own administrator account.');
     }
 
+    const existing = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) {
+      throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
+    }
+
     const user = await prisma.user.update({
       where: { id },
       data: { isActive },
@@ -205,6 +210,11 @@ router.patch('/users/:id/role', async (req, res, next) => {
     }
     if (id === req.user!.id && role !== 'ADMIN') {
       throw new AppError(400, 'SELF_DEMOTION', 'You cannot remove your own ADMIN role.');
+    }
+
+    const existing = await prisma.user.findUnique({ where: { id }, select: { id: true } });
+    if (!existing) {
+      throw new AppError(404, 'USER_NOT_FOUND', 'User not found.');
     }
 
     const user = await prisma.user.update({

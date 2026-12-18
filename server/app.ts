@@ -5,6 +5,7 @@ import { env } from './config/env.ts';
 import { errorHandler } from './middleware/errorHandler.ts';
 import { UPLOADS_ROOT } from './middleware/upload.ts';
 import adminRoutes from './routes/admin.ts';
+import aiRoutes from './routes/ai.ts';
 import announcementRoutes from './routes/announcements.ts';
 import attendanceRoutes from './routes/attendance.ts';
 import authRoutes from './routes/auth.ts';
@@ -104,6 +105,7 @@ export function createApp() {
   app.use('/api/organizer', organizerRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/reports', reportRoutes);
+  app.use('/api/ai', aiRoutes);
 
   app.use('/api/*', (_req, res) => {
     res.status(404).json({

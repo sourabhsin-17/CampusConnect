@@ -158,6 +158,7 @@ router.get('/events/:id/participants', async (req, res, next) => {
 
     const filtered = registrations.filter((reg) => {
       if (statusFilter === 'CONFIRMED' && reg.status !== 'CONFIRMED') return false;
+      if (statusFilter === 'WAITLISTED' && reg.status !== 'WAITLISTED') return false;
       if (statusFilter === 'CANCELLED' && reg.status !== 'CANCELLED') return false;
       if (statusFilter === 'ATTENDED' && !reg.ticket?.attendance) return false;
       if (statusFilter === 'NOT_ATTENDED' && (reg.status !== 'CONFIRMED' || reg.ticket?.attendance)) {

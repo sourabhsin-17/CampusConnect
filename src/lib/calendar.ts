@@ -85,3 +85,55 @@ export function downloadEventIcs(input: CalendarEventInput): void {
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export function buildScheduleIcs(inputs: CalendarEventInput[]): string {
+  const origin = typeof window !== 'undefined' ? window.location.origin : '';
+  const dtStamp = toIcsUtc(new Date().toISOString());
+
+  const blocks = inputs.flatMap((input) => {
+    const eventUrl = origin ? `${origin}/events/${input.id}` : '';
+    const descParts = [
+      input.description?.trim() || '',
+      input.organizerName ? `Organizer: ${input.organizerName}` : '',
+      eventUrl ? `Event Page: ${eventUrl}` : '',
+    ].filter(Boolean);
+    const description = escapeIcsText(descParts.join('\n\n'));
+
+    return [
+      'BEGIN:VEVENT',
+      `UID:${input.id}@campusconnect.local`,
+      `DTSTAMP:${dtStamp}`,
+      `DTSTART:${toIcsUtc(input.startTime)}`,
+      `DTEND:${toIcsUtc(input.endTime)}`,
+      `SUMMARY:${escapeIcsText(input.title)}`,
+      `LOCATION:${escapeIcsText(input.venue)}`,
+      description ? `DESCRIPTION:${description}` : '',
+      eventUrl ? `URL:${eventUrl}` : '',
+      'END:VEVENT',
+    ].filter(Boolean);
+  });
+
+  return [
+    'BEGIN:VCALENDAR',
+    'VERSION:2.0',
+    'PRODID:-//CampusConnect//Smart Timetable//EN',
+    'CALSCALE:GREGORIAN',
+    'METHOD:PUBLISH',
+    ...blocks,
+    'END:VCALENDAR',
+  ].join('\r\n');
+}
+
+export function downloadScheduleIcs(inputs: CalendarEventInput[], filename = 'campusconnect-timetable'): void {
+  if (inputs.length === 0) return;
+  const icsContent = buildScheduleIcs(inputs);
+  const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = `${slugifyFilename(filename)}.ics`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
