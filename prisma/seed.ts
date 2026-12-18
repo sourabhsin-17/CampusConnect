@@ -210,6 +210,31 @@ async function main() {
     return d;
   };
 
+  const todayStart = new Date(now.getTime() + 30 * 60 * 1000);
+  const todayEnd = new Date(now.getTime() + 3.5 * 60 * 60 * 1000);
+  const todayDeadline = new Date(now.getTime() + 3 * 60 * 60 * 1000);
+
+  const eventRoboticsCompetition = await prisma.event.create({
+    data: {
+      title: 'Campus Robotics Competition',
+      slug: 'campus-robotics-competition',
+      description:
+        'Autonomous rover navigation, line-following speed trials, and head-to-head bot engineering rounds hosted by the ACM & Robotics Engineering Society. Teams check in at the arena floor for hardware safety inspection prior to the qualifying brackets.',
+      posterUrl: '/src/assets/images/poster_robotics_sprint_1795816721133.jpg',
+      venue: 'Hargrove Engineering Arena, Robotics Court 1',
+      eventType: 'HACKATHON',
+      eligibility: 'Open to all undergraduate & graduate students',
+      startTime: todayStart,
+      endTime: todayEnd,
+      registrationDeadline: todayDeadline,
+      capacity: 80,
+      approvalStatus: 'APPROVED',
+      eventStatus: 'PUBLISHED',
+      categoryId: catTech.id,
+      organizerId: organizer1.id,
+    },
+  });
+
   const eventHackathon = await prisma.event.create({
     data: {
       title: 'Annual Campus AI & Robotics Hackathon',
@@ -379,7 +404,15 @@ async function main() {
   });
 
   // Event approval history for approved events
-  for (const ev of [eventHackathon, eventDesign, eventCareer, eventScience, eventTechFest, eventPastSummit]) {
+  for (const ev of [
+    eventRoboticsCompetition,
+    eventHackathon,
+    eventDesign,
+    eventCareer,
+    eventScience,
+    eventTechFest,
+    eventPastSummit,
+  ]) {
     await prisma.eventApproval.create({
       data: {
         eventId: ev.id,
