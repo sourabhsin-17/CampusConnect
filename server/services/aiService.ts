@@ -3,7 +3,7 @@ import { prisma } from '../config/prisma.ts';
 import { AppError } from '../utils/errors.ts';
 import { scoreSemanticMatch } from './recommendationService.ts';
 
-const DEFAULT_AI_MODEL = 'gemini-4-hydrogen';
+const DEFAULT_AI_MODEL = 'gemini-3.5-flash-lite';
 
 function getAiClient(): GoogleGenAI {
   const apiKey = process.env.GEMINI_API_KEY?.trim();
@@ -19,14 +19,14 @@ function getAiClient(): GoogleGenAI {
     apiKey,
     httpOptions: {
       headers: { 'User-Agent': 'aistudio-build' },
-      timeout: isTest ? 3000 : 10000,
-      retryOptions: { attempts: isTest ? 1 : 2 },
+      timeout: isTest ? 7000 : 16000,
+      retryOptions: { attempts: 1 },
     },
   });
 }
 
 async function withAiTimeout<T>(promise: Promise<T>): Promise<T> {
-  const timeoutMs = process.env.NODE_ENV === 'test' ? 4000 : 12000;
+  const timeoutMs = process.env.NODE_ENV === 'test' ? 8000 : 18000;
   let timer: ReturnType<typeof setTimeout> | undefined;
   try {
     return await Promise.race([
@@ -40,6 +40,15 @@ async function withAiTimeout<T>(promise: Promise<T>): Promise<T> {
   } finally {
     if (timer) clearTimeout(timer);
   }
+}
+
+function parseAiJson<T>(rawText: string | undefined): T {
+  const cleaned = (rawText || '{}')
+    .trim()
+    .replace(/^```(?:json)?\s*/i, '')
+    .replace(/\s*```$/i, '')
+    .trim();
+  return JSON.parse(cleaned || '{}') as T;
 }
 
 export interface SafeCatalogEvent {
@@ -267,8 +276,11 @@ export async function runCampusAssistantChat(params: {
       })
     );
 
-    const rawText = interaction.output_text?.trim() || '{}';
-    parsed = JSON.parse(rawText);
+    parsed = parseAiJson<{
+      answer: string;
+      matchedEventIds: string[];
+      followUpSuggestions: string[];
+    }>(interaction.output_text);
   } catch (err) {
     const message =
       err instanceof Error ? err.message : 'AI service failed to process your request.';
@@ -405,7 +417,12 @@ export async function runOrganizerAssist(params: {
       })
     );
 
-    const parsed = JSON.parse(interaction.output_text?.trim() || '{}');
+    const parsed = parseAiJson<{
+      suggestedTitle?: string;
+      suggestedCategoryId?: string;
+      suggestedTags?: string;
+      generatedText?: string;
+    }>(interaction.output_text);
     const validCat = categories.find((c) => c.id === parsed.suggestedCategoryId);
     return {
       suggestedTitle: parsed.suggestedTitle || '',
