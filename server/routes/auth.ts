@@ -16,8 +16,14 @@ import {
 
 const router = Router();
 
+function isHttpsRequest(req: Request): boolean {
+  const rawProto = req.headers['x-forwarded-proto'];
+  const proto = Array.isArray(rawProto) ? rawProto[0] : rawProto?.split(',')[0]?.trim();
+  return req.secure || proto === 'https';
+}
+
 function setSessionCookie(req: Request, res: Response, token: string): void {
-  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const isHttps = isHttpsRequest(req);
   const maxAgeMs = 7 * 24 * 60 * 60 * 1000;
   if (isHttps) {
     res.cookie('cc_session', token, {
@@ -39,7 +45,7 @@ function setSessionCookie(req: Request, res: Response, token: string): void {
 }
 
 function clearSessionCookie(req: Request, res: Response): void {
-  const isHttps = req.secure || req.headers['x-forwarded-proto'] === 'https';
+  const isHttps = isHttpsRequest(req);
   res.clearCookie('cc_session', {
     httpOnly: true,
     secure: isHttps,
