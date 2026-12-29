@@ -44,6 +44,7 @@ function clearSessionCookie(req: Request, res: Response): void {
     httpOnly: true,
     secure: isHttps,
     sameSite: isHttps ? 'none' : 'lax',
+    ...(isHttps ? { partitioned: true } : {}),
     path: '/',
   });
 }

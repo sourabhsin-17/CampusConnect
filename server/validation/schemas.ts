@@ -80,7 +80,20 @@ export const eventSchema = z
       .string()
       .refine((v) => !Number.isNaN(Date.parse(v)), 'Invalid registration deadline'),
     capacity: z.coerce.number().int().min(1, 'Capacity must be at least 1').max(50000),
-    posterUrl: z.string().trim().max(500).optional().nullable(),
+    posterUrl: z
+      .string()
+      .trim()
+      .max(500)
+      .refine(
+        (val) =>
+          !val ||
+          val.startsWith('/src/assets/') ||
+          val.startsWith('/uploads/') ||
+          /^https?:\/\//i.test(val),
+        'Poster URL must be an http(s) URL or an uploaded/asset path'
+      )
+      .optional()
+      .nullable(),
   })
   .refine((data) => new Date(data.endTime) > new Date(data.startTime), {
     message: 'End time must be after start time',

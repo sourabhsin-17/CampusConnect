@@ -68,7 +68,11 @@ function verifyCsrfForCookieMutation(req: Request): void {
 
   const hasCustomHeader = req.headers['x-requested-with'] === 'XMLHttpRequest';
   const origin = req.headers.origin;
-  const host = (req.headers['x-forwarded-host'] as string | undefined) || req.headers.host;
+  const rawForwardedHost = req.headers['x-forwarded-host'];
+  const forwardedHost = Array.isArray(rawForwardedHost)
+    ? rawForwardedHost[0]
+    : rawForwardedHost?.split(',')[0]?.trim();
+  const host = forwardedHost || req.headers.host;
 
   if (hasCustomHeader) return;
   if (origin && host) {
