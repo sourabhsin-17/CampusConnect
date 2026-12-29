@@ -70,9 +70,9 @@ router.get('/dashboard', async (_req, res, next) => {
     const now = new Date();
     const monthBuckets = new Map<string, { month: string; users: number; events: number }>();
     for (let i = 5; i >= 0; i--) {
-      const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
-      const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
-      const label = d.toLocaleDateString('en-US', { month: 'short' });
+      const d = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth() - i, 1));
+      const key = `${d.getUTCFullYear()}-${String(d.getUTCMonth() + 1).padStart(2, '0')}`;
+      const label = d.toLocaleDateString('en-US', { month: 'short', timeZone: 'UTC' });
       monthBuckets.set(key, { month: label, users: 0, events: 0 });
     }
     for (const u of allUsers) {
@@ -119,8 +119,10 @@ router.get('/users', async (req, res, next) => {
   try {
     const q = typeof req.query.q === 'string' ? req.query.q.trim() : '';
     const role = typeof req.query.role === 'string' ? req.query.role : 'ALL';
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(50, Math.max(1, Number(req.query.limit || 20)));
+    const rawPage = Number.parseInt(String(req.query.page ?? '1'), 10);
+    const rawLimit = Number.parseInt(String(req.query.limit ?? '20'), 10);
+    const page = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 20;
 
     const where: Prisma.UserWhereInput = {};
 
@@ -300,11 +302,17 @@ router.post('/events/:id/review', async (req, res, next) => {
     }
 
     const updated = await prisma.$transaction(async (tx) => {
+      const nextEventStatus =
+        parsed.decision === 'APPROVED'
+          ? event.eventStatus === 'CANCELLED' || event.eventStatus === 'COMPLETED'
+            ? event.eventStatus
+            : 'PUBLISHED'
+          : 'DRAFT';
       const ev = await tx.event.update({
         where: { id: event.id },
         data: {
           approvalStatus: parsed.decision,
-          eventStatus: parsed.decision === 'APPROVED' ? 'PUBLISHED' : 'DRAFT',
+          eventStatus: nextEventStatus,
           rejectionReason: parsed.decision === 'APPROVED' ? null : parsed.reason || null,
         },
       });
@@ -359,8 +367,10 @@ router.post('/events/:id/review', async (req, res, next) => {
 // Activity logs
 router.get('/logs', async (req, res, next) => {
   try {
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(100, Math.max(1, Number(req.query.limit || 25)));
+    const rawPage = Number.parseInt(String(req.query.page ?? '1'), 10);
+    const rawLimit = Number.parseInt(String(req.query.limit ?? '25'), 10);
+    const page = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) ? Math.min(100, Math.max(1, rawLimit)) : 25;
     const [total, logs] = await Promise.all([
       prisma.activityLog.count(),
       prisma.activityLog.findMany({
