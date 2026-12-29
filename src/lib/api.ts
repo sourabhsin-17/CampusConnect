@@ -60,12 +60,25 @@ export async function apiRequest<T>(
     credentials: 'include',
   });
 
-  const payload = await response.json().catch(() => null);
+  const contentType = response.headers.get('content-type') || '';
+  const payload = contentType.includes('application/json')
+    ? await response.json().catch(() => null)
+    : null;
 
   if (!response.ok) {
     const code = payload?.error?.code || 'REQUEST_FAILED';
     const message = payload?.error?.message || `Request failed (${response.status})`;
     throw new ApiClientError(response.status, code, message, payload?.error?.details);
+  }
+
+  if (!payload || !('data' in payload)) {
+    throw new ApiClientError(
+      response.status,
+      'INVALID_API_RESPONSE',
+      API_BASE_URL
+        ? `Expected JSON from ${API_BASE_URL}, but received ${contentType || 'an empty response'}.`
+        : 'API backend is unreachable (received HTML instead of JSON). If deployed on a static host like Vercel, set VITE_API_URL to your running Express API server URL.'
+    );
   }
 
   return payload.data as T;
