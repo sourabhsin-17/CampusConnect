@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { DashboardLayout } from '../../components/layout/DashboardLayout';
 import { FeedbackBanner } from '../../components/ui/FeedbackBanner';
 import { useAuth } from '../../context/AuthContext';
@@ -8,6 +8,12 @@ export default function SettingsPage() {
   const { user, refreshUser } = useAuth();
   const [notifyInApp, setNotifyInApp] = useState(user?.notifyInApp ?? true);
   const [notifyEmail, setNotifyEmail] = useState(user?.notifyEmail ?? true);
+
+  useEffect(() => {
+    if (!user) return;
+    setNotifyInApp(user.notifyInApp ?? true);
+    setNotifyEmail(user.notifyEmail ?? true);
+  }, [user]);
   const [savingPrefs, setSavingPrefs] = useState(false);
 
   const [currentPassword, setCurrentPassword] = useState('');

@@ -1,5 +1,5 @@
 import { ChevronLeft, ChevronRight } from 'lucide-react';
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { getTrackAccent } from '../../data/siteData';
 import type { EventItem } from '../../types';
@@ -29,6 +29,15 @@ export function EventsCalendar({ events }: { events: EventItem[] }) {
   }, [events]);
 
   const [currentMonth, setCurrentMonth] = useState<Date>(initialDate);
+  const eventsSignature = useMemo(() => events.map((e) => e.id).join(','), [events]);
+  const prevSignatureRef = useRef(eventsSignature);
+
+  useEffect(() => {
+    if (prevSignatureRef.current !== eventsSignature) {
+      prevSignatureRef.current = eventsSignature;
+      setCurrentMonth(initialDate);
+    }
+  }, [eventsSignature, initialDate]);
 
   const year = currentMonth.getFullYear();
   const month = currentMonth.getMonth();
