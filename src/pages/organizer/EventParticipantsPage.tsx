@@ -35,6 +35,11 @@ export default function EventParticipantsPage() {
   const { id } = useParams();
   const [event, setEvent] = useState<EventItem | null>(null);
   const [participants, setParticipants] = useState<ParticipantRow[]>([]);
+  const [summary, setSummary] = useState({
+    confirmedCount: 0,
+    waitlistedCount: 0,
+    attendedCount: 0,
+  });
   const [announcements, setAnnouncements] = useState<AnnouncementItem[]>([]);
   const [q, setQ] = useState('');
   const [statusFilter, setStatusFilter] = useState('ALL');
@@ -59,13 +64,24 @@ export default function EventParticipantsPage() {
       if (statusFilter !== 'ALL') params.set('status', statusFilter);
 
       const [rosterData, annData] = await Promise.all([
-        apiRequest<{ event: EventItem; participants: ParticipantRow[] }>(
-          `/api/organizer/events/${id}/participants?${params.toString()}`
-        ),
+        apiRequest<{
+          event: EventItem;
+          participants: ParticipantRow[];
+          summary?: { confirmedCount: number; waitlistedCount: number; attendedCount: number };
+        }>(`/api/organizer/events/${id}/participants?${params.toString()}`),
         apiRequest<AnnouncementItem[]>(`/api/announcements/event/${id}`),
       ]);
       setEvent(rosterData.event);
       setParticipants(rosterData.participants);
+      if (rosterData.summary) {
+        setSummary(rosterData.summary);
+      } else {
+        setSummary({
+          confirmedCount: rosterData.participants.filter((p) => p.status === 'CONFIRMED').length,
+          waitlistedCount: rosterData.participants.filter((p) => p.status === 'WAITLISTED').length,
+          attendedCount: rosterData.participants.filter((p) => Boolean(p.ticket?.attendance)).length,
+        });
+      }
       setAnnouncements(annData);
     } catch (err) {
       setFeedback({
@@ -183,9 +199,7 @@ export default function EventParticipantsPage() {
     }
   };
 
-  const confirmedCount = participants.filter((p) => p.status === 'CONFIRMED').length;
-  const waitlistedCount = participants.filter((p) => p.status === 'WAITLISTED').length;
-  const attendedCount = participants.filter((p) => Boolean(p.ticket?.attendance)).length;
+  const { confirmedCount, waitlistedCount, attendedCount } = summary;
 
   return (
     <DashboardLayout

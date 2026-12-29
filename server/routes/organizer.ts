@@ -179,11 +179,18 @@ router.get('/events/:id/participants', async (req, res, next) => {
       return true;
     });
 
+    const summary = {
+      confirmedCount: registrations.filter((reg) => reg.status === 'CONFIRMED').length,
+      waitlistedCount: registrations.filter((reg) => reg.status === 'WAITLISTED').length,
+      attendedCount: registrations.filter((reg) => Boolean(reg.ticket?.attendance)).length,
+    };
+
     res.json({
       success: true,
       data: {
         event,
         participants: filtered,
+        summary,
       },
     });
   } catch (err) {
