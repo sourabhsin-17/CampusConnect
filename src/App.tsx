@@ -48,6 +48,7 @@ export default function App() {
           <Route path="/assistant" element={<AssistantPage />} />
           <Route path="/usn" element={<CertificateVerifyPage />} />
           <Route path="/verify-certificate" element={<CertificateVerifyPage />} />
+          <Route path="/certificates/verify" element={<Navigate to="/usn" replace />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
           <Route path="/forgot-password" element={<ForgotPasswordPage />} />
