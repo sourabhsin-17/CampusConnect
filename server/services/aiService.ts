@@ -173,7 +173,11 @@ export async function runCampusAssistantChat(params: {
           select: { department: true, academicYear: true, interests: true },
         }),
         prisma.registration.findMany({
-          where: { studentId: params.user.id, status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+          where: {
+            studentId: params.user.id,
+            status: { in: ['CONFIRMED', 'WAITLISTED'] },
+            event: { eventStatus: { not: 'CANCELLED' } },
+          },
           include: {
             event: { select: { id: true, title: true, startTime: true, venue: true } },
           },
@@ -287,13 +291,14 @@ export async function runCampusAssistantChat(params: {
     throw new AppError(503, 'AI_SERVICE_UNAVAILABLE', `AI service unavailable: ${message}`);
   }
 
-  const validEventIds = new Set(upcomingEvents.map((ev) => ev.id));
-  const selectedIds = (parsed.matchedEventIds || [])
-    .filter((id) => validEventIds.has(id))
-    .slice(0, 4);
+  const eventsById = new Map(upcomingEvents.map((ev) => [ev.id, ev]));
+  const rawMatchedIds = Array.isArray(parsed?.matchedEventIds) ? parsed.matchedEventIds : [];
+  const selectedIds = Array.from(
+    new Set(rawMatchedIds.filter((id): id is string => typeof id === 'string' && eventsById.has(id)))
+  ).slice(0, 4);
 
-  const matchedEvents = upcomingEvents
-    .filter((ev) => selectedIds.includes(ev.id))
+  const matchedEvents = selectedIds
+    .map((id) => eventsById.get(id)!)
     .map((ev) => ({
       id: ev.id,
       title: ev.title,
@@ -321,10 +326,18 @@ export async function runCampusAssistantChat(params: {
       createdAt: ev.createdAt,
     }));
 
+  const safeAnswer =
+    typeof parsed?.answer === 'string' && parsed.answer.trim()
+      ? parsed.answer
+      : 'Here are the closest matching campus events I found.';
+  const safeFollowUps = Array.isArray(parsed?.followUpSuggestions)
+    ? parsed.followUpSuggestions.filter((item): item is string => typeof item === 'string').slice(0, 3)
+    : [];
+
   return {
-    answer: parsed.answer,
+    answer: safeAnswer,
     matchedEvents,
-    followUpSuggestions: (parsed.followUpSuggestions || []).slice(0, 3),
+    followUpSuggestions: safeFollowUps,
   };
 }
 

@@ -122,6 +122,7 @@ export function generateCertificatePdfBuffer(data: CertificatePdfData): Promise<
       year: 'numeric',
       month: 'long',
       day: 'numeric',
+      timeZone: 'UTC',
     });
 
     doc
@@ -161,6 +162,7 @@ export function generateCertificatePdfBuffer(data: CertificatePdfData): Promise<
       year: 'numeric',
       month: 'short',
       day: 'numeric',
+      timeZone: 'UTC',
     });
     doc
       .fillColor('#0F172A')
