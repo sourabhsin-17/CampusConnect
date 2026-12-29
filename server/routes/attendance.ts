@@ -69,10 +69,17 @@ router.post('/scan', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req
       }
 
       const now = new Date();
-      await tx.ticket.update({
-        where: { id: ticket.id },
+      const ticketClaim = await tx.ticket.updateMany({
+        where: { id: ticket.id, status: 'VALID' },
         data: { status: 'USED', usedAt: now },
       });
+      if (ticketClaim.count === 0) {
+        throw new AppError(
+          409,
+          'ALREADY_CHECKED_IN',
+          `Ticket ${ticket.ticketCode} for ${ticket.student.fullName} was already checked in.`
+        );
+      }
 
       const attendance = await tx.attendance.create({
         data: {
@@ -134,6 +141,10 @@ router.post('/manual', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (r
       throw new AppError(403, 'FORBIDDEN', 'You can only mark attendance for your own events.');
     }
 
+    if (event.eventStatus === 'CANCELLED') {
+      throw new AppError(400, 'EVENT_CANCELLED', 'Cannot mark attendance for a cancelled event.');
+    }
+
     const result = await prisma.$transaction(async (tx) => {
       const registration = await tx.registration.findUnique({
         where: { id: parsed.registrationId },
@@ -149,6 +160,9 @@ router.post('/manual', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (r
       if (registration.status !== 'CONFIRMED' || !registration.ticket) {
         throw new AppError(400, 'INVALID_REGISTRATION', 'Cannot mark attendance for a cancelled registration.');
       }
+      if (registration.ticket.status === 'CANCELLED') {
+        throw new AppError(400, 'TICKET_CANCELLED', 'Cannot mark attendance for a cancelled ticket.');
+      }
       if (registration.ticket.attendance || registration.ticket.status === 'USED') {
         throw new AppError(
           409,
@@ -158,10 +172,17 @@ router.post('/manual', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (r
       }
 
       const now = new Date();
-      await tx.ticket.update({
-        where: { id: registration.ticket.id },
+      const ticketClaim = await tx.ticket.updateMany({
+        where: { id: registration.ticket.id, status: 'VALID' },
         data: { status: 'USED', usedAt: now },
       });
+      if (ticketClaim.count === 0) {
+        throw new AppError(
+          409,
+          'ALREADY_CHECKED_IN',
+          `${registration.student.fullName} is already marked present.`
+        );
+      }
 
       const attendance = await tx.attendance.create({
         data: {
