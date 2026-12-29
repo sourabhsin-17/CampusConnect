@@ -33,6 +33,11 @@ export function QrScannerModal({
   const rafRef = useRef<number | null>(null);
   const lastScannedRef = useRef<string>('');
   const submittingRef = useRef<boolean>(false);
+  const openRef = useRef<boolean>(open);
+
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
 
   const stopCamera = () => {
     if (rafRef.current) {
@@ -42,6 +47,9 @@ export function QrScannerModal({
     if (streamRef.current) {
       streamRef.current.getTracks().forEach((t) => t.stop());
       streamRef.current = null;
+    }
+    if (videoRef.current) {
+      videoRef.current.srcObject = null;
     }
     setCameraActive(false);
   };
@@ -81,6 +89,7 @@ export function QrScannerModal({
       setManualInput('');
       onCheckedIn();
     } catch (err) {
+      lastScannedRef.current = '';
       setResult({
         ok: false,
         message: err instanceof Error ? err.message : 'Ticket verification failed.',
@@ -91,39 +100,66 @@ export function QrScannerModal({
     }
   };
 
+  useEffect(() => {
+    if (!cameraActive || !streamRef.current || !videoRef.current) return;
+
+    let cancelled = false;
+    const video = videoRef.current;
+    video.srcObject = streamRef.current;
+    video.play().catch(() => {
+      if (!cancelled) {
+        stopCamera();
+        setResult({
+          ok: false,
+          message: 'Unable to start camera preview. Upload a ticket QR image or enter the ticket code below.',
+        });
+      }
+    });
+
+    const scanFrame = () => {
+      if (cancelled) return;
+      const canvas = canvasRef.current;
+      if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA) {
+        canvas.width = video.videoWidth;
+        canvas.height = video.videoHeight;
+        const ctx = canvas.getContext('2d');
+        if (ctx) {
+          ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+          const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
+          const code = jsQR(imageData.data, imageData.width, imageData.height);
+          if (code?.data && code.data !== lastScannedRef.current) {
+            lastScannedRef.current = code.data;
+            verifyTicketPayload(code.data);
+          }
+        }
+      }
+      rafRef.current = requestAnimationFrame(scanFrame);
+    };
+    rafRef.current = requestAnimationFrame(scanFrame);
+
+    return () => {
+      cancelled = true;
+      if (rafRef.current) {
+        cancelAnimationFrame(rafRef.current);
+        rafRef.current = null;
+      }
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [cameraActive]);
+
   const startCamera = async () => {
     setResult(null);
+    lastScannedRef.current = '';
     try {
       const stream = await navigator.mediaDevices.getUserMedia({
         video: { facingMode: 'environment' },
       });
+      if (!openRef.current) {
+        stream.getTracks().forEach((t) => t.stop());
+        return;
+      }
       streamRef.current = stream;
       setCameraActive(true);
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play();
-      }
-
-      const scanFrame = () => {
-        const video = videoRef.current;
-        const canvas = canvasRef.current;
-        if (video && canvas && video.readyState === video.HAVE_ENOUGH_DATA) {
-          canvas.width = video.videoWidth;
-          canvas.height = video.videoHeight;
-          const ctx = canvas.getContext('2d');
-          if (ctx) {
-            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            const code = jsQR(imageData.data, imageData.width, imageData.height);
-            if (code?.data && code.data !== lastScannedRef.current) {
-              lastScannedRef.current = code.data;
-              verifyTicketPayload(code.data);
-            }
-          }
-        }
-        rafRef.current = requestAnimationFrame(scanFrame);
-      };
-      rafRef.current = requestAnimationFrame(scanFrame);
     } catch {
       setResult({
         ok: false,
@@ -135,6 +171,7 @@ export function QrScannerModal({
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
     setResult(null);
 
