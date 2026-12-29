@@ -130,13 +130,13 @@ router.post('/', authenticate, requireRole('STUDENT'), async (req, res, next) =>
           });
         }
 
-        const waitlistPosition = await tx.registration.count({
-          where: {
-            eventId: event.id,
-            status: 'WAITLISTED',
-            waitlistedAt: { lte: waitlisted.waitlistedAt || now },
-          },
+        const orderedWaitlist = await tx.registration.findMany({
+          where: { eventId: event.id, status: 'WAITLISTED' },
+          orderBy: [{ waitlistedAt: 'asc' }, { registeredAt: 'asc' }, { id: 'asc' }],
+          select: { id: true },
         });
+        const waitlistIdx = orderedWaitlist.findIndex((item) => item.id === waitlisted.id);
+        const waitlistPosition = waitlistIdx >= 0 ? waitlistIdx + 1 : orderedWaitlist.length;
 
         await createNotification(
           {

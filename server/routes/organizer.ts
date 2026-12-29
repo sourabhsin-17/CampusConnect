@@ -48,7 +48,13 @@ router.get('/dashboard', async (req, res, next) => {
           })
         : [];
 
-    const eventPerformance = events.slice(0, 8).map((ev) => ({
+    const prioritizedForChart = [
+      ...upcomingEvents,
+      ...events
+        .filter((ev) => !upcomingEvents.includes(ev))
+        .sort((a, b) => b.startTime.getTime() - a.startTime.getTime()),
+    ];
+    const eventPerformance = prioritizedForChart.slice(0, 8).map((ev) => ({
       id: ev.id,
       name: ev.title.length > 22 ? `${ev.title.slice(0, 22)}...` : ev.title,
       registrations: ev.registrations.length,

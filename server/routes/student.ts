@@ -29,7 +29,11 @@ router.get('/dashboard', authenticate, requireRole('STUDENT'), async (req, res, 
         select: { department: true, interests: true },
       }),
       prisma.registration.findMany({
-        where: { studentId, status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+        where: {
+          studentId,
+          status: { in: ['CONFIRMED', 'WAITLISTED'] },
+          event: { eventStatus: { not: 'CANCELLED' } },
+        },
         orderBy: { event: { startTime: 'asc' } },
         include: {
           event: {
@@ -163,6 +167,7 @@ router.get('/timetable', authenticate, requireRole('STUDENT'), async (req, res, 
         where: {
           studentId,
           status: { in: ['CONFIRMED', 'WAITLISTED'] },
+          event: { eventStatus: { not: 'CANCELLED' } },
         },
         orderBy: { event: { startTime: 'asc' } },
         include: {
@@ -263,6 +268,7 @@ router.get('/clashes', authenticate, requireRole('STUDENT'), async (req, res, ne
         where: {
           studentId: req.user!.id,
           status: { in: ['CONFIRMED', 'WAITLISTED'] },
+          event: { eventStatus: { not: 'CANCELLED' } },
         },
         include: {
           event: { select: { id: true, title: true, venue: true, startTime: true, endTime: true } },

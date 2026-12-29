@@ -78,6 +78,7 @@ async function uploadToCloudinary(buffer: Buffer, mime: string, ext: string): Pr
   const response = await fetch(endpoint, {
     method: 'POST',
     body: form,
+    signal: AbortSignal.timeout(15000),
   });
 
   const payload = (await response.json().catch(() => null)) as {
