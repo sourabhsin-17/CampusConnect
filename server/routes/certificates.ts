@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { prisma } from '../config/prisma.ts';
 import { authenticate, requireRole } from '../middleware/auth.ts';
+import { publicLookupRateLimiter } from '../middleware/rateLimiter.ts';
 import { generateCertificatePdfBuffer } from '../services/certificateService.ts';
 import { AppError } from '../utils/errors.ts';
 
@@ -151,7 +152,7 @@ router.get('/verify/:certificateCode', async (req, res, next) => {
 });
 
 // Public verification lookup by Certificate ID or Student USN (Roll No.)
-router.get('/lookup/:query', async (req, res, next) => {
+router.get('/lookup/:query', publicLookupRateLimiter, async (req, res, next) => {
   try {
     const rawQuery = String(req.params.query).trim();
     if (!rawQuery) {
@@ -205,9 +206,13 @@ router.get('/lookup/:query', async (req, res, next) => {
       return;
     }
 
-    // Match Student USN (universityId) case-insensitively across SQLite/Postgres
-    const allStudentProfiles = await prisma.studentProfile.findMany({
-      where: { universityId: { not: null } },
+    // Match Student USN (universityId) without loading the entire table into memory.
+    // Works across both SQLite and PostgreSQL without relying on provider-specific mode flags.
+    const candidates = Array.from(new Set([rawQuery, normalized, rawQuery.toLowerCase()]));
+    const profile = await prisma.studentProfile.findFirst({
+      where: {
+        universityId: { in: candidates },
+      },
       select: {
         userId: true,
         universityId: true,
@@ -215,10 +220,6 @@ router.get('/lookup/:query', async (req, res, next) => {
         user: { select: { fullName: true } },
       },
     });
-
-    const profile = allStudentProfiles.find(
-      (p) => p.universityId?.trim().toUpperCase() === normalized
-    );
 
     if (!profile) {
       throw new AppError(
