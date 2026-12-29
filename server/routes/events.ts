@@ -200,8 +200,10 @@ router.get('/', optionalAuth, async (req, res, next) => {
     const rawSort = typeof req.query.sort === 'string' ? req.query.sort : 'upcoming';
     const sort = ['newest', 'popular', 'recommended'].includes(rawSort) ? rawSort : 'upcoming';
     const includeCompleted = req.query.includeCompleted === 'true';
-    const page = Math.max(1, Number(req.query.page || 1));
-    const limit = Math.min(50, Math.max(1, Number(req.query.limit || 12)));
+    const rawPage = Number.parseInt(String(req.query.page ?? '1'), 10);
+    const rawLimit = Number.parseInt(String(req.query.limit ?? '12'), 10);
+    const page = Number.isFinite(rawPage) ? Math.max(1, rawPage) : 1;
+    const limit = Number.isFinite(rawLimit) ? Math.min(50, Math.max(1, rawLimit)) : 12;
 
     const where: Prisma.EventWhereInput = {
       approvalStatus: 'APPROVED',
@@ -480,6 +482,7 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
           where: {
             studentId: req.user.id,
             status: { in: ['CONFIRMED', 'WAITLISTED'] },
+            event: { eventStatus: { not: 'CANCELLED' } },
           },
           include: {
             event: { select: { id: true, title: true, venue: true, startTime: true, endTime: true } },
@@ -488,13 +491,13 @@ router.get('/:id', optionalAuth, async (req, res, next) => {
       ]);
       myRegistration = reg;
       if (reg?.status === 'WAITLISTED') {
-        waitlistPosition = await prisma.registration.count({
-          where: {
-            eventId: event.id,
-            status: 'WAITLISTED',
-            waitlistedAt: { lte: reg.waitlistedAt || reg.registeredAt },
-          },
+        const orderedWaitlist = await prisma.registration.findMany({
+          where: { eventId: event.id, status: 'WAITLISTED' },
+          orderBy: [{ waitlistedAt: 'asc' }, { registeredAt: 'asc' }, { id: 'asc' }],
+          select: { id: true },
         });
+        const idx = orderedWaitlist.findIndex((item) => item.id === reg.id);
+        waitlistPosition = idx >= 0 ? idx + 1 : null;
       }
       clashes = findScheduleClashes(event, activeRegs);
     }
@@ -573,7 +576,7 @@ router.post('/', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, re
         endTime: new Date(parsed.endTime),
         registrationDeadline: new Date(parsed.registrationDeadline),
         capacity: parsed.capacity,
-        posterUrl: parsed.posterUrl || '/src/assets/images/poster_robotics_sprint_1795816721133.jpg',
+        posterUrl: parsed.posterUrl || null,
         organizerId: req.user!.id,
         approvalStatus: submitForApproval ? 'PENDING_APPROVAL' : 'DRAFT',
         eventStatus: 'DRAFT',
@@ -631,23 +634,23 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
       throw new AppError(400, 'INVALID_CATEGORY', 'Selected category does not exist.');
     }
 
-    const confirmedCount = await prisma.registration.count({
-      where: { eventId: existing.id, status: 'CONFIRMED' },
-    });
-    if (parsed.capacity < confirmedCount) {
-      throw new AppError(
-        400,
-        'CAPACITY_TOO_LOW',
-        `Capacity cannot be lower than the ${confirmedCount} existing confirmed registration(s).`
-      );
-    }
-
     const materialChange =
       existing.venue !== parsed.venue ||
       existing.startTime.toISOString() !== new Date(parsed.startTime).toISOString() ||
       existing.endTime.toISOString() !== new Date(parsed.endTime).toISOString();
 
     const updated = await prisma.$transaction(async (tx) => {
+      const confirmedCount = await tx.registration.count({
+        where: { eventId: existing.id, status: 'CONFIRMED' },
+      });
+      if (parsed.capacity < confirmedCount) {
+        throw new AppError(
+          400,
+          'CAPACITY_TOO_LOW',
+          `Capacity cannot be lower than the ${confirmedCount} existing confirmed registration(s).`
+        );
+      }
+
       const ev = await tx.event.update({
         where: { id: existing.id },
         data: {
@@ -686,8 +689,14 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
         },
       });
 
+      let promotedCount = 0;
       if (parsed.capacity > existing.capacity && existing.eventStatus === 'PUBLISHED') {
-        await promoteWaitlistedRegistrations(tx, existing.id, parsed.capacity - confirmedCount);
+        const promoted = await promoteWaitlistedRegistrations(
+          tx,
+          existing.id,
+          parsed.capacity - confirmedCount
+        );
+        promotedCount = promoted.length;
       }
 
       if (materialChange && existing.eventStatus === 'PUBLISHED') {
@@ -701,6 +710,14 @@ router.put('/:id', authenticate, requireRole('ORGANIZER', 'ADMIN'), async (req, 
           },
           tx
         );
+      }
+
+      if (promotedCount > 0) {
+        const freshRegistrations = await tx.registration.findMany({
+          where: { eventId: existing.id, status: { in: ['CONFIRMED', 'WAITLISTED'] } },
+          select: { id: true, status: true },
+        });
+        return { ...ev, registrations: freshRegistrations };
       }
 
       return ev;
@@ -773,6 +790,13 @@ router.post('/:id/status', authenticate, requireRole('ORGANIZER', 'ADMIN'), asyn
           'Events must be approved by an administrator before publishing.'
         );
       }
+      if (existing.eventStatus === 'CANCELLED' || existing.eventStatus === 'COMPLETED') {
+        throw new AppError(
+          400,
+          'INVALID_STATE_TRANSITION',
+          `Cannot publish an event that is already ${existing.eventStatus.toLowerCase()}.`
+        );
+      }
       const updated = await prisma.event.update({
         where: { id: existing.id },
         data: { eventStatus: 'PUBLISHED' },
@@ -781,6 +805,13 @@ router.post('/:id/status', authenticate, requireRole('ORGANIZER', 'ADMIN'), asyn
     }
 
     if (action === 'COMPLETE') {
+      if (existing.eventStatus === 'CANCELLED' || existing.eventStatus === 'DRAFT') {
+        throw new AppError(
+          400,
+          'INVALID_STATE_TRANSITION',
+          `Cannot mark a ${existing.eventStatus.toLowerCase()} event as completed.`
+        );
+      }
       const updated = await prisma.event.update({
         where: { id: existing.id },
         data: { eventStatus: 'COMPLETED' },
@@ -789,6 +820,13 @@ router.post('/:id/status', authenticate, requireRole('ORGANIZER', 'ADMIN'), asyn
     }
 
     // CANCEL
+    if (existing.eventStatus === 'CANCELLED' || existing.eventStatus === 'COMPLETED') {
+      throw new AppError(
+        400,
+        'INVALID_STATE_TRANSITION',
+        `Cannot cancel an event that is already ${existing.eventStatus.toLowerCase()}.`
+      );
+    }
     const updated = await prisma.$transaction(async (tx) => {
       const ev = await tx.event.update({
         where: { id: existing.id },
@@ -800,18 +838,36 @@ router.post('/:id/status', authenticate, requireRole('ORGANIZER', 'ADMIN'), asyn
         data: { status: 'CANCELLED' },
       });
 
+      const cancelMessage =
+        req.body?.reason?.trim() ||
+        'This event has been cancelled by the organizer. Your registration ticket has been voided.';
+
       await notifyConfirmedRegistrants(
         existing.id,
         {
           type: 'EVENT_CANCELLED',
           title: `Event Cancelled: ${existing.title}`,
-          message:
-            req.body?.reason?.trim() ||
-            'This event has been cancelled by the organizer. Your registration ticket has been voided.',
+          message: cancelMessage,
           linkUrl: `/events/${existing.id}`,
         },
         tx
       );
+
+      const waitlistedRegs = await tx.registration.findMany({
+        where: { eventId: existing.id, status: 'WAITLISTED' },
+        select: { studentId: true },
+      });
+      if (waitlistedRegs.length > 0) {
+        await tx.notification.createMany({
+          data: waitlistedRegs.map((reg) => ({
+            userId: reg.studentId,
+            type: 'EVENT_CANCELLED',
+            title: `Event Cancelled: ${existing.title}`,
+            message: cancelMessage,
+            linkUrl: `/events/${existing.id}`,
+          })),
+        });
+      }
 
       return ev;
     });
